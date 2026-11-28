@@ -54,6 +54,7 @@ import sys
 
 root = Path.cwd()
 print(json.dumps({
+    "version": "0.1.1",
     "mainBinaryName": "pennypinch",
     "bundle": {
         "active": True,
@@ -106,7 +107,7 @@ shopt -s nullglob
 packages=("$CARGO_TARGET_DIR"/x86_64-unknown-linux-gnu/release/bundle/deb/PennyPinch_*_amd64.deb)
 test "${#packages[@]}" = 1
 deb="${packages[0]}"
-version="$("$python" -I -B -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"])')"
+version="$("$python" -I -B -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$config")"
 test "$(dpkg-deb -f "$deb" Package)" = "$package_name"
 test "$(dpkg-deb -f "$deb" Version)" = "$version"
 test "$(dpkg-deb -f "$deb" Architecture)" = amd64
@@ -175,6 +176,13 @@ test "$(sha256sum "$deb" | cut -d' ' -f1)" = "$package_sha"
 test "$before" = "$(fingerprint)"
 git diff --quiet HEAD --
 
+delivery="$GITHUB_WORKSPACE/work/linux-delivery"
+mkdir "$delivery"
+name=PennyPinch_0.1.1_amd64.deb
+cp -- "$deb" "$delivery/$name"
+test "$(sha256sum "$delivery/$name" | cut -d' ' -f1)" = "$package_sha"
+printf '%s  %s\n' "$package_sha" "$name" > "$delivery/SHA256SUMS.txt"
+(cd "$delivery" && sha256sum --check --status SHA256SUMS.txt)
 digest="$(printf '%s\n' "$before" | sha256sum | cut -d' ' -f1)"
 printf 'Inputs before and after: %s\n%s\n' "$digest" "$before"
 printf '::notice title=Ubuntu package receipt::{"version":"%s","package_bytes":%s,"package_sha256":"%s","manifest_sha256":"%s","input_sha256":"%s"}\n' \

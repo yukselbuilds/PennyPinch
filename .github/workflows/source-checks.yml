@@ -61,7 +61,7 @@ jobs:
     if: ${{ inputs.free_only_confirmed == true }}
     name: Frontend source checks (Ubuntu standard runner)
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ (inputs.linux_desktop || inputs.linux_managed_engine || inputs.linux_cli_discovery || inputs.linux_package) && 25 || 10 }}
+    timeout-minutes: ${{ inputs.linux_package && 36 || ((inputs.linux_desktop || inputs.linux_managed_engine || inputs.linux_cli_discovery) && 25 || 10) }}
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -351,3 +351,13 @@ jobs:
           printf '%s\n' '## Linux desktop' '' "- Configuration tests on ext4: $rust_tests" \
             "- Inputs before and after: $digest" '- Locked build: passed.' \
             '- PennyPinch window under Xvfb: visible.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the tested Ubuntu release candidate
+        if: ${{ inputs.linux_package == true }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pennypinch-0.1.1-ubuntu-amd64-candidate
+          path: work/linux-delivery/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
