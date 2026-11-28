@@ -285,3 +285,7 @@ The v0.1.1 full installer uses the production stable update source and its own p
 The released installer upgraded preview.8 and preserved the preferences. A test installation used a production-channel 0.1.0 executable to verify the hosted update. The app downloaded v0.1.1 through Settings and opened the new version. Restore recovered the original executable and preferences byte for byte.
 
 Both public release downloads and all six stable and preview update files matched their recorded hashes. The Windows 10 NSIS installer is unsigned. Windows 11 x64 uses a separate native test record. [Release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.1) · [Evidence](../proofs/pennypinch-windows10-stable-release.json)
+
+### Windows 11 24H2 x64 signed package
+
+The installed app verified the stable manifest and package on Windows 11 24H2 x64. The test started the installed update from Settings. The recovery worker showed an error. The installed executable and registration stayed at v0.1.0. Restore remains open. [Windows 11 update run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46163599685)
