@@ -1,0 +1,45 @@
+{
+  "archive_members": [
+    "debian-binary",
+    "control.tar.gz",
+    "data.tar.gz"
+  ],
+  "artifact_expires_at": "2026-11-29T20:28:59Z",
+  "ci_artifact": "pennypinch-0.1.1-ubuntu-amd64-candidate",
+  "ci_artifact_sha256": "sha256:1decb7df09886160383c7615faf19e4e9ff66bcce98c56e3157c3c8a782bf8c6",
+  "engine_version": "0.45.0",
+  "external_model_requests": 0,
+  "file": "PennyPinch_0.1.1_amd64.deb",
+  "job": "https://github.com/yukselbuilds/PennyPinch/actions/runs/46186157716/job/141106412881",
+  "live_provider": "not_tested",
+  "public_release_delivery": "not_tested",
+  "release_candidate": {
+    "input_sha256": "6ca829bcff7f02e8f6bcaea978ca4736d0f046d2c0e1359c9fbb6dff631f769c",
+    "manifest_sha256": "7e203d0f323418e459532d6c3b2732d86b2f410daf0249c4715d9a8305842693",
+    "package_bytes": 265443070,
+    "package_sha256": "7936fee33c1a22b4322fcbe89bd4b845e7b2bd15d6782bc30ba04631ab76507b",
+    "version": "0.1.1"
+  },
+  "result": "pass",
+  "run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/46186157716",
+  "runner": "ubuntu-24.04",
+  "scope": "Ubuntu 24.04 x64 native release candidate from the v0.1.1 source tag",
+  "source_sha256": {
+    ".github/workflows/source-checks.yml": "8c061a9e8b8b6131e71091374ef652ef9da4e5cfcee0596c2b51e59757c9f286",
+    "runtime/engine-deps/uv.lock": "5878af97b0b09a0301e982d42950bc69a9459a8caa38028bfb72438632138d63",
+    "scripts/probe-linux-engine.sh": "e3c035f28dbd7365182662a7f2b3c13831435153801e0ea22bcefa7b209333f6",
+    "scripts/probe-linux-package.py": "02942eb630cfbbdae21452e6ea7ddeadf66a799b783be3d8684fef4b320859be",
+    "scripts/test-linux-package.sh": "802fc50380aeaff677ff99723e17b2cb200347a931d38ca6c5d80ffa5331b376",
+    "src-tauri/Cargo.lock": "5cad0f81196938bdf21dd8377e3ff437e5b74dcdac1dbe06b659b247108e5843"
+  },
+  "source_tag": "v0.1.1",
+  "tag_commit": "1a94cc133ed573a1218b1c321dab6f0aa390274f",
+  "test_commit": "2b38702aa4ca8399c4c7dbcb81cf7348a1932b26",
+  "verified": {
+    "download_sha256_matches": true,
+    "installed_as_amd64": true,
+    "installed_runtime_and_root_ownership": true,
+    "purge_kept_user_state": true,
+    "start_stop_restart_and_exit": true
+  }
+}

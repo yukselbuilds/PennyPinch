@@ -150,6 +150,8 @@ Ubuntu 24.04 x64 passed H049-b4. PennyPinch found the three pinned native CLI fi
 
 H049 is complete for Ubuntu 24.04 x64. The installed Debian package passed the native window and engine lifecycle checks. The package is a CI test candidate. Distribution release checks remain separate. [Linux validation](validation/linux.md)
 
+The lead agent verified the v0.1.1 Ubuntu release candidate from the published source tag. The AMD64 Debian package passed installation, native window controls, exit, and purge. The downloaded Debian package matched the tested package digest. Public Linux release delivery remains open. [Candidate receipt](proofs/pennypinch-ubuntu-011-candidate.json)
+
 The lead agent verified the H049-b4 regression on macOS 26.7.2 ARM64. The job passed 16 Rust tests, the frontend build, and the locked native build. GitHub cancelled the macOS 15 job before runner assignment. [Regression evidence](proofs/h049-macos-cli-regression.json)
 
 GitHub lists free standard hosted compute for public repositories. Standard Windows x64 runners use Windows Server. The standard Windows 11 desktop runner uses ARM64. Full Windows 11 x64 desktop acceptance remains open. [Windows acceptance](validation/windows-install.md#open-acceptance-criteria)

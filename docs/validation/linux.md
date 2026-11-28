@@ -1,5 +1,11 @@
 # Ubuntu 24.04 x64 validation
 
+## PennyPinch v0.1.1 release candidate
+
+The Ubuntu 24.04 x64 standard runner built `PennyPinch_0.1.1_amd64.deb` from the v0.1.1 source tag. The test installed the package and verified its runtime inventory and root ownership. The window started, stopped, and restarted Headroom 0.45.0. Normal exit closed the listeners. Package purge kept the separate user state.
+
+The 265,443,070-byte download from GitHub Actions matched the tested package and the included SHA-256 checksum. The workflow passed 228 frontend tests. Public release delivery and live provider traffic remain open. [Candidate receipt](../proofs/pennypinch-ubuntu-011-candidate.json) · [GitHub Actions run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46186157716)
+
 ## Headroom 0.45.0 package
 
 The standard GitHub runner installed the AMD64 Debian package and checked root ownership and resource parity.
