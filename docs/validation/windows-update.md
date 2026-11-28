@@ -125,7 +125,13 @@ At startup, an idle, configured updater checks the channel for the installed ver
 
 The Windows 10 check used the real WebView and a local signed 0.1.1 manifest. The notification appeared before Settings opened, and the download button was ready in Settings. The server saw two GET requests, for the manifest and signature. Normal exit and input-fingerprint checks passed. [Native evidence](../../work/u42/ad38ae49/result.json)
 
-One public GitHub repository can host the source and installers in Releases. Signed updates use a fixed HTTPS address in the same repository's GitHub Pages site. The release build receives `HEADROOM_DESKTOP_UPDATE_BASE_URL` and `HEADROOM_DESKTOP_UPDATE_PUBLIC_KEY`. The source must serve the channel's `manifest.json`, `manifest.json.sig` and the update package at direct URLs without redirects. The production signing key, Pages deployment and live HTTPS end-to-end check are open. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+One public GitHub repository can host the source and installers in Releases. Signed updates use a fixed HTTPS address in the same repository's GitHub Pages site. The release build receives `HEADROOM_DESKTOP_UPDATE_BASE_URL` and `HEADROOM_DESKTOP_UPDATE_PUBLIC_KEY`. The source must serve the channel's `manifest.json`, `manifest.json.sig` and the update package at direct URLs without redirects. On 19 November, the production signing key, Pages deployment and live HTTPS check remained open. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+
+### Stable startup notice on the public feed
+
+The Windows 10 22H2 x64 test used the published v0.1.1 installer and an isolated test profile. The v0.1.1 executable checked the stable channel and showed no update notice. The v0.1.0 test executable showed the v0.1.1 notice before Settings opened. The notice opened Settings. The download button waited for the user.
+
+Both app processes exited with code zero. The test verified 19,492 installed files and matched 15 local inputs before and after the run. All six public update files kept their SHA-256 digests. The test restored the original profile. [Evidence](../proofs/pennypinch-stable-startup-notice.json)
 
 ### 20 November 2026 — Build-bound HTTPS update source
 

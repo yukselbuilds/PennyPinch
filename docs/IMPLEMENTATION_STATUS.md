@@ -164,6 +164,8 @@ The lead agent closed H037. On clean Windows 11 24H2 x64, OpenCode completed one
 
 The lead agent closed the H041 Windows 11 traffic and shutdown criterion. Both clean x64 runs passed with the published v0.1.1 package. The release digest and 22 test inputs matched the evidence records. The separate live Anthropic, OpenAI API-key, and billing criteria remain open. [H041 criteria](validation/optimization-benefit.md#open-h041-acceptance-criteria)
 
+The lead agent completed the outstanding H042-e public feed check on Windows 10 22H2 x64. The test predecessor showed the stable v0.1.1 notice at startup. The live v0.1.1 build showed no notice. Both app processes exited normally. The six published feed files matched. The test restored the original profile. The owner declined paid Anthropic testing. Live Anthropic acceptance still needs authorized test access. [Startup evidence](proofs/pennypinch-stable-startup-notice.json)
+
 The Windows 11 app verified the signed package for the production channel. The package was ready in 4.462 seconds. The update worker showed an error after the app exited. The executable and registry stayed at v0.1.0. The rollback test did not start. [Windows 11 update run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46163599685)
 
 A Windows 11 diagnostic run reported error 5 during file publication. Its test observer still read the executable during replacement. The lead agent removed that read from the transition. The observer now allows delete sharing. [Diagnostic run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46167022540) · [Original-package retest](https://github.com/yukselbuilds/PennyPinch/actions/runs/46169506203)

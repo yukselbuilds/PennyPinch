@@ -1,0 +1,52 @@
+{
+  "architecture": "x64",
+  "both_native_exits": 0,
+  "cleanup": {
+    "desktop_use_gate_restored": true,
+    "original_profile_files": 0,
+    "original_profile_matches": true,
+    "test_profile_removed": true
+  },
+  "current_build": {
+    "channel": "stable",
+    "checks": {
+      "current_has_no_notice": true
+    },
+    "installed": "0.1.1",
+    "passed": true,
+    "status": "current"
+  },
+  "current_exe_sha256": "41cdd046f503634a6895d8d200d2aa2bf4fb21ee8b6990413f00f909bf1db214",
+  "engine_version": "0.45.0",
+  "external_model_requests": 0,
+  "input_count": 15,
+  "input_sha256_before_after": "c0a88f724ff6aa58e0a46d3979d9339c112a5319697a26e593dd4ffa575312c9",
+  "installer_sha256": "0e09f8e9e5e48570631d6742dec4b3cfe91f6e3eb45765c2b7a1cf96ce22b49c",
+  "node": "v25.2.1",
+  "passed": true,
+  "public_https_sha256_before_after": {
+    "stable-updates/stable/Headroom_0.1.1_x64-update.exe": "e7cc1f1b70efe89ac7dc9cdb6c5c5b75f65c0b4efe7002c534979069cb753e01",
+    "stable-updates/stable/manifest.json": "602e54c4c2c9ef7bb310a80e2cd8b872bb3e7125506f5f45240854dcd87a5b95",
+    "stable-updates/stable/manifest.json.sig": "d3c0b8d2242c43a958f77f49ae4d4d331ecaa468b928a1bcd652e3224b64c6f5",
+    "updates/preview/Headroom_0.1.1-preview.2_x64-update.exe": "15708a3d73f2cf1da8612fc05b8eb832c89d8fe9073c2724b0672b5ed7daf567",
+    "updates/preview/manifest.json": "413ddd1db7d4c7733b7aeed980f8fd915312985eb2f00e571c4f92d366c7f598",
+    "updates/preview/manifest.json.sig": "8f9ab96f0e27d6f590d3a8f374158ab3a9f4d9a07f330f5d9327c4e70fa4900d"
+  },
+  "python": "3.13.13",
+  "resources_verified": 19492,
+  "seconds": 65.859,
+  "stable_feed": "https://yukselbuilds.github.io/PennyPinch/stable-updates/",
+  "task": "H042-e production Pages startup notice",
+  "test_predecessor": {
+    "channel": "stable",
+    "checks": {
+      "available_notice_before_settings": true,
+      "settings_download_waits_for_user": true
+    },
+    "installed": "0.1.0",
+    "passed": true,
+    "status": "available"
+  },
+  "test_predecessor_sha256": "930dea11aa089ffaccf7f9cea455f8e1d4dd408b85502d01b036a1dc2a2a4d51",
+  "windows_build": 19045
+}
