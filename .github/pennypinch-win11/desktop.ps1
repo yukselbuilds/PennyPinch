@@ -9,10 +9,12 @@ function Wait-For([int]$seconds, [scriptblock]$probe) {
 }
 
 function Invoke-Page([string]$expression) {
+    return (Invoke-DebugCommand 'Runtime.evaluate' @{expression = $expression; returnByValue = $true; awaitPromise = $true}).result.value
+}
+
+function Invoke-DebugCommand([string]$method, [hashtable]$parameters) {
     $sequence = ++$script:cdpSequence
-    $request = @{id = $sequence; method = 'Runtime.evaluate'; params = @{
-        expression = $expression; returnByValue = $true; awaitPromise = $true
-    }} | ConvertTo-Json -Depth 5 -Compress
+    $request = @{id = $sequence; method = $method; params = $parameters} | ConvertTo-Json -Depth 6 -Compress
     $bytes = [Text.Encoding]::UTF8.GetBytes($request)
     $stop = [Threading.CancellationTokenSource]::new(6000)
     try {
@@ -36,7 +38,7 @@ function Invoke-Page([string]$expression) {
             }
         } until ($reply.id -eq $sequence)
         if ($reply.error -or $reply.result.exceptionDetails) { throw 'page_evaluation_failed' }
-        return $reply.result.result.value
+        return $reply.result
     } finally {
         $stop.Dispose()
     }

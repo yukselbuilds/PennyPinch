@@ -31,6 +31,30 @@ function Click-UpdateButton([string]$label, [string]$scopeCss = 'body') {
     return Invoke-Page "(()=>{const root=document.querySelector($container); if(!root)return false; const button=[...root.querySelectorAll('button')].find(b=>!b.disabled&&(b.textContent.trim()===$encoded||b.getAttribute('aria-label')===$encoded));if(!button)return false;setTimeout(()=>button.click(),150);return true})()"
 }
 
+function Press-UpdateDownload([string]$scopeCss) {
+    $scopeJson = ConvertTo-Json -InputObject $scopeCss -Compress
+    $point = Invoke-Page @"
+(() => {
+  const root = document.querySelector($scopeJson);
+  const button = root && [...root.querySelectorAll('button')].find(b => !b.disabled && b.textContent.trim() === 'Download and verify');
+  if (!button) return null;
+  button.scrollIntoView({block:'center',inline:'center'});
+  const rect = button.getBoundingClientRect();
+  const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+  if (rect.width <= 0 || rect.height <= 0 || !button.contains(document.elementFromPoint(x, y))) return null;
+  window.__ppDownloadClick = 'awaiting';
+  button.addEventListener('click', event => {
+    window.__ppDownloadClick = event.isTrusted ? 'trusted' : 'untrusted';
+  }, {once:true});
+  return {x,y};
+})()
+"@
+    if ($null -eq $point) { return $false }
+    [void](Invoke-DebugCommand 'Input.dispatchMouseEvent' @{type='mousePressed'; button='left'; x=$point.x; y=$point.y; clickCount=1})
+    [void](Invoke-DebugCommand 'Input.dispatchMouseEvent' @{type='mouseReleased'; button='left'; x=$point.x; y=$point.y; clickCount=1})
+    return $true
+}
+
 function Require-RegisteredVersion([string]$version, [string]$digest) {
     $registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
     $item = Get-ItemProperty -LiteralPath $registration
@@ -88,7 +112,9 @@ function Test-StableUpdate {
         })) { throw 'signed_stable_release_unavailable' }
         $result.update.checks.signed_production_manifest = $true
         $result.phase = 'download_update'
-        if (!(Wait-For 25 { Click-UpdateButton 'Download and verify' $section })) { throw 'update_download_button_missing' }
+        if (!(Wait-For 25 { Press-UpdateDownload $section })) { throw 'update_download_button_missing' }
+        $result.update.download_click = Invoke-Page 'window.__ppDownloadClick'
+        if ($result.update.download_click -cne 'trusted') { throw 'update_download_click_not_observed' }
         $downloadTimer = [Diagnostics.Stopwatch]::StartNew()
         # The updater allows 300 seconds for download and 90 seconds for extraction.
         $download = Wait-For 420 { Invoke-Page @'
@@ -117,7 +143,9 @@ function Test-StableUpdate {
         }
         $result.update.download_seconds = [math]::Round($downloadTimer.Elapsed.TotalSeconds, 3)
         $result.update.download_result = if ($download) { $download } else { 'timeout' }
-        if ($download -cne 'ready' -or !(Update-Snapshot).can_apply) { throw 'package_not_verified' }
+        $native = Update-Snapshot
+        $result.update.download_snapshot = @{status=$native.status; can_apply=$native.can_apply; error=$native.error}
+        if ($download -cne 'ready' -or !$native.can_apply) { throw 'package_not_verified' }
         $result.update.checks.signed_package_verified = $true
         $result.phase = 'install_update'
         if (!(Wait-For 25 { Click-UpdateButton 'Update and restart' $section }) -or
