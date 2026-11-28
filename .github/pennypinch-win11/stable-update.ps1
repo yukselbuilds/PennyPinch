@@ -135,16 +135,15 @@ function Read-RecoveryDialog {
     try {
         Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
         $window = [Windows.Automation.AutomationElement]::FromHandle($recovery.MainWindowHandle)
-        $text = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Text)
-        $rows = $window.FindAll([Windows.Automation.TreeScope]::Descendants, $text)
-        $recognized = for ($i = 0; $i -lt [Math]::Min($rows.Count, 10); $i++) {
+        $rows = $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+        $recognized = for ($i = 0; $i -lt [Math]::Min($rows.Count, 32); $i++) {
             if ($rows[$i].Current.Name -clike 'PennyPinch could not complete the update or recovery.*') {
                 'PennyPinch could not complete the update or recovery.'
             } elseif ($rows[$i].Current.Name -clike 'Restore the previous version?*') {
                 'Restore the previous version?'
             }
         }
-        return @{ title = 'PennyPinch'; messages = @($recognized) }
+        return @{ title = 'PennyPinch'; messages = @($recognized | Select-Object -Unique) }
     } catch {
         return @{ title = 'PennyPinch'; messages = @(); observation = 'window_text_unavailable' }
     }
@@ -225,6 +224,15 @@ function Test-StableUpdate {
     }
     Require-RegisteredVersion '0.1.1' $candidate.executable_sha256
     Copy-Item -LiteralPath $predecessor -Destination $exe -Force
+    $copied = Get-Item -LiteralPath $exe
+    $result.update.fixture = @{
+        media_read_only = (Get-Item -LiteralPath $predecessor).IsReadOnly
+        installed_copy_read_only_before = $copied.IsReadOnly
+    }
+    # Windows can copy the optical media file's read-only attribute with its bytes.
+    $copied.IsReadOnly = $false
+    $result.update.fixture.installed_copy_read_only_after = (Get-Item -LiteralPath $exe).IsReadOnly
+    if ($result.update.fixture.installed_copy_read_only_after) { throw 'installed_fixture_remained_read_only' }
     $registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
     Set-ItemProperty -LiteralPath $registration -Name DisplayVersion -Value '0.1.0'
     Require-RegisteredVersion '0.1.0' $candidate.predecessor_sha256

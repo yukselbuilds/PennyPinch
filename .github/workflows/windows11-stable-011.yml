@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pennypinch-win11-stable-retry-011
+  group: pennypinch-win11-stable-retry-media-011
   cancel-in-progress: false
 jobs:
   windows11:
