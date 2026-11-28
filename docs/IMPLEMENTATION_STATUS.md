@@ -160,7 +160,9 @@ The full Windows 11 run reached the system disk and passed the clean install and
 
 The Windows 11 app verified the signed package for the production channel. The package was ready in 4.462 seconds. The update worker showed an error after the app exited. The executable and registry stayed at v0.1.0. The rollback test did not start. [Windows 11 update run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46163599685)
 
-The retest waits for the app download and extraction limits. The next diagnostic run uses a separate predecessor build. It reports the failing operation and the Windows error code.
+A Windows 11 diagnostic run reported error 5 during file publication. Its test observer still read the executable during replacement. The lead agent removed that read from the transition. The observer now allows delete sharing. [Diagnostic run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46167022540) · [Original-package retest](https://github.com/yukselbuilds/PennyPinch/actions/runs/46169506203)
+
+The retry change passed 228 app tests and 484 Rust tests on Windows 10. The focused test verified a second attempt after the reader closed. The installed Windows 11 retry test remains open. [Local evidence](proofs/windows-update-publication-retry.json)
 
 ### Windows release evidence
 

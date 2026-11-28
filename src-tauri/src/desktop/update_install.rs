@@ -3,7 +3,9 @@ use super::update::{
     verify_manifest, windows_runtime_resources_sha256, UpdateChannel, UpdatePolicy, VerifiedUpdate,
     MANIFEST_LIMIT, SIGNATURE_LIMIT, UPDATE_STATE_FORMAT,
 };
-use super::update_commit::{copy_verified, create_bytes, read_owned, read_small, FileDigest, Swap};
+use super::update_commit::{
+    copy_verified, create_bytes, read_owned, read_small, replace_file, FileDigest, Swap,
+};
 use super::update_flow::{matches_configured_release, Recovery};
 use crate::integrations::config_io::{pin_existing_directory_chain, PinnedDirectoryChain};
 use semver::Version;
@@ -11,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
-use std::io::{self, Seek, SeekFrom};
+use std::io::{self, Seek, SeekFrom, Write};
 use std::mem::size_of_val;
 use std::os::windows::{ffi::OsStrExt, process::CommandExt};
 use std::path::{Component, Path, PathBuf};
@@ -516,7 +518,11 @@ impl Installation {
             .pins
             .validate()
             .map_err(|_| invalid("update_install_changed"))?;
-        swap.publish(&record.previous)?;
+        let publication = swap.publish(&record.previous);
+        if let Err(error) = publication.result {
+            self.record_publication("apply", publication.attempts, Some(&error));
+            return Err(error);
+        }
         if let Err(error) = self.set_version(&record.next_version) {
             self.restore_locked(directory, record, &installed)?;
             drop(gate);
@@ -525,6 +531,7 @@ impl Installation {
         }
         drop(staged);
         let _ = fs::remove_file(directory.join(APP));
+        self.record_publication("apply", publication.attempts, None);
         drop(gate);
         if let Err(error) = restart(&installed.exe) {
             self.restore(directory, record)?;
@@ -544,8 +551,50 @@ impl Installation {
         }
         let mut backup = read_owned(&directory.join(WORKER))?;
         record.previous.check(&mut backup)?;
-        Swap::stage(&installed.exe, &mut backup, &record.previous)?.publish(&record.next)?;
-        self.set_version(&record.previous_version)
+        let publication =
+            Swap::stage(&installed.exe, &mut backup, &record.previous)?.publish(&record.next);
+        if let Err(error) = publication.result {
+            self.record_publication("restore", publication.attempts, Some(&error));
+            return Err(error);
+        }
+        self.set_version(&record.previous_version)?;
+        self.record_publication("restore", publication.attempts, None);
+        Ok(())
+    }
+
+    fn record_publication(&self, operation: &str, attempts: usize, error: Option<&io::Error>) {
+        let Ok(pins) = pin(&self.app_data) else {
+            return;
+        };
+        let path = self.app_data.join("update-publication.json");
+        let temp = self
+            .app_data
+            .join(format!(".update-publication-{}.tmp", Uuid::new_v4()));
+        let bytes = serde_json::json!({
+            "operation": operation,
+            "attempts": attempts,
+            "published": error.is_none(),
+            "win32_error": error.and_then(io::Error::raw_os_error),
+        })
+        .to_string();
+        let Ok(mut file) = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp)
+        else {
+            return;
+        };
+        let ready = file
+            .write_all(bytes.as_bytes())
+            .and_then(|()| file.sync_all())
+            .is_ok();
+        drop(file);
+        if ready && pins.validate().is_ok() {
+            let _ = replace_file(&temp, &path);
+        }
+        if pins.validate().is_ok() {
+            let _ = fs::remove_file(temp);
+        }
     }
 
     fn restore(&self, directory: &Path, record: &Record) -> io::Result<()> {

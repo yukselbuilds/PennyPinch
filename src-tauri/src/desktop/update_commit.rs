@@ -8,13 +8,16 @@ use std::os::windows::{
     fs::{MetadataExt, OpenOptionsExt},
 };
 use std::path::{Path, PathBuf};
+use std::{thread, time::Duration};
 use uuid::Uuid;
+use windows_sys::Win32::Foundation::{ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION};
 use windows_sys::Win32::Storage::FileSystem::{
     MoveFileExW, FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_OPEN_REPARSE_POINT, FILE_SHARE_READ,
     MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,
 };
 
 const EXE_LIMIT: u64 = 128 * 1024 * 1024;
+const PUBLISH_DELAYS_MS: [u64; 5] = [0, 100, 200, 400, 800];
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -112,6 +115,11 @@ pub(super) struct Swap {
     pins: PinnedDirectoryChain,
 }
 
+pub(super) struct Publication {
+    pub(super) attempts: usize,
+    pub(super) result: io::Result<()>,
+}
+
 impl Swap {
     pub(super) fn stage(live: &Path, source: &mut File, digest: &FileDigest) -> io::Result<Self> {
         let parent = live
@@ -139,38 +147,71 @@ impl Swap {
         Ok(file)
     }
 
-    pub(super) fn publish(self, expected: &FileDigest) -> io::Result<()> {
-        self.pins
-            .validate()
-            .map_err(|_| io::Error::other("update_install_path"))?;
-        self.digest.check(&mut read_owned(&self.staged)?)?;
-        expected.check(&mut read_owned(&self.live)?)?;
-        let wide = |path: &Path| {
-            path.as_os_str()
-                .encode_wide()
-                .chain(Some(0))
-                .collect::<Vec<_>>()
-        };
-        let source = wide(&self.staged);
-        let target = wide(&self.live);
-        #[cfg(test)]
-        fault::checkpoint("before_publish");
-        if unsafe {
-            MoveFileExW(
-                source.as_ptr(),
-                target.as_ptr(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
-            )
-        } == 0
-        {
-            return Err(io::Error::last_os_error());
-        }
-        #[cfg(test)]
-        fault::checkpoint("after_publish");
-        Ok(())
+    pub(super) fn publish(self, expected: &FileDigest) -> Publication {
+        self.publish_with(expected, replace_file)
+    }
+
+    fn publish_with(
+        self,
+        expected: &FileDigest,
+        mut replace: impl FnMut(&Path, &Path) -> io::Result<()>,
+    ) -> Publication {
+        let mut attempts = 0;
+        let result = (|| {
+            for delay in PUBLISH_DELAYS_MS {
+                if delay != 0 {
+                    thread::sleep(Duration::from_millis(delay));
+                }
+                self.pins
+                    .validate()
+                    .map_err(|_| io::Error::other("update_install_path"))?;
+                self.digest.check(&mut read_owned(&self.staged)?)?;
+                expected.check(&mut read_owned(&self.live)?)?;
+                attempts += 1;
+                #[cfg(test)]
+                fault::checkpoint("before_publish");
+                match replace(&self.staged, &self.live) {
+                    Ok(()) => {
+                        #[cfg(test)]
+                        fault::checkpoint("after_publish");
+                        return Ok(());
+                    }
+                    Err(error)
+                        if attempts < PUBLISH_DELAYS_MS.len()
+                            && matches!(
+                                error.raw_os_error().map(|code| code as u32),
+                                Some(ERROR_ACCESS_DENIED | ERROR_SHARING_VIOLATION)
+                            ) => {}
+                    Err(error) => return Err(error),
+                }
+            }
+            unreachable!("the last replacement attempt returns a result")
+        })();
+        Publication { attempts, result }
     }
 }
 
+pub(super) fn replace_file(source: &Path, target: &Path) -> io::Result<()> {
+    let wide = |path: &Path| {
+        path.as_os_str()
+            .encode_wide()
+            .chain(Some(0))
+            .collect::<Vec<_>>()
+    };
+    let source = wide(source);
+    let target = wide(target);
+    if unsafe {
+        MoveFileExW(
+            source.as_ptr(),
+            target.as_ptr(),
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+        )
+    } == 0
+    {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
 impl Drop for Swap {
     fn drop(&mut self) {
         if self.pins.validate().is_ok() {

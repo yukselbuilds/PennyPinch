@@ -289,3 +289,7 @@ Both public release downloads and all six stable and preview update files matche
 ### Windows 11 24H2 x64 signed package
 
 The installed app verified the stable manifest and package on Windows 11 24H2 x64. The test started the installed update from Settings. The recovery worker showed an error. The installed executable and registration stayed at v0.1.0. Restore remains open. [Windows 11 update run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46163599685)
+
+### Transient file locks during replacement
+
+On Windows 10, replacement passed on the second attempt after the test reader closed. A persistent read lock exhausted all five attempts. A changed file stopped the next attempt. The tests also verified publication interruption and disk-full behavior. [Local evidence](../proofs/windows-update-publication-retry.json)

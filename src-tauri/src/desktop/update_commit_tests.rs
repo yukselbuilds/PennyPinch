@@ -28,11 +28,13 @@ fn publishes_an_entire_file_and_restores_the_previous_file() {
     Swap::stage(&live, &mut read_owned(&incoming).unwrap(), &next)
         .unwrap()
         .publish(&old)
+        .result
         .unwrap();
     next.check(&mut read_owned(&live).unwrap()).unwrap();
     Swap::stage(&live, &mut read_owned(&backup).unwrap(), &old)
         .unwrap()
         .publish(&next)
+        .result
         .unwrap();
     old.check(&mut read_owned(&live).unwrap()).unwrap();
 }
@@ -67,17 +69,64 @@ fn interrupted_staging_changed_sources_and_locked_targets_preserve_live_bytes() 
     old.check(&mut read_owned(&live).unwrap()).unwrap();
     let swap = Swap::stage(&live, &mut read_owned(&source).unwrap(), &next).unwrap();
     fs::write(swap.path(), b"modified candidate").unwrap();
-    assert!(swap.publish(&old).is_err());
+    let modified = swap.publish(&old);
+    assert!(modified.result.is_err());
+    assert_eq!(modified.attempts, 0);
     old.check(&mut read_owned(&live).unwrap()).unwrap();
     let swap = Swap::stage(&live, &mut read_owned(&source).unwrap(), &next).unwrap();
     let locked = read_owned(&live).unwrap();
-    assert!(swap.publish(&old).is_err());
+    let blocked = swap.publish(&old);
+    assert_eq!(blocked.attempts, PUBLISH_DELAYS_MS.len());
+    assert!(blocked.result.is_err());
     drop(locked);
     old.check(&mut read_owned(&live).unwrap()).unwrap();
     let swap = Swap::stage(&live, &mut read_owned(&source).unwrap(), &next).unwrap();
     fs::write(&live, b"external change").unwrap();
-    assert!(swap.publish(&old).is_err());
+    assert!(swap.publish(&old).result.is_err());
     assert_eq!(fs::read(&live).unwrap(), b"external change");
+}
+
+#[test]
+fn retries_after_a_reader_releases_the_file() {
+    let root = root();
+    let live = root.join("headroom.exe");
+    let source = root.join("source.exe");
+    let old = file(&live, b"working");
+    let next = file(&source, b"candidate");
+    let swap = Swap::stage(&live, &mut read_owned(&source).unwrap(), &next).unwrap();
+    let mut lock = Some(read_owned(&live).unwrap());
+    let publication = swap.publish_with(&old, |staged, installed| {
+        let result = replace_file(staged, installed);
+        if lock.take().is_some() {
+            assert!(result.is_err());
+        }
+        result
+    });
+    assert_eq!(publication.attempts, 2);
+    publication.result.unwrap();
+    next.check(&mut read_owned(&live).unwrap()).unwrap();
+}
+
+#[test]
+fn detects_a_changed_live_file_before_the_next_attempt() {
+    let root = root();
+    let live = root.join("headroom.exe");
+    let source = root.join("source.exe");
+    let old = file(&live, b"working");
+    let next = file(&source, b"candidate");
+    let swap = Swap::stage(&live, &mut read_owned(&source).unwrap(), &next).unwrap();
+    let staged = swap.path().to_owned();
+    let publication = swap.publish_with(&old, |_, installed| {
+        fs::write(installed, b"external change").unwrap();
+        Err(io::Error::from_raw_os_error(ERROR_ACCESS_DENIED as i32))
+    });
+    assert_eq!(publication.attempts, 1);
+    assert_eq!(
+        publication.result.unwrap_err().to_string(),
+        "update_file_changed"
+    );
+    assert_eq!(fs::read(&live).unwrap(), b"external change");
+    assert!(!staged.exists());
 }
 
 #[test]
@@ -116,6 +165,7 @@ fn publication_child() {
     Swap::stage(&root.join("headroom.exe"), &mut source, &next)
         .unwrap()
         .publish(&old)
+        .result
         .unwrap();
     panic!("the parent must terminate this test at the checkpoint");
 }
@@ -164,6 +214,7 @@ fn terminated_publication_process_leaves_a_complete_version_and_a_restorable_bac
             Swap::stage(&live, &mut read_owned(&backup).unwrap(), &old)
                 .unwrap()
                 .publish(&next)
+                .result
                 .unwrap();
             old.check(&mut read_owned(&live).unwrap()).unwrap();
         }

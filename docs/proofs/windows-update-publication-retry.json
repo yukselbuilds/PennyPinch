@@ -1,0 +1,63 @@
+{
+  "development_agent_token_savings": "unmeasured",
+  "publication_delay_milliseconds": [
+    0,
+    100,
+    200,
+    400,
+    800
+  ],
+  "quality_gate": {
+    "input_count": 503,
+    "input_sha256": "12258e53d200c70ae73fecfac9a37a8cad081295428198a59f2e6cc64e532dba",
+    "results": {
+      "app_tests": {
+        "passed": true,
+        "seconds": 1.171,
+        "tests": 228
+      },
+      "embedded_build": {
+        "passed": true,
+        "seconds": 9.599
+      },
+      "format": {
+        "passed": true,
+        "seconds": 1.36
+      },
+      "frontend_build": {
+        "passed": true,
+        "seconds": 2.17
+      },
+      "rust_tests": {
+        "ignored": 25,
+        "passed": true,
+        "seconds": 16.755,
+        "tests": 484
+      }
+    },
+    "toolchain": {
+      "cargo.exe": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "node.exe": "v25.2.1",
+      "pnpm.cmd": "11.25.0",
+      "rustc.exe": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    }
+  },
+  "release_changed": false,
+  "scope": "local Windows 10 x64 native publication tests",
+  "updated_source_sha256": {
+    "src-tauri/src/desktop/update_commit.rs": "bd72c1e32bc6b40dedeb09425456a35f94b01c2088fdd5242d38484910b0004a",
+    "src-tauri/src/desktop/update_commit_tests.rs": "b2925876d3785da3dfa22062c8ca258cf6a9987aae54b4b1e3baeaab1724966c",
+    "src-tauri/src/desktop/update_install.rs": "7e4a50dc11436c541ea7ae93a0938826a13a63688b848151c219ca3427314f4d"
+  },
+  "verified": {
+    "conflict_stopped_before_second_attempt": true,
+    "disk_full_preserved_existing_file": true,
+    "native_replace_denied_with_open_read_handle": 5,
+    "persistent_reader_attempts": 5,
+    "process_interruption_recovery": true,
+    "restart_manager_found_test_reader": true,
+    "transient_reader_release_attempts": 2,
+    "windows11_retry_installed": "not_tested"
+  },
+  "windows_build": 19045
+}

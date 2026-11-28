@@ -61,6 +61,10 @@ For early-startup testing, a real Windows executable passes identity checking an
 
 History maintenance removes only signed records and validated files under fixed UUID directories. Keep the record that allows return to the current executable. Duplicates for the same backup may be reduced to one record. Preserve unknown files, wrong signatures, and locked records. If the 32-record limit remains full because records could not be cleaned, fail the new preparation safely. Windows 11 and a real release source remain separate acceptance items.
 
+### Transient file locks during replacement
+
+Windows can return access denied or a sharing violation for a temporary lock during replacement. The worker tries replacement up to five times. It waits 1.5 seconds in total between attempts. Each attempt checks the directory and both file digests again. A changed file stops the operation. A local record stores the last publication result and attempt count.
+
 ## H042-d — Local release preparation
 
 On 10 November, the user chose local preparation for now instead of a separate public repository. The lead agent owns package/signature trust. scripts/prepare-windows-update.py prepares one channel directory from the explicitly supplied release executable, app config, key files, and notes. Public repository, network upload, generating a real release key, and running CI are out of scope. Existing installation and account settings are not touched.
