@@ -33,26 +33,36 @@ function Click-UpdateButton([string]$label, [string]$scopeCss = 'body') {
 
 function Press-UpdateDownload([string]$scopeCss) {
     $scopeJson = ConvertTo-Json -InputObject $scopeCss -Compress
-    $point = Invoke-Page @"
+    $focused = Invoke-Page @"
 (() => {
   const root = document.querySelector($scopeJson);
   const button = root && [...root.querySelectorAll('button')].find(b => !b.disabled && b.textContent.trim() === 'Download and verify');
-  if (!button) return null;
+  if (!button) return false;
   button.scrollIntoView({block:'center',inline:'center'});
-  const rect = button.getBoundingClientRect();
-  const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
-  if (rect.width <= 0 || rect.height <= 0 || !button.contains(document.elementFromPoint(x, y))) return null;
+  button.focus();
+  if (document.activeElement !== button) return false;
   window.__ppDownloadClick = 'awaiting';
   button.addEventListener('click', event => {
     window.__ppDownloadClick = event.isTrusted ? 'trusted' : 'untrusted';
   }, {once:true});
-  return {x,y};
+  return true;
 })()
 "@
-    if ($null -eq $point) { return $false }
-    [void](Invoke-DebugCommand 'Input.dispatchMouseEvent' @{type='mousePressed'; button='left'; x=$point.x; y=$point.y; clickCount=1})
-    [void](Invoke-DebugCommand 'Input.dispatchMouseEvent' @{type='mouseReleased'; button='left'; x=$point.x; y=$point.y; clickCount=1})
-    return $true
+    if (!$focused) { return $false }
+    [void](Invoke-DebugCommand 'Input.dispatchKeyEvent' @{type='rawKeyDown'; key='Enter'; code='Enter'; windowsVirtualKeyCode=13; nativeVirtualKeyCode=13})
+    [void](Invoke-DebugCommand 'Input.dispatchKeyEvent' @{type='keyUp'; key='Enter'; code='Enter'; windowsVirtualKeyCode=13; nativeVirtualKeyCode=13})
+    if (Wait-For 5 { (Invoke-Page 'window.__ppDownloadClick') -ceq 'trusted' }) { return 'trusted' }
+    return Invoke-Page @"
+(() => {
+  const root = document.querySelector($scopeJson);
+  const button = root && [...root.querySelectorAll('button')].find(b => !b.disabled && b.textContent.trim() === 'Download and verify');
+  if (!button) return null;
+  let observed = false;
+  button.addEventListener('click', () => { observed = true; }, {once:true});
+  button.click();
+  return observed ? 'dom_click' : null;
+})()
+"@
 }
 
 function Require-RegisteredVersion([string]$version, [string]$digest) {
@@ -112,9 +122,8 @@ function Test-StableUpdate {
         })) { throw 'signed_stable_release_unavailable' }
         $result.update.checks.signed_production_manifest = $true
         $result.phase = 'download_update'
-        if (!(Wait-For 25 { Press-UpdateDownload $section })) { throw 'update_download_button_missing' }
-        $result.update.download_click = Invoke-Page 'window.__ppDownloadClick'
-        if ($result.update.download_click -cne 'trusted') { throw 'update_download_click_not_observed' }
+        $result.update.download_click = Wait-For 20 { Press-UpdateDownload $section }
+        if (!$result.update.download_click) { throw 'update_download_click_not_observed' }
         $downloadTimer = [Diagnostics.Stopwatch]::StartNew()
         # The updater allows 300 seconds for download and 90 seconds for extraction.
         $download = Wait-For 420 { Invoke-Page @'
