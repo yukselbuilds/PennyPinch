@@ -1,0 +1,128 @@
+{
+  "attempt": 1,
+  "checks": {
+    "applied_owned_loopback_route": true,
+    "backend_port_released": true,
+    "client_one_stream_through_engine": true,
+    "close_hid_native_window": true,
+    "current_user_nsis": true,
+    "engine_ready": true,
+    "engine_ready_while_hidden": true,
+    "installed_file_digests_match": true,
+    "installed_python_processes_ended": true,
+    "native_window": true,
+    "no_previous_installation": true,
+    "normal_interactive_token": true,
+    "normal_tray_exit": true,
+    "opencode_auto_discovered": true,
+    "owned_loopback_listener": true,
+    "preview_read_only": true,
+    "reopened_from_native_tray": true,
+    "stable_listener_closed_on_exit": true,
+    "start_action_clicked": true,
+    "started_stopped": true,
+    "tray_icon_owned_by_app": true,
+    "tray_pause_resume_same_generation": true,
+    "tray_quit_required_confirmation": true,
+    "undo_exact_and_released_owner": true,
+    "used_notification_keyboard": true,
+    "used_notification_overflow": true
+  },
+  "client": {
+    "applied_sha256": "db5682fe0c835ad0d2d0e90f939f6573b0853fce62c2cac7ee8089b1ab3f8c85",
+    "cli": {
+      "exit": 0,
+      "marker_exact": true,
+      "stderr_bytes": 0,
+      "steps": 1,
+      "unexpected_event": false
+    },
+    "opencode_sha256": "2359208e2f81539fd16eb755a4d8a747e87c6fd5cd59a49bb552f8a610d33eb9",
+    "original_sha256": "11c6fced8d6a17399e331655ea31e16e961a5a11f12927425275dfcb8d2d4fbc",
+    "restored_sha256": "11c6fced8d6a17399e331655ea31e16e961a5a11f12927425275dfcb8d2d4fbc",
+    "transport": "loopback_chat_completions",
+    "upstream": {
+      "correct_request": true,
+      "posts": 1,
+      "stream_ended": true
+    },
+    "version": "2.3.0"
+  },
+  "development_agent_token_savings": "unmeasured",
+  "engine_ready_after_seconds": 75.841,
+  "external_model_requests": 0,
+  "guest_test_seconds": 333.582,
+  "iso_sha256": "67cec5865eaa037a72ddc633a717a10a2bed50778862267223ddb9c60ef5da68",
+  "live_provider": "not_tested",
+  "native_input": {
+    "clicks": {
+      "tray_open": {
+        "left": 1,
+        "right": 1
+      },
+      "tray_pause": {
+        "left": 2,
+        "right": 1
+      },
+      "tray_quit": {
+        "left": 1,
+        "right": 1
+      },
+      "tray_resume": {
+        "left": 1,
+        "right": 1
+      }
+    },
+    "method": "qmp_usb_tablet",
+    "overflow_keyboard": [
+      "tray_open"
+    ]
+  },
+  "package": {
+    "archive_sha256": "00062e3a534ae582edd62373205a58174c307fbcfac025edb79bd35514ea5596",
+    "executable_sha256": "41cdd046f503634a6895d8d200d2aa2bf4fb21ee8b6990413f00f909bf1db214",
+    "helper_sha256": "2fc0dc0c114eaa194a796815a514cdc9989653649a44c9e04d2133e4eca049de",
+    "installer_sha256": "0e09f8e9e5e48570631d6742dec4b3cfe91f6e3eb45765c2b7a1cf96ce22b49c",
+    "manifest_sha256": "15e1a28252274aae7278e249e8d3d9fbe2a50bc259cd3bb028cd406ce698189f",
+    "resource_receipt_sha256": "7dbcf84d77febd5c131287b4dab4c8c1125a64b86389677ddd0c4fc58a464f80",
+    "source_commit": "1a94cc133ed573a1218b1c321dab6f0aa390274f",
+    "version": "0.1.1"
+  },
+  "run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/46181859356",
+  "runner": "ubuntu-24.04",
+  "source_commit": "1a94cc133ed573a1218b1c321dab6f0aa390274f",
+  "source_sha256": {
+    ".github/pennypinch-win11/Autounattend.xml": "cf0ddf5380879c5debf925ff34c52fd4e31b13387d8250269ca18db43398c2b2",
+    ".github/pennypinch-win11/candidate.json": "47e5c1be71d441d87a8ad0105c359925b3ff9087c88eb279d12851f9ae1aa3f3",
+    ".github/pennypinch-win11/client.py": "cb963760bb83d21640f1c283599ed2c7b661d47e05a49dd961f45db48599f1db",
+    ".github/pennypinch-win11/desktop.ps1": "481219a6f6b1d43c25b8fc01d72e3e03079fc503d02ceb50328ad365958a16ef",
+    ".github/pennypinch-win11/engine-processes.py": "165f467cdec884ba8decad8995ebcd8f38614ac44f6d6063dfeba6c97580ccd8",
+    ".github/pennypinch-win11/guest.ps1": "72b334f97c7e49bcb67efc3ff47e30197043e47a7efa636339ecdf18f181ddba",
+    ".github/pennypinch-win11/host.py": "e409e21ff9ca67adced70c16439b354f8ed28f65d708abb7bd5d2826c1fa3932",
+    ".github/pennypinch-win11/openai_fixture.py": "6057e56ec426abd5b95e51518c346b9e095029eeef2048986ac54e696eb5fcbe",
+    ".github/pennypinch-win11/tray.ps1": "764b7f30dc298a6f34311a965649e0d06219f95b3185cb7273547fe8e2a5cee6",
+    ".github/workflows/windows11-stable-011.yml": "260750bade2a2b75f1a7d0cf9a386091a61df40d4eef63a994b08873a306b618"
+  },
+  "test_commit": "39bd8ee59bcb130ff6478b51b32f8f61b23acb89",
+  "tray": {
+    "modes": [
+      "enabled",
+      "paused",
+      "enabled"
+    ],
+    "revisions": [
+      0,
+      1,
+      2
+    ]
+  },
+  "windows": {
+    "architecture": 9,
+    "build": 26100,
+    "display_version": "24H2",
+    "edition": "EnterpriseSEval",
+    "secure_boot": true,
+    "tpm2": true,
+    "ubr": 1742
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Current status
 
-**48 of 54 main tasks are complete.** **10 subtasks remain open.** PennyPinch v0.1.1 is available for Windows 10. See the clean Windows 11 result below. [Task list](../TASKS.md)
+**49 of 54 main tasks are complete.** **9 subtasks remain open.** The Windows 10 and Windows 11 clean desktop checks passed. The clean Windows 11 test used PennyPinch v0.1.1. [Task list](../TASKS.md)
 
 PennyPinch v0.1.1 is available for Windows 10 22H2 x64. The full installer includes Headroom 0.45.0. The installer preserved preferences on upgrade from preview.8. The installed app applied the signed update from GitHub Pages and restored the earlier version. [Download](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.1) · [Evidence](proofs/pennypinch-windows10-stable-release.json)
 
@@ -156,7 +156,13 @@ GitHub lists free standard hosted compute for public repositories. Standard Wind
 
 The lead agent completed H006 with the portable engine from the published v0.1.1 installer. The portable Headroom 0.45.0 engine reached Ready in 70.420 seconds on clean Windows 11 24H2 x64. The native core loaded offline. The engine stopped normally and released its port. The engine-only ZIP had 198,544,748 bytes. The test used a standard desktop user token. [GitHub run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46140058906) · [Evidence](proofs/pennypinch-windows11-portable-engine.json)
 
-The lead agent closed H042 on Windows 11 24H2 x64. The signed update and rollback preserved preferences. The client connection, request, and tray flow remain open in H037. [GitHub run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46175185762) · [Evidence](proofs/pennypinch-windows11-stable-install.json)
+The lead agent closed H042 on Windows 11 24H2 x64. The signed update and rollback preserved preferences. [GitHub run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46175185762) · [Evidence](proofs/pennypinch-windows11-stable-install.json)
+
+The lead agent verified a live Codex CLI turn on clean Windows 11 24H2 x64. The installed v0.1.1 app routed the request after ChatGPT Free device sign-in. One proxy record matched the CLI usage. Undo restored the configuration byte for byte. The guest removed its temporary authentication file and closed both owned ports. [Live Codex run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46180172038) · [Evidence](proofs/pennypinch-windows11-live-codex.json)
+
+The lead agent closed H037. On clean Windows 11 24H2 x64, OpenCode completed one local request through the installed engine. Undo restored its configuration byte for byte. The native tray reopened the same window. Pause and Resume kept the engine generation. Quit closed the three engine processes and released both ports. A separate Codex test completed one live ChatGPT turn. Undo restored the Codex configuration byte for byte. [OpenCode and tray](proofs/pennypinch-windows11-client-tray.json) · [Live Codex](proofs/pennypinch-windows11-live-codex.json)
+
+Review the Windows 11 traffic and shutdown evidence against the open H041 criteria. The live test used ChatGPT device sign-in. Live Anthropic and OpenAI API-key checks have separate acceptance. [Open H041 criteria](validation/optimization-benefit.md#open-h041-acceptance-criteria)
 
 The Windows 11 app verified the signed package for the production channel. The package was ready in 4.462 seconds. The update worker showed an error after the app exited. The executable and registry stayed at v0.1.0. The rollback test did not start. [Windows 11 update run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46163599685)
 
