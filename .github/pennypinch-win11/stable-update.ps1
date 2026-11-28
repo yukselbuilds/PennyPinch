@@ -25,10 +25,13 @@ function Get-InstalledUpdateState($candidate) {
     $exe = Join-Path $destination 'headroom-desktop.exe'
     $registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
     $version = (Get-ItemProperty -LiteralPath $registration -Name DisplayVersion -ErrorAction SilentlyContinue).DisplayVersion
-    $digest = (Get-FileHash -LiteralPath $exe -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash
     $owned = @(Get-Process -Name 'headroom-desktop' -ErrorAction SilentlyContinue | Where-Object { $_.Path -ieq $exe })
     $recovery = @(Get-Process -Name 'Headroom Recovery' -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -like ((Join-Path $profile 'update-recovery') + '\*\Headroom Recovery.exe') })
+    # Avoid holding a read handle while the recovery worker replaces the executable.
+    $digest = if ($recovery.Count -eq 0 -and $owned.Count -eq 1 -and $owned[0].MainWindowHandle -ne [IntPtr]::Zero) {
+        (Get-FileHash -LiteralPath $exe -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash
+    }
     $state = @{
         registration = if ($version -in '0.1.0','0.1.1') { $version } else { 'other' }
         exe = if ($digest -ieq $candidate.executable_sha256) { 'successor' }
@@ -42,11 +45,34 @@ function Get-InstalledUpdateState($candidate) {
     return $state
 }
 
+function Read-RecoveryDialog {
+    $recovery = Get-Process -Name 'Headroom Recovery' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -like ((Join-Path $profile 'update-recovery') + '\*\Headroom Recovery.exe') -and
+            $_.MainWindowTitle -ceq 'PennyPinch' -and $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
+    if (!$recovery) { return }
+    try {
+        Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+        $window = [Windows.Automation.AutomationElement]::FromHandle($recovery.MainWindowHandle)
+        $text = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Text)
+        $rows = $window.FindAll([Windows.Automation.TreeScope]::Descendants, $text)
+        $recognized = for ($i = 0; $i -lt [Math]::Min($rows.Count, 10); $i++) {
+            if ($rows[$i].Current.Name -clike 'PennyPinch could not complete the update or recovery.*') {
+                'PennyPinch could not complete the update or recovery.'
+            } elseif ($rows[$i].Current.Name -clike 'Restore the previous version?*') {
+                'Restore the previous version?'
+            }
+        }
+        return @{ title = 'PennyPinch'; messages = @($recognized) }
+    } catch {
+        return @{ title = 'PennyPinch'; messages = @(); observation = 'window_text_unavailable' }
+    }
+}
+
 function Read-UpdateDiagnostic {
     $path = Join-Path $env:LOCALAPPDATA 'pp-update-qa-status.log'
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) { return }
     if ((Get-Item -LiteralPath $path).Length -gt 2048) { throw 'diagnostic_report_too_large' }
-    Get-Content -LiteralPath $path -Tail 10 |
+    [IO.File]::ReadAllLines($path) | Select-Object -Last 10 |
         Where-Object { $_ -cmatch '^(apply_[a-z_]{1,30}|probe_[a-z_]{1,30}|worker_[a-z_]{1,30}) -?[0-9]{1,10}$' }
 }
 
@@ -196,6 +222,7 @@ function Test-StableUpdate {
             $result.update.install_state = $state
             if ($state.registration -ceq '0.1.1' -and $state.exe -ceq 'successor' -and $state.app_windows -eq 1) { $state }
             elseif ($state.recovery_windows) {
+                $result.update.recovery_dialog = Read-RecoveryDialog
                 $result.update.diagnostic = @(Read-UpdateDiagnostic)
                 throw 'update_recovery_dialog'
             }
@@ -226,7 +253,10 @@ function Test-StableUpdate {
             $state = Get-InstalledUpdateState $candidate
             $result.update.restore_state = $state
             if ($state.registration -ceq '0.1.0' -and $state.exe -ceq 'predecessor' -and $state.app_windows -eq 1) { $state }
-            elseif ($state.recovery_windows) { throw 'rollback_recovery_dialog' }
+            elseif ($state.recovery_windows) {
+                $result.update.recovery_dialog = Read-RecoveryDialog
+                throw 'rollback_recovery_dialog'
+            }
         }
         if (!$restoredInstallation) { throw 'rollback_replacement_not_observed' }
         $socket = Open-UpdateSocket 120
