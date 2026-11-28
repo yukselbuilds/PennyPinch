@@ -64,6 +64,7 @@ function Test-StableUpdate {
         $app = Start-Process -FilePath $exe -WorkingDirectory $destination -WindowStyle Normal -PassThru
         $socket = Open-UpdateSocket
         if (!(Wait-For 25 { (Update-Snapshot).installed_version -ceq '0.1.0' })) { throw 'predecessor_window_missing' }
+        if (!(Wait-For 25 { Has-Engine stopped })) { throw 'predecessor_engine_not_stopped' }
         if (!(Wait-For 25 { (Click-UpdateButton 'Settings') -or (Click-UpdateButton 'Ayarlar') })) { throw 'settings_button_missing' }
         if (!(Wait-For 25 { Invoke-Page @'
 (()=>{const s=[...document.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.value==='tr')&&[...x.options].some(o=>o.value==='en'));if(!s||s.disabled)return false;if(s.value!=='en'){s.value='en';s.dispatchEvent(new Event('change',{bubbles:true}))}return true})()

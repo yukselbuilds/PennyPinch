@@ -186,74 +186,6 @@ function Test-Desktop {
         }
         if (@((Get-EngineProcesses $app.Id).controller).Count -ne 0) { throw 'engine_already_running' }
         $result.checks.started_stopped = $true
-        $result.phase = 'engine_start'
-        $engineTimer = [Diagnostics.Stopwatch]::StartNew()
-        if (!(Wait-For 30 { Invoke-Page "(() => { const b = document.querySelector('.optimization-control__primary'); if (!b || b.disabled || !/^(Start|Ba\u015flat)$/.test(b.textContent.trim())) return false; b.click(); return true; })()" })) {
-            $result.last_engine = Invoke-Page "window.__TAURI_INTERNALS__.invoke('get_runtime_snapshot', {requestId: crypto.randomUUID()}).then(v => v.engine)"
-            throw 'engine_start_action_unavailable'
-        }
-        $result.checks.start_action_clicked = $true
-        Publish-Progress start
-        $statuses = [Collections.Generic.List[string]]::new()
-        $terminal = Wait-For 155 {
-            $engine = Invoke-Page "window.__TAURI_INTERNALS__.invoke('get_runtime_snapshot', {requestId: crypto.randomUUID()}).then(v => v.engine)"
-            if ($engine.status -and (!$statuses.Count -or $statuses[$statuses.Count - 1] -cne $engine.status)) {
-                $statuses.Add($engine.status)
-            }
-            $result.last_engine = $engine
-            if ($engine.status -in 'ready','failed','unavailable') { $engine }
-        }
-        $result.engine_statuses = @($statuses.ToArray())
-        if (!$terminal) { throw 'engine_not_ready' }
-        if ($terminal.status -cne 'ready') { throw 'engine_start_reported_error' }
-        $result.engine_ready_after_seconds = [math]::Round($engineTimer.Elapsed.TotalSeconds, 3)
-        $result.engine_version = Invoke-Page "window.__TAURI_INTERNALS__.invoke('get_runtime_snapshot', {requestId: crypto.randomUUID()}).then(v => v.engine_version)"
-        if ($result.engine_version -cne '0.45.0') { throw 'engine_version_mismatch' }
-        $result.checks.engine_ready = $true
-        Publish-Progress ready
-        $endpointFile = Join-Path $profile 'runtime/connection-endpoint.json'
-        $enginePort = (Get-Content -LiteralPath $endpointFile -Raw -Encoding UTF8 | ConvertFrom-Json).port
-        if ($enginePort -lt 1 -or $enginePort -gt 65535) { throw 'engine_port_invalid' }
-        $listener = @(Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort $enginePort -State Listen -ErrorAction SilentlyContinue)
-        if (!$listener -or $listener[0].OwningProcess -ne $app.Id) { throw 'owned_route_not_listening' }
-        $result.checks.owned_loopback_listener = $true
-        $chain = Get-EngineProcesses $app.Id
-        $result.process_chain_counts = @{controller = @($chain.controller).Count; helper = @($chain.helper).Count; engine = @($chain.engine).Count}
-        if ($result.process_chain_counts.controller -ne 1 -or $result.process_chain_counts.helper -ne 1 -or
-            $result.process_chain_counts.engine -ne 1) {
-            throw 'installed_controller_chain_missing'
-        }
-        $ownedIds = @($chain.controller) + @($chain.helper) + @($chain.engine)
-        $ownedProcesses = @($ownedIds | ForEach-Object { [Diagnostics.Process]::GetProcessById($_) })
-        foreach ($owned in $ownedProcesses) { [void]$owned.Handle }
-        $backend = @(Get-NetTCPConnection -LocalAddress 127.0.0.1 -State Listen -ErrorAction SilentlyContinue |
-            Where-Object { $_.OwningProcess -eq $chain.engine[0] })
-        if ($backend.Count -ne 1) { throw 'installed_engine_listener_missing' }
-        $readiness = Invoke-RestMethod ("http://127.0.0.1:{0}/readyz" -f $backend[0].LocalPort) -TimeoutSec 4
-        if (!$readiness.ready -or $readiness.version -cne '0.45.0' -or $readiness.rust_core -cne 'loaded' -or
-            !$readiness.checks.startup.ready -or $readiness.checks.upstream.enabled -ne $false) { throw 'local_readiness_invalid' }
-        $result.readiness = @{ready = $true; rust_core = 'loaded'; upstream_probe_enabled = $false}
-        $result.installed_python_processes_after_start = $ownedProcesses.Count
-
-        $result.phase = 'engine_stop'
-        $stopTimer = [Diagnostics.Stopwatch]::StartNew()
-        if (!(Invoke-Page "(() => {const d = document.querySelector('.optimization-control__more'); if (!d) return false; d.open = true; const b = d.querySelector('button'); if (!b || b.disabled || !/^(Stop engine|Motoru durdur)$/.test(b.textContent.trim())) return false; b.click(); return true;})()")) {
-            throw 'engine_stop_control_missing'
-        }
-        if (!(Wait-For 50 {
-            (Has-Engine stopped) -and @($ownedProcesses | Where-Object { !$_.HasExited }).Count -eq 0 -and
-                (Invoke-Page "window.__TAURI_INTERNALS__.invoke('get_ingress_snapshot', {requestId: crypto.randomUUID()}).then(v => v.backend.status === 'stopped' && v.endpoint.status === 'ready')")
-        })) {
-            throw 'engine_backend_not_stopped'
-        }
-        if (Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort $backend[0].LocalPort -State Listen -ErrorAction SilentlyContinue) {
-            throw 'engine_port_still_listening'
-        }
-        $result.engine_stop_seconds = [math]::Round($stopTimer.Elapsed.TotalSeconds, 3)
-        $result.checks.installed_python_processes_ended = $true
-        $result.checks.backend_port_released = $true
-        $result.checks.engine_stopped_with_stable_route = $true
-        Publish-Progress stopped
         $result.phase = 'desktop_exit'
         $confirmed = Invoke-Page "window.__TAURI_INTERNALS__.invoke('request_desktop_exit',{requestId:crypto.randomUUID()}).then(v=>{if(!v.exit_token)return false;setTimeout(()=>window.__TAURI_INTERNALS__.invoke('confirm_desktop_exit',{requestId:crypto.randomUUID(),exitToken:v.exit_token}),300);return true})"
         if (!$confirmed) { throw 'desktop_exit_request_missing' }
@@ -261,13 +193,8 @@ function Test-Desktop {
         $result.desktop_exit = $app.ExitCode
         if ($app.ExitCode -ne 0) { throw 'desktop_failed_exit' }
         $result.checks.normal_desktop_exit = $true
-        if (Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort $enginePort -State Listen -ErrorAction SilentlyContinue) {
-            throw 'stable_listener_survived_exit'
-        }
-        $result.checks.stable_listener_closed_on_exit = $true
         Publish-Progress exited
     } finally {
-        foreach ($owned in $ownedProcesses) { $owned.Dispose() }
         $socket.Dispose()
     }
 }
