@@ -2,7 +2,7 @@
 
 ## Current status
 
-**47 of 54 main tasks are complete.** **12 subtasks remain open.** The Windows 10 v0.1.1 stable release is available. The Windows 11 portable engine passed. H041 remains open. [Task list](../TASKS.md)
+**48 of 54 main tasks are complete.** **10 subtasks remain open.** PennyPinch v0.1.1 is available for Windows 10. See the clean Windows 11 result below. [Task list](../TASKS.md)
 
 PennyPinch v0.1.1 is available for Windows 10 22H2 x64. The full installer includes Headroom 0.45.0. The installer preserved preferences on upgrade from preview.8. The installed app applied the signed update from GitHub Pages and restored the earlier version. [Download](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.1) · [Evidence](proofs/pennypinch-windows10-stable-release.json)
 
@@ -156,13 +156,13 @@ GitHub lists free standard hosted compute for public repositories. Standard Wind
 
 The lead agent completed H006 with the portable engine from the published v0.1.1 installer. The portable Headroom 0.45.0 engine reached Ready in 70.420 seconds on clean Windows 11 24H2 x64. The native core loaded offline. The engine stopped normally and released its port. The engine-only ZIP had 198,544,748 bytes. The test used a standard desktop user token. [GitHub run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46140058906) · [Evidence](proofs/pennypinch-windows11-portable-engine.json)
 
-The full Windows 11 run reached the system disk and passed the clean install and offline engine lifecycle. The app verified the stable manifest. The download test reached its deadline. [First desktop run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46147672114) · [Evidence](proofs/pennypinch-windows11-installed-lifecycle.json)
+The lead agent closed H042 on Windows 11 24H2 x64. The signed update and rollback preserved preferences. The client connection, request, and tray flow remain open in H037. [GitHub run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46175185762) · [Evidence](proofs/pennypinch-windows11-stable-install.json)
 
 The Windows 11 app verified the signed package for the production channel. The package was ready in 4.462 seconds. The update worker showed an error after the app exited. The executable and registry stayed at v0.1.0. The rollback test did not start. [Windows 11 update run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46163599685)
 
 A Windows 11 diagnostic run reported error 5 during file publication. Its test observer still read the executable during replacement. The lead agent removed that read from the transition. The observer now allows delete sharing. [Diagnostic run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46167022540) · [Original-package retest](https://github.com/yukselbuilds/PennyPinch/actions/runs/46169506203)
 
-The retry change passed 228 app tests and 484 Rust tests on Windows 10. The focused test verified a second attempt after the reader closed. The installed Windows 11 retry test remains open. [Local evidence](proofs/windows-update-publication-retry.json)
+The retry change passed 228 app tests and 484 Rust tests on Windows 10. The focused test verified a second attempt after the reader closed. The Windows 11 test verified apply and restore with the retry worker. [GitHub run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46175185762) · [Local evidence](proofs/windows-update-publication-retry.json)
 
 ### Windows release evidence
 

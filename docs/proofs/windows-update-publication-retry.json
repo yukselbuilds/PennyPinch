@@ -57,7 +57,8 @@
     "process_interruption_recovery": true,
     "restart_manager_found_test_reader": true,
     "transient_reader_release_attempts": 2,
-    "windows11_retry_installed": "not_tested"
+    "windows11_retry_installed": "pass"
   },
+  "windows11_installed_evidence": "docs/proofs/pennypinch-windows11-stable-install.json",
   "windows_build": 19045
 }

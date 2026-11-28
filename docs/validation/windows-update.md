@@ -293,3 +293,11 @@ The installed app verified the stable manifest and package on Windows 11 24H2 x6
 ### Transient file locks during replacement
 
 On Windows 10, replacement passed on the second attempt after the test reader closed. A persistent read lock exhausted all five attempts. A changed file stopped the next attempt. The tests also verified publication interruption and disk-full behavior. [Local evidence](../proofs/windows-update-publication-retry.json)
+
+### Windows 11 24H2 x64 stable update
+
+The installed app verified the production manifest and package. The update opened v0.1.1. Restore recovered the v0.1.0 test executable and its Windows registration. Both operations preserved the saved preferences byte for byte.
+
+The test used the public v0.1.1 installer and a v0.1.0 test executable on the production channel. The test executable included the bounded publication retry. The Windows 11 guest used a free standard Ubuntu runner. The Windows 10 fault checks remain separate. [GitHub run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46175185762) · [Evidence](../proofs/pennypinch-windows11-stable-install.json)
+
+The Windows test copied a read-only attribute from the setup media to the test predecessor. A local Win32 test reproduced error 5 with this attribute. The passing run cleared the attribute on the test copy before it started PennyPinch.

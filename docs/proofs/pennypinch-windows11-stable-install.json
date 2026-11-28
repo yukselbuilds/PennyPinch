@@ -1,0 +1,166 @@
+{
+  "archive_bytes": 126800971,
+  "client_connection_live_request_and_tray": "not_tested",
+  "commit": "ec626332c9a55583b1159bb168fb1494082bf456",
+  "development_agent_token_savings": "unmeasured",
+  "external_provider_model_calls": 0,
+  "image": {
+    "architecture": 9,
+    "build": 26100,
+    "display_version": "24H2",
+    "edition": "EnterpriseSEval",
+    "secure_boot": true,
+    "tpm2": true,
+    "ubr": 1742
+  },
+  "installation_checks": {
+    "current_user_nsis": true,
+    "installed_file_digests_match": true,
+    "native_window": true,
+    "no_previous_installation": true,
+    "normal_desktop_exit": true,
+    "normal_interactive_token": true,
+    "started_stopped": true
+  },
+  "installed_engine_lifecycle_evidence": "docs/proofs/pennypinch-windows11-installed-lifecycle.json",
+  "installer_bytes": 125356902,
+  "iso_sha256": "67cec5865eaa037a72ddc633a717a10a2bed50778862267223ddb9c60ef5da68",
+  "job_completed_at": "2026-11-28T19:03:21Z",
+  "job_conclusion": "success",
+  "package": {
+    "archive_sha256": "00062e3a534ae582edd62373205a58174c307fbcfac025edb79bd35514ea5596",
+    "diagnostic_predecessor": false,
+    "diagnostic_source_sha256": "110028188876cbacb6a7abdbd9c0b794bfe3f0a89b1233b5c34557cbb0344090",
+    "executable_sha256": "41cdd046f503634a6895d8d200d2aa2bf4fb21ee8b6990413f00f909bf1db214",
+    "helper_sha256": "2fc0dc0c114eaa194a796815a514cdc9989653649a44c9e04d2133e4eca049de",
+    "installer_sha256": "0e09f8e9e5e48570631d6742dec4b3cfe91f6e3eb45765c2b7a1cf96ce22b49c",
+    "manifest_sha256": "15e1a28252274aae7278e249e8d3d9fbe2a50bc259cd3bb028cd406ce698189f",
+    "predecessor_sha256": "35d97c951500793a5eb02836a40f3404897afd2d7f4668c52f7c17220e5e880e",
+    "predecessor_version": "0.1.0",
+    "resource_receipt_sha256": "7dbcf84d77febd5c131287b4dab4c8c1125a64b86389677ddd0c4fc58a464f80",
+    "source_commit": "1a94cc133ed573a1218b1c321dab6f0aa390274f",
+    "verification_variant": "retry",
+    "version": "0.1.1"
+  },
+  "prior_retry_failure": {
+    "artifact_retention_days": 1,
+    "artifact_sha256": {
+      "update-failure.json": "7502492a597bc2911fb9aa317a69567d53bfec61b8a4c48a18876a4a14cd1a52",
+      "update-recovery.ppm": "38aa2762b37656c8e8820c6ad36f305bf7c613529d5bd0a60cfe6a4259f2e020"
+    },
+    "dialog": {
+      "messages": [],
+      "title": "PennyPinch"
+    },
+    "file_users": {
+      "owners": [],
+      "status": 0
+    },
+    "publication": {
+      "attempts": 5,
+      "operation": "apply",
+      "published": false,
+      "win32_error": 5
+    },
+    "run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/46170482336",
+    "screenshot_dialog_visible": false
+  },
+  "read_only_copy_probe": {
+    "copy_inherited_read_only": true,
+    "read_only_win32_error": 5,
+    "replace_after_clear": true,
+    "shell_version": "5.1.19041.6456",
+    "source_sha256": "b5783e226d001ac738bbc8a10e02d764c9c8ad3e3c086bb8dbf88a059be93426",
+    "successor_bytes_match": true,
+    "test": "read-only test copy and MoveFileExW",
+    "windows_build": 19045
+  },
+  "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.1",
+  "run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/46175185762",
+  "runner": "ubuntu-24.04",
+  "scope": "clean Windows 11 Enterprise LTSC 24H2 x64 guest",
+  "signed_update_and_rollback": "pass",
+  "source_sha256": {
+    ".github/pennypinch-win11/Autounattend.xml": "cf0ddf5380879c5debf925ff34c52fd4e31b13387d8250269ca18db43398c2b2",
+    ".github/pennypinch-win11/candidate.json": "ee3346a1fa20b1992572b034a1651c64698ba3ed7bd868eb62a5827099f6af5e",
+    ".github/pennypinch-win11/desktop.ps1": "456631c4c6cef0662431a96c3ea39d05b0f7a256e15418cdcd4dacceb340d449",
+    ".github/pennypinch-win11/engine-processes.py": "165f467cdec884ba8decad8995ebcd8f38614ac44f6d6063dfeba6c97580ccd8",
+    ".github/pennypinch-win11/guest.ps1": "e6c004826352e9f77e2d4c4f4f1c59307cfc911856f7b47c8b609c86bc92b24c",
+    ".github/pennypinch-win11/host.py": "98a90b4e5dab77cbfc7d6e4c819c7fff881163f802f7362663ab117f13dfe6ad",
+    ".github/pennypinch-win11/predecessor.exe": "35d97c951500793a5eb02836a40f3404897afd2d7f4668c52f7c17220e5e880e",
+    ".github/pennypinch-win11/stable-update.ps1": "fe30665925e4e1203e0f928439fd385b544b09644b9e656a46438272d0fb38a0",
+    ".github/workflows/windows11-stable-011.yml": "a3f77b6b5daf6348371c52dc3f4abefc662632521cd11bbc48fa373f774c34e7"
+  },
+  "test_duration_seconds": 225.36,
+  "update": {
+    "apply_publication": {
+      "attempts": 1,
+      "operation": "apply",
+      "published": true,
+      "win32_error": {}
+    },
+    "checks": {
+      "original_exe_and_preferences_restored": true,
+      "restored_app_closed": true,
+      "signed_package_verified": true,
+      "signed_production_manifest": true,
+      "updated_app_reopened": true
+    },
+    "download_click": "dom_click",
+    "download_result": "ready",
+    "download_seconds": 3.299,
+    "download_snapshot": {
+      "can_apply": true,
+      "error": null,
+      "status": "ready"
+    },
+    "fixture": {
+      "installed_copy_read_only_after": false,
+      "installed_copy_read_only_before": true,
+      "media_read_only": true
+    },
+    "install_state": {
+      "app_processes": 1,
+      "app_windows": 1,
+      "exe": "successor",
+      "product_recovery_title": false,
+      "recovery_processes": 0,
+      "recovery_windows": 0,
+      "registration": "0.1.1"
+    },
+    "passed": true,
+    "restore_publication": {
+      "attempts": 1,
+      "operation": "restore",
+      "published": true,
+      "win32_error": {}
+    },
+    "restore_state": {
+      "app_processes": 1,
+      "app_windows": 1,
+      "exe": "predecessor",
+      "product_recovery_title": false,
+      "recovery_processes": 0,
+      "recovery_windows": 0,
+      "registration": "0.1.0"
+    },
+    "versions": [
+      "0.1.0",
+      "0.1.1",
+      "0.1.0"
+    ]
+  },
+  "verification_variant": "bounded_retry_predecessor",
+  "webview2_after": [
+    "122.0.2365.106"
+  ],
+  "webview2_before": [
+    "122.0.2365.106"
+  ],
+  "windows_checks": {
+    "microsoft_setup_signature_valid": true,
+    "network_disconnected": true,
+    "network_ready_for_signed_update": true,
+    "no_dev_tools_in_path": true
+  }
+}
