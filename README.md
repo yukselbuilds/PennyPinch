@@ -13,7 +13,7 @@
   <a href="https://github.com/yukselbuilds/PennyPinch/releases"><img src="docs/branding/readme-releases.png" width="147" height="38" alt="GitHub Releases"></a>
 </p>
 
-<p align="center">Windows 10 22H2 x64 stable release · <a href="#platform-validation">macOS and Linux status</a> · Apache License 2.0</p>
+<p align="center">Windows x64 stable release · <a href="#platform-validation">Platform validation</a> · Apache License 2.0</p>
 
 <p align="center">
   <a href="https://yukselbuilds.github.io/PennyPinch/#benchmarks"><img src="docs/branding/pennypinch-benchmarks.png" alt="Windows 10 local proxy test. Six synthetic requests fell from 122,944 to 69,350 input tokens, a reduction of 43.59%." width="100%"></a>
@@ -21,11 +21,13 @@
 
 PennyPinch is an open-source desktop app for local context compression with Codex, Claude Code, and OpenCode. Connect a supported route to Headroom and see the input token change in Activity. Your client keeps control of its model, reasoning level, and sign-in.
 
-## Download PennyPinch for Windows 10
+## Download PennyPinch
 
-The Windows 10 22H2 x64 installer includes Headroom 0.45.0. Use the full installer to upgrade from preview.8. PennyPinch verifies signed updates in Settings. The NSIS installer is unsigned.
+One Windows x64 ZIP contains the installer for Windows 10 22H2 and Windows 11 24H2. PennyPinch v0.1.1 includes Headroom 0.45.0. Use the full installer to upgrade from preview.8. PennyPinch verifies signed updates in Settings. The NSIS installer has no Authenticode signature.
 
-[**Download the Windows 10 release**](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.1) · [Update status](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform validation](docs/validation/desktop-platforms.md)
+Each version has one release tag. macOS and Linux will have separate downloads under the release for their version after their packages pass release checks.
+
+[**Download for Windows x64**](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.1) · [Update status](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform validation](docs/validation/desktop-platforms.md)
 
 ## What PennyPinch does
 

@@ -226,11 +226,11 @@ The native Codex sandbox passed the allowed and denied reads on Windows Server 2
 
 ## Open H041 acceptance criteria
 
-On 26 November 2026, **4 verification criteria and 2 optional R&D criteria** remain open. The main task count is **46/54**.
+On 28 November 2026, **3 verification criteria and 2 optional R&D criteria** remain open. The main task count is **49/54**.
 
 | Criterion | Evidence needed |
 | --- | --- |
-| Windows 11 x64 | The owner deferred verification to December 2026. Use the current package on a Windows 11 x64 desktop. Verify engine traffic and shutdown. [Windows procedure](windows-preview-check.md) |
+| Windows 11 x64 | **Verified on 28 November.** The published PennyPinch v0.1.1 installer ran Headroom 0.45.0 on clean Windows 11 24H2 x64. OpenCode completed one local stream. Codex CLI completed one live ChatGPT turn with matching usage. Both tests closed the owned engine processes and released both ports. The download digest and 22 test inputs matched. [OpenCode and tray](../proofs/pennypinch-windows11-client-tray.json) · [Live Codex](../proofs/pennypinch-windows11-live-codex.json) |
 | macOS ARM64 | **Verified on 24 November.** The 0.45.0 package passed the controlled Codex Desktop turn, local usage, and normal exit checks. The earlier 0.44.0 package passed the start, stop, and restart checks. [Current package evidence](../proofs/headroom-045-managed-packages.json) · [Earlier lifecycle](../proofs/macos-044-package-lifecycle.json) |
 | Live Anthropic Messages | Use an authorized account. Match the usage counters of an actual Messages response to the corresponding Headroom request. [Local usage evidence](../proofs/desktop-anthropic-usage.json) |
 | Live OpenAI API-key route | Confirm authorized access to the API-key route. Collect usage evidence for the scope that H008 carried forward. [H041-d plan](../decisions/027-optimization-regression.md#h041-d-responses-httpsse-kullanım-ölçümü) |

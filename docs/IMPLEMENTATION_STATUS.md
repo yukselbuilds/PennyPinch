@@ -162,7 +162,7 @@ The lead agent verified a live Codex CLI turn on clean Windows 11 24H2 x64. The 
 
 The lead agent closed H037. On clean Windows 11 24H2 x64, OpenCode completed one local request through the installed engine. Undo restored its configuration byte for byte. The native tray reopened the same window. Pause and Resume kept the engine generation. Quit closed the three engine processes and released both ports. A separate Codex test completed one live ChatGPT turn. Undo restored the Codex configuration byte for byte. [OpenCode and tray](proofs/pennypinch-windows11-client-tray.json) · [Live Codex](proofs/pennypinch-windows11-live-codex.json)
 
-Review the Windows 11 traffic and shutdown evidence against the open H041 criteria. The live test used ChatGPT device sign-in. Live Anthropic and OpenAI API-key checks have separate acceptance. [Open H041 criteria](validation/optimization-benefit.md#open-h041-acceptance-criteria)
+The lead agent closed the H041 Windows 11 traffic and shutdown criterion. Both clean x64 runs passed with the published v0.1.1 package. The release digest and 22 test inputs matched the evidence records. The separate live Anthropic, OpenAI API-key, and billing criteria remain open. [H041 criteria](validation/optimization-benefit.md#open-h041-acceptance-criteria)
 
 The Windows 11 app verified the signed package for the production channel. The package was ready in 4.462 seconds. The update worker showed an error after the app exited. The executable and registry stayed at v0.1.0. The rollback test did not start. [Windows 11 update run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46163599685)
 
