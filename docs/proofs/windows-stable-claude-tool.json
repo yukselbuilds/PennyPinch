@@ -1,0 +1,114 @@
+{
+  "claude_code": "2.1.158",
+  "cleanup": {
+    "desktop_use_gate_restored": true,
+    "original_profile_files": 0,
+    "original_profile_matches": true,
+    "test_installation_removed": true,
+    "test_profile_removed": true
+  },
+  "cli": {
+    "completed_text": true,
+    "error_event": false,
+    "exit_code": 0,
+    "malformed_lines": 0,
+    "mcp_calls": [
+      "logs"
+    ],
+    "observed_cli_usage": {
+      "input_tokens": 24,
+      "output_tokens": 8
+    },
+    "oversized_lines": 0,
+    "passed": true,
+    "route_loaded_from_settings": true,
+    "stream_events_seen": 14,
+    "tool": "mcp__headroom_fixture__inspect_logs",
+    "upstream_error": null,
+    "upstream_rounds": [
+      {
+        "effort_preserved": true,
+        "model_preserved": true,
+        "stream": true,
+        "synthetic_auth_preserved": true
+      },
+      {
+        "effort_preserved": true,
+        "model_preserved": true,
+        "stream": true,
+        "synthetic_auth_preserved": true,
+        "tool_call_id_preserved": true,
+        "tool_result_exact": true
+      }
+    ],
+    "usage_source": "usage"
+  },
+  "config_restored_byte_for_byte": true,
+  "inputs_sha256_before_after": {
+    "build_record": "58d842f4eec7d9defdb7f99018f7def19ba8bb61b8d87d40c7995bd2305736f2",
+    "claude_exe": "10fa305545b20baf6e074a086762bd252b89dfe7035848a5d41385503b1a6c74",
+    "engine_supervisor": "dc067a6c76316be981ebc36d4066a5096e71b3c1ff689fff078410b06b33a2af",
+    "git_exe": "da240fe9bc24895b3e04150a4990b8a6ff329ecabcd8f19684c2cc310da5ef3f",
+    "install_harness": "736cc68c10e92948b75d443813940f096149628f48bdf605d78f73cecd4fc605",
+    "install_reference": "2927f434f062eb38faa82d741a777a23f04509f9286aa11788b0759e4bd38f49",
+    "installer": "0e09f8e9e5e48570631d6742dec4b3cfe91f6e3eb45765c2b7a1cf96ce22b49c",
+    "local_fixture": "56d4376da7051f2314a9189b9dfd8dbf7bac8d7f9d1b26843196365ac5d40695",
+    "lockfile": "36114012132961286f7b561aaa673e827ede13b781d6501a769cf83485d468d3",
+    "mcp_driver": "71ca1ea2785874a07b878784efb34c56547c4893aa13bd556fd53550c47eec54",
+    "node_exe": "91ec09dda8f20556f366110859f106ab189d45f8f6a2bd092e6785174ad4a0fa",
+    "original_cli_harness": "6f3e65d518375500e5fcfd565573bc299c658e719d0999702d0407e38414bbfd",
+    "public_zip": "00062e3a534ae582edd62373205a58174c307fbcfac025edb79bd35514ea5596",
+    "published_release": "d069ff1090e8b26bc49d912a25018203391cc0555bcef8777351f205bd4861c9",
+    "runtime_python": "467014615a5255aca450ae88100dd2caf887da87657f00e3c2171ec44a685aec",
+    "scenario": "7963e6452476fc76656d9fa3bfeb3daff4a268f11ccdd80da2f8ecfbfdaf6ee6",
+    "stage_receipt": "7dbcf84d77febd5c131287b4dab4c8c1125a64b86389677ddd0c4fc58a464f80",
+    "stream_observer": "6034f8b65d162bd1824358e724f5c5e7c41699605d2ff4a0672902741146a120",
+    "test_config": "d4caa0fc691ecab9aa00448da8ff9d7e2b9f6abc261663231cb1a9269c55a944",
+    "test_script": "c1c40b093c6f33adefdd986c593ade30ea0ae5dc783fd021b48366d0ba21b689",
+    "window_driver": "1d8369f6a58b0023b357870222964a4f403375255bd7f8c044154d218a9563cc",
+    "window_harness": "d0bc1f55bf5a244f45e9563909e0a2b97e97dd5243b61afd8efe8b5a71fd512a"
+  },
+  "limits": {
+    "clean_windows_10": "not_tested",
+    "development_token_savings": "unmeasured",
+    "external_model_calls": 0,
+    "fixture_counters_are_synthetic": true,
+    "live_provider": "not_tested",
+    "native_ccr": "not_tested",
+    "nine_router": "not_tested",
+    "provider_billing": "not_tested",
+    "windows_11_x64": "not_tested",
+    "without_webview2": "not_tested"
+  },
+  "normal_exit": true,
+  "owned_ingress_released": true,
+  "release": "0.1.1",
+  "runtime": {
+    "distribution_directories": [
+      "opentelemetry_api-1.45.2.dist-info"
+    ],
+    "headroom": "0.45.0",
+    "headroom_distribution_directories": [
+      "headroom_ai-0.45.0.dist-info"
+    ],
+    "opentelemetry": "1.45.2"
+  },
+  "scenario": "Installed stable app, Claude Code, one MCP tool, and local Anthropic Messages SSE",
+  "schema_version": 1,
+  "seconds": 86.224,
+  "source_commit": "1a94cc133ed573a1218b1c321dab6f0aa390274f",
+  "status": "pass",
+  "task": "H009 native tool round trip",
+  "ui": {
+    "cli_discovered_and_selected": true,
+    "discovery_left_config_unchanged": true,
+    "engine_initially_stopped": true,
+    "engine_ready_and_route_saved": true,
+    "engine_stopped": true,
+    "undo_restored_config_and_kept_engine_ready": true
+  },
+  "verified_installed_resources_and_receipt": 19492,
+  "verified_on": "2026-11-28",
+  "webview2": "158.0.0.0",
+  "windows_build": 19045
+}
