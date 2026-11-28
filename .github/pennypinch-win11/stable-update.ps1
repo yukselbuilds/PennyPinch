@@ -1,5 +1,5 @@
-function Open-UpdateSocket {
-    $target = Wait-For 70 {
+function Open-UpdateSocket([int]$seconds = 70) {
+    $target = Wait-For $seconds {
         try {
             @(Invoke-RestMethod 'http://127.0.0.1:49257/json/list' -TimeoutSec 2) |
                 Where-Object { $_.type -ceq 'page' -and $_.url -cmatch '^https?://tauri\.localhost/' } |
@@ -19,6 +19,26 @@ function Open-UpdateSocket {
     } finally { $stop.Dispose() }
     $script:cdpSequence = 0
     return $connection
+}
+
+function Get-InstalledUpdateState($candidate) {
+    $exe = Join-Path $destination 'headroom-desktop.exe'
+    $registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
+    $version = (Get-ItemProperty -LiteralPath $registration -Name DisplayVersion -ErrorAction SilentlyContinue).DisplayVersion
+    $digest = (Get-FileHash -LiteralPath $exe -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash
+    $owned = @(Get-Process -Name 'headroom-desktop' -ErrorAction SilentlyContinue | Where-Object { $_.Path -ieq $exe })
+    $recovery = @(Get-Process -Name 'Headroom Recovery' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -like ((Join-Path $profile 'update-recovery') + '\*\Headroom Recovery.exe') })
+    $state = @{
+        registration = if ($version -in '0.1.0','0.1.1') { $version } else { 'other' }
+        exe = if ($digest -ieq $candidate.executable_sha256) { 'successor' }
+            elseif ($digest -ieq $candidate.predecessor_sha256) { 'predecessor' } else { 'other' }
+        app_processes = $owned.Count
+        app_windows = @($owned | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }).Count
+        recovery_processes = $recovery.Count
+        recovery_windows = @($recovery | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }).Count
+    }
+    return $state
 }
 
 function Update-Snapshot {
@@ -160,8 +180,16 @@ function Test-StableUpdate {
         if (!(Wait-For 25 { Click-UpdateButton 'Update and restart' $section }) -or
             !(Wait-For 25 { Click-UpdateButton 'Continue' '[role=group][aria-label="Update and restart"]' })) { throw 'update_confirmation_missing' }
         if (!$app.WaitForExit(35000)) { throw 'app_restart_timeout' }
+        if ($app.ExitCode -ne 0) { throw 'predecessor_exit_failed' }
         $socket.Dispose()
-        $socket = Open-UpdateSocket
+        $installed = Wait-For 125 {
+            $state = Get-InstalledUpdateState $candidate
+            $result.update.install_state = $state
+            if ($state.registration -ceq '0.1.1' -and $state.exe -ceq 'successor' -and $state.app_windows -eq 1) { $state }
+            elseif ($state.recovery_windows) { throw 'update_recovery_dialog' }
+        }
+        if (!$installed) { throw 'update_replacement_not_observed' }
+        $socket = Open-UpdateSocket 120
         if (!(Wait-For 35 { try { (Update-Snapshot).installed_version -ceq '0.1.1' } catch { $false } })) { throw 'new_app_window_missing' }
         Require-RegisteredVersion '0.1.1' $candidate.executable_sha256
         if ((Get-FileHash -LiteralPath $preferences).Hash -cne $preferenceHash) { throw 'update_preferences_changed' }
@@ -169,14 +197,24 @@ function Test-StableUpdate {
         $result.update.checks.updated_app_reopened = $true
         $result.phase = 'restore_update'
         $updatedApp = Get-Process -Name 'headroom-desktop' | Where-Object { $_.Path -ieq $exe } | Select-Object -First 1
-        if (!$updatedApp -or !(Wait-For 25 { Click-UpdateButton 'Settings' }) -or
+        if (!$updatedApp) { throw 'updated_app_missing' }
+        [void]$updatedApp.Handle
+        if (!(Wait-For 25 { Click-UpdateButton 'Settings' }) -or
             !(Wait-For 35 { Click-UpdateButton 'Restore previous version' $section }) -or
             !(Wait-For 25 { Click-UpdateButton 'Continue' '[role=group][aria-label="Restore previous version"]' })) {
             throw 'rollback_confirmation_missing'
         }
         if (!$updatedApp.WaitForExit(35000)) { throw 'rollback_restart_timeout' }
+        if ($updatedApp.ExitCode -ne 0) { throw 'updated_app_exit_failed' }
         $socket.Dispose()
-        $socket = Open-UpdateSocket
+        $restoredInstallation = Wait-For 125 {
+            $state = Get-InstalledUpdateState $candidate
+            $result.update.restore_state = $state
+            if ($state.registration -ceq '0.1.0' -and $state.exe -ceq 'predecessor' -and $state.app_windows -eq 1) { $state }
+            elseif ($state.recovery_windows) { throw 'rollback_recovery_dialog' }
+        }
+        if (!$restoredInstallation) { throw 'rollback_replacement_not_observed' }
+        $socket = Open-UpdateSocket 120
         if (!(Wait-For 35 { try { (Update-Snapshot).installed_version -ceq '0.1.0' } catch { $false } })) { throw 'restored_app_missing' }
         Require-RegisteredVersion '0.1.0' $candidate.predecessor_sha256
         if ((Get-FileHash -LiteralPath $preferences).Hash -cne $preferenceHash) { throw 'rollback_preferences_changed' }
