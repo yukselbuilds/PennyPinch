@@ -171,13 +171,25 @@ function Invoke-TrayItem([int]$processId, [string]$label) {
         ($chevron -and $chevron.Contains($icon.X, $icon.Y))) {
         $overflow = Get-OverflowBounds
         if (!$overflow) {
-            if (!$chevron) { throw 'tray_overflow_button_missing' }
-            Click-TrayPoint $chevron.X $chevron.Y $false
+            if ($chevron) {
+                Click-TrayPoint $chevron.X $chevron.Y $false
+            } else {
+                $inputRow = @{event='overflow_key'; phase=$result.phase} | ConvertTo-Json -Compress
+                [IO.File]::AppendAllText($progressFile, $inputRow + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+                $result.checks.used_notification_keyboard = $true
+            }
         }
         $icon = Wait-For 12 {
             $popupBounds = Get-OverflowBounds
             $bounds = [TrayProbe]::GetIconBounds($owner)
-            if ($popupBounds -and $bounds.HasArea -and $popupBounds.Contains($bounds.X, $bounds.Y)) { $bounds }
+            if ($popupBounds -and $bounds.HasArea -and $popupBounds.Contains($bounds.X, $bounds.Y)) { return $bounds }
+            $window = [TrayProbe]::FindWindow('TopLevelWindowForOverflowXamlIsland', [NullString]::Value)
+            $control = Find-NativeControl $window '^PennyPinch$' 'button'
+            if ($popupBounds -and $control) {
+                $rect = $control.Current.BoundingRectangle
+                $point = @{X=[int]($rect.Left + $rect.Width / 2); Y=[int]($rect.Top + $rect.Height / 2); HasArea=$true}
+                if (!$rect.IsEmpty -and $popupBounds.Contains($point.X, $point.Y)) { $point }
+            }
         }
         if (!$icon) { throw 'tray_icon_bounds_not_found' }
         $result.checks.used_notification_overflow = $true

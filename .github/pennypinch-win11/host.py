@@ -198,6 +198,7 @@ def main(process):
             oobe_update_skipped = False
             done = 0
             clicks = {}
+            overflow_keys = set()
             while True:
                 elapsed = time.monotonic() - start
                 if not preflight and elapsed >= next_diagnostic:
@@ -224,13 +225,22 @@ def main(process):
                             assert preflight is not None
                             send_pointer(stream, result, clicks)
                             continue
+                        if event == b"overflow_key":
+                            phase = result.get("phase")
+                            assert preflight is not None and phase in {"tray_open", "tray_pause", "tray_resume", "tray_quit"}
+                            assert phase not in overflow_keys
+                            overflow_keys.add(phase)
+                            for shortcut in ("esc", "meta_l-b", "ret"):
+                                qmp(stream, "human-monitor-command", **{"command-line": "sendkey " + shortcut})
+                                time.sleep(0.4)
+                            continue
                         notice(event.decode("ascii"), result)
                         if event == b"before":
                             assert not preflight and result["preflight"]["status"] == "ready"
                             notice("setup", {"samples": setup_samples, "preflight_after_seconds": round(elapsed, 3)})
                             preflight = time.monotonic()
                         if event == b"complete":
-                            notice("native input", {"method": "qmp_usb_tablet", "clicks": clicks})
+                            notice("native input", {"method": "qmp_usb_tablet", "clicks": clicks, "overflow_keyboard": sorted(overflow_keys)})
                             notice("duration", {"guest_seconds": round(time.monotonic() - start, 3)})
                             if not preflight:
                                 notice("setup", {"samples": setup_samples, "preflight_after_seconds": None})
