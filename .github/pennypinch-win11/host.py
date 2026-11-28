@@ -180,6 +180,8 @@ def main(process):
                             notice("duration", {"guest_seconds": round(time.monotonic() - start, 3)})
                             if not preflight:
                                 notice("setup", {"samples": setup_samples, "preflight_after_seconds": None})
+                            if result.get("desktop", {}).get("error_code") in ("update_recovery_dialog", "rollback_recovery_dialog"):
+                                qmp(stream, "screendump", filename=str(Path("update-recovery.ppm").resolve()))
                             return result["status"] == "pass"
                     done = len(lines)
                 if process.poll() is not None:

@@ -37,8 +37,17 @@ function Get-InstalledUpdateState($candidate) {
         app_windows = @($owned | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }).Count
         recovery_processes = $recovery.Count
         recovery_windows = @($recovery | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }).Count
+        product_recovery_title = @($recovery | Where-Object MainWindowTitle -CEQ 'PennyPinch').Count -gt 0
     }
     return $state
+}
+
+function Read-UpdateDiagnostic {
+    $path = Join-Path $env:LOCALAPPDATA 'pp-update-qa-status.log'
+    if (!(Test-Path -LiteralPath $path -PathType Leaf)) { return }
+    if ((Get-Item -LiteralPath $path).Length -gt 2048) { throw 'diagnostic_report_too_large' }
+    Get-Content -LiteralPath $path -Tail 10 |
+        Where-Object { $_ -cmatch '^(apply_[a-z_]{1,30}|probe_[a-z_]{1,30}|worker_[a-z_]{1,30}) -?[0-9]{1,10}$' }
 }
 
 function Update-Snapshot {
@@ -186,9 +195,15 @@ function Test-StableUpdate {
             $state = Get-InstalledUpdateState $candidate
             $result.update.install_state = $state
             if ($state.registration -ceq '0.1.1' -and $state.exe -ceq 'successor' -and $state.app_windows -eq 1) { $state }
-            elseif ($state.recovery_windows) { throw 'update_recovery_dialog' }
+            elseif ($state.recovery_windows) {
+                $result.update.diagnostic = @(Read-UpdateDiagnostic)
+                throw 'update_recovery_dialog'
+            }
         }
-        if (!$installed) { throw 'update_replacement_not_observed' }
+        if (!$installed) {
+            $result.update.diagnostic = @(Read-UpdateDiagnostic)
+            throw 'update_replacement_not_observed'
+        }
         $socket = Open-UpdateSocket 120
         if (!(Wait-For 35 { try { (Update-Snapshot).installed_version -ceq '0.1.1' } catch { $false } })) { throw 'new_app_window_missing' }
         Require-RegisteredVersion '0.1.1' $candidate.executable_sha256
