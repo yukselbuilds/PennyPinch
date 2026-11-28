@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pennypinch-win11-stable-011
+  group: pennypinch-win11-stable-retry-011
   cancel-in-progress: false
 jobs:
   windows11:
@@ -95,5 +95,6 @@ jobs:
           path: |
             ${{ runner.temp }}/pennypinch-win11/setup-timeout.ppm
             ${{ runner.temp }}/pennypinch-win11/update-recovery.ppm
+            ${{ runner.temp }}/pennypinch-win11/update-failure.json
           if-no-files-found: ignore
           retention-days: 1

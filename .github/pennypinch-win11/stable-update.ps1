@@ -21,6 +21,14 @@ function Open-UpdateSocket([int]$seconds = 70) {
     return $connection
 }
 
+function Get-UpdateDigest([string]$path) {
+    $share = [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
+    $file = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, $share)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($sha.ComputeHash($file)).Replace('-', '').ToLowerInvariant() }
+    finally { $sha.Dispose(); $file.Dispose() }
+}
+
 function Get-InstalledUpdateState($candidate) {
     $exe = Join-Path $destination 'headroom-desktop.exe'
     $registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
@@ -30,7 +38,7 @@ function Get-InstalledUpdateState($candidate) {
         Where-Object { $_.Path -like ((Join-Path $profile 'update-recovery') + '\*\Headroom Recovery.exe') })
     # Avoid holding a read handle while the recovery worker replaces the executable.
     $digest = if ($recovery.Count -eq 0 -and $owned.Count -eq 1 -and $owned[0].MainWindowHandle -ne [IntPtr]::Zero) {
-        (Get-FileHash -LiteralPath $exe -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash
+        try { Get-UpdateDigest $exe } catch [IO.IOException] { $null }
     }
     $state = @{
         registration = if ($version -in '0.1.0','0.1.1') { $version } else { 'other' }
@@ -43,6 +51,80 @@ function Get-InstalledUpdateState($candidate) {
         product_recovery_title = @($recovery | Where-Object MainWindowTitle -CEQ 'PennyPinch').Count -gt 0
     }
     return $state
+}
+
+function Read-UpdatePublication {
+    $path = Join-Path $profile 'update-publication.json'
+    if (!(Test-Path -LiteralPath $path -PathType Leaf) -or (Get-Item -LiteralPath $path).Length -gt 512) { return }
+    $record = [IO.File]::ReadAllText($path) | ConvertFrom-Json
+    if ($record.operation -cnotin 'apply','restore' -or $record.attempts -notin (0..5) -or $record.published -isnot [bool]) { return }
+    return @{ operation = $record.operation; attempts = [int]$record.attempts; published = $record.published;
+        win32_error = if ($null -ne $record.win32_error) { [int]$record.win32_error } }
+}
+
+function Read-UpdateLockOwners([string]$path) {
+    try {
+        if (-not ('PennyPinchQaRestartManager' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class PennyPinchQaRestartManager {
+    [StructLayout(LayoutKind.Sequential)]
+    private struct UniqueProcess {
+        public int Id;
+        public System.Runtime.InteropServices.ComTypes.FILETIME Started;
+    }
+    [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+    private struct ProcessInfo {
+        public UniqueProcess Process;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst=256)] public string App;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst=64)] public string Service;
+        public int Kind;
+        public uint Status, Session;
+        [MarshalAs(UnmanagedType.Bool)] public bool Restartable;
+    }
+    [DllImport("rstrtmgr.dll", CharSet=CharSet.Unicode, ExactSpelling=true)]
+    private static extern uint RmStartSession(out uint session, int flags, StringBuilder key);
+    [DllImport("rstrtmgr.dll", CharSet=CharSet.Unicode, ExactSpelling=true)]
+    private static extern uint RmRegisterResources(uint session, uint count,
+        [MarshalAs(UnmanagedType.LPArray, ArraySubType=UnmanagedType.LPWStr)] string[] files,
+        uint apps, IntPtr app, uint services, IntPtr service);
+    [DllImport("rstrtmgr.dll")]
+    private static extern uint RmGetList(uint session, out uint required, ref uint count, [Out] ProcessInfo[] info, out uint reasons);
+    [DllImport("rstrtmgr.dll")]
+    private static extern uint RmEndSession(uint session);
+
+    public static uint Read(string path, out int[] owners) {
+        owners = new int[0];
+        uint session, required, reasons;
+        uint status = RmStartSession(out session, 0, new StringBuilder(33));
+        if (status != 0) return status;
+        try {
+            status = RmRegisterResources(session, 1, new[] { path }, 0, IntPtr.Zero, 0, IntPtr.Zero);
+            if (status != 0) return status;
+            var processes = new ProcessInfo[16];
+            uint count = (uint) processes.Length;
+            status = RmGetList(session, out required, ref count, processes, out reasons);
+            if (status != 0) return status;
+            owners = new int[Math.Min(count, (uint) processes.Length)];
+            for (int i = 0; i < owners.Length; i++) owners[i] = processes[i].Process.Id;
+            return 0;
+        } finally { RmEndSession(session); }
+    }
+}
+'@
+        }
+        $ids = $null
+        $status = [PennyPinchQaRestartManager]::Read($path, [ref]$ids)
+        $owners = foreach ($ownerId in $ids) {
+            $process = Get-Process -Id $ownerId -ErrorAction SilentlyContinue
+            $name = if ($process.ProcessName -cmatch '^[A-Za-z0-9 _.-]{1,48}$') { $process.ProcessName }
+            @{ pid = $ownerId; process = $name }
+        }
+        return @{ status = $status; owners = @($owners) }
+    } catch { return @{ status = 'unavailable'; owners = @() } }
 }
 
 function Read-RecoveryDialog {
@@ -124,7 +206,7 @@ function Require-RegisteredVersion([string]$version, [string]$digest) {
     $registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
     $item = Get-ItemProperty -LiteralPath $registration
     if ($item.DisplayVersion -cne $version -or $item.InstallLocation.Trim('"') -ine $destination -or
-        (Get-FileHash -LiteralPath (Join-Path $destination 'headroom-desktop.exe')).Hash -ine $digest) {
+        (Get-UpdateDigest (Join-Path $destination 'headroom-desktop.exe')) -ine $digest) {
         throw 'update_registration_or_digest_mismatch'
     }
 }
@@ -224,13 +306,18 @@ function Test-StableUpdate {
             elseif ($state.recovery_windows) {
                 $result.update.recovery_dialog = Read-RecoveryDialog
                 $result.update.diagnostic = @(Read-UpdateDiagnostic)
+                $result.update.publication = Read-UpdatePublication
+                $result.update.file_users = Read-UpdateLockOwners $exe
                 throw 'update_recovery_dialog'
             }
         }
         if (!$installed) {
             $result.update.diagnostic = @(Read-UpdateDiagnostic)
+            $result.update.publication = Read-UpdatePublication
+            $result.update.file_users = Read-UpdateLockOwners $exe
             throw 'update_replacement_not_observed'
         }
+        $result.update.apply_publication = Read-UpdatePublication
         $socket = Open-UpdateSocket 120
         if (!(Wait-For 35 { try { (Update-Snapshot).installed_version -ceq '0.1.1' } catch { $false } })) { throw 'new_app_window_missing' }
         Require-RegisteredVersion '0.1.1' $candidate.executable_sha256
@@ -255,10 +342,13 @@ function Test-StableUpdate {
             if ($state.registration -ceq '0.1.0' -and $state.exe -ceq 'predecessor' -and $state.app_windows -eq 1) { $state }
             elseif ($state.recovery_windows) {
                 $result.update.recovery_dialog = Read-RecoveryDialog
+                $result.update.publication = Read-UpdatePublication
+                $result.update.file_users = Read-UpdateLockOwners $exe
                 throw 'rollback_recovery_dialog'
             }
         }
         if (!$restoredInstallation) { throw 'rollback_replacement_not_observed' }
+        $result.update.restore_publication = Read-UpdatePublication
         $socket = Open-UpdateSocket 120
         if (!(Wait-For 35 { try { (Update-Snapshot).installed_version -ceq '0.1.0' } catch { $false } })) { throw 'restored_app_missing' }
         Require-RegisteredVersion '0.1.0' $candidate.predecessor_sha256
