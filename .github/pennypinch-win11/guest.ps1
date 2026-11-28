@@ -22,6 +22,21 @@ function Get-WebViewVersion {
     }
 }
 
+function Run-DesktopTaskCommand([string]$stage, [string]$arguments) {
+    Send-Receipt desktop_task @{stage = $stage; status = 'started'}
+    $scheduler = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32/schtasks.exe') `
+        -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    try {
+        if (!$scheduler.WaitForExit(45000)) {
+            $scheduler.Kill()
+            Send-Receipt desktop_task @{stage = $stage; status = 'timeout'}
+            throw 'desktop_task_command_timeout'
+        }
+        Send-Receipt desktop_task @{stage = $stage; status = 'exited'; exit = $scheduler.ExitCode}
+        if ($scheduler.ExitCode -ne 0) { throw 'desktop_task_command_failed' }
+    } finally { $scheduler.Dispose() }
+}
+
 try {
     Send-Receipt guest_entry @{started = $true}
     $system = Get-CimInstance Win32_OperatingSystem
@@ -72,12 +87,20 @@ try {
     $report = Join-Path $env:LOCALAPPDATA 'pp-clean-desktop.json'
     $progress = Join-Path $env:LOCALAPPDATA 'pp-clean-progress.jsonl'
     if ((Test-Path -LiteralPath $report) -or (Test-Path -LiteralPath $progress)) { throw 'existing_desktop_receipt' }
-    $desktop = Join-Path $PSScriptRoot 'desktop.ps1'
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $desktop)
-    $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+    $desktop = [Security.SecurityElement]::Escape((Join-Path $PSScriptRoot 'desktop.ps1'))
+    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     $taskName = 'PennyPinchCleanDesktopVerification'
-    Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal | Out-Null
-    Start-ScheduledTask -TaskName $taskName
+    $taskFile = Join-Path $env:TEMP 'pennypinch-desktop-task.xml'
+    $taskXml = @"
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Principals><Principal id="TestUser"><UserId>$sid</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries></Settings>
+  <Actions Context="TestUser"><Exec><Command>powershell.exe</Command><Arguments>-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File &quot;$desktop&quot;</Arguments></Exec></Actions>
+</Task>
+"@
+    [IO.File]::WriteAllText($taskFile, $taskXml, [Text.UTF8Encoding]::new($false))
+    Run-DesktopTaskCommand 'register' ('/Create /TN {0} /XML "{1}" /HRESULT' -f $taskName, $taskFile)
+    Run-DesktopTaskCommand 'start' ('/Run /TN {0} /HRESULT' -f $taskName)
     $deadline = [DateTime]::UtcNow.AddSeconds(1100)
     $sent = 0
     while ([DateTime]::UtcNow -lt $deadline) {
@@ -86,7 +109,7 @@ try {
             while ($sent -lt $rows.Count) {
                 try { $item = $rows[$sent] | ConvertFrom-Json -ErrorAction Stop }
                 catch { break }
-                if ($item.event -cnotmatch '^(installed|window|start|ready|stopped|exited)$') { throw 'invalid_desktop_progress' }
+                if ($item.event -cnotmatch '^(desktop_entry|installed|window|start|ready|stopped|exited)$') { throw 'invalid_desktop_progress' }
                 Send-Receipt $item.event $item
                 if ($item.event -ceq 'exited') {
                     Enable-NetAdapter -InputObject (Get-NetAdapter -InterfaceIndex $guestAdapter.ifIndex) -Confirm:$false
@@ -107,7 +130,6 @@ try {
         Start-Sleep -Seconds 1
     }
     if (!(Test-Path -LiteralPath $report)) {
-        $result.task_exit = (Get-ScheduledTaskInfo -TaskName $taskName).LastTaskResult
         throw 'desktop_receipt_missing'
     }
     $result.desktop = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json

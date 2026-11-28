@@ -10,7 +10,8 @@ socket_path = Path("qmp.socket").resolve()
 receipts = Path("guest.serial")
 BOOT_LIMIT_SECONDS = 1500
 INSTALLED_TEST_LIMIT_SECONDS = 1230
-ANNOTATED_EVENTS = {"boot", "specialize", "guest_entry", "setup", "before", "runtime", "installed", "ready", "exited", "complete", "duration", "host problem"}
+ANNOTATED_EVENTS = {"boot", "specialize", "guest_entry", "setup", "before", "runtime", "desktop_task", "desktop_entry",
+                    "installed", "ready", "exited", "complete", "duration", "host problem"}
 guest = [
     "qemu-system-x86_64", "-enable-kvm", "-machine", "q35,smm=on", "-cpu", "host",
     "-smp", "4", "-m", "8192", "-S",
@@ -195,6 +196,7 @@ def main(process):
                     qmp(stream, "screendump", filename=str(Path("setup-timeout.ppm").resolve()))
                     raise RuntimeError("guest_timeout_before_baseline")
                 if preflight and time.monotonic() - preflight >= INSTALLED_TEST_LIMIT_SECONDS:
+                    qmp(stream, "screendump", filename=str(Path("setup-timeout.ppm").resolve()))
                     raise RuntimeError("guest_timeout_after_baseline")
                 time.sleep(1)
 

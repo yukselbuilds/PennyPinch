@@ -208,6 +208,7 @@ $stateFile = Join-Path $env:LOCALAPPDATA 'pp-clean-desktop.json'
 $progressFile = Join-Path $env:LOCALAPPDATA 'pp-clean-progress.jsonl'
 $result = [ordered]@{ status = 'running'; phase = 'installed_window'; checks = [ordered]@{} }
 try {
+    Publish-Progress desktop_entry
     Test-Desktop
     $result.phase = 'update_network'
     if (!(Wait-For 105 { Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'pp-clean-network-ready') -PathType Leaf })) { throw 'update_network_receipt_missing' }
