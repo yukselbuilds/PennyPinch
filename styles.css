@@ -324,6 +324,30 @@ h1 em {
   margin: 1rem 0 0;
 }
 
+.quick-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 2rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style-position: inside;
+}
+
+.quick-start li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.quick-start li::marker {
+  color: var(--mint-strong);
+  font-weight: 650;
+}
+
+.quick-start p {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+
 .hero-evidence {
   position: relative;
   overflow: hidden;
