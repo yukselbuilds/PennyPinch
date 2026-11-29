@@ -65,8 +65,9 @@ def _protect_ccr_workspace(workspace: Path):
     inheritance = win32security.OBJECT_INHERIT_ACE | win32security.CONTAINER_INHERIT_ACE
 
     def open_owned(path: Path, is_directory: bool):
-        # Request ACL rights without DELETE so child files can be atomically replaced.
-        access = ntsecuritycon.READ_CONTROL | ntsecuritycon.WRITE_DAC | ntsecuritycon.FILE_READ_ATTRIBUTES
+        # Data access enforces deny-delete sharing. Omit DELETE to allow atomic child replacement.
+        access = (ntsecuritycon.READ_CONTROL | ntsecuritycon.WRITE_DAC
+                  | ntsecuritycon.FILE_READ_ATTRIBUTES | ntsecuritycon.FILE_READ_DATA)
         handle = win32file.CreateFile(
             str(path), access, win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
             None, win32con.OPEN_EXISTING,
