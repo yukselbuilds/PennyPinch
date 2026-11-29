@@ -1,0 +1,104 @@
+{
+  "asset_verification": "GitHub sizes and SHA-256 digests matched. Anonymous HEAD verified installer archives. Small downloads were hashed.",
+  "native": {
+    "macos": {
+      "artifact_digest": "sha256:09eda720699b8eddb1969b8a0a19af60b7e4115338ccd37203156dfcda08bead",
+      "platform": "darwin-arm64",
+      "run_id": 46293357717,
+      "runtime_sha256": "78897ba6b312658547b6526dfd7bd8528f9b39c28b0e7c661eec886da93415eb",
+      "workflow_commit": "89e7ebec69a15c01274547c95f447e90dbdd9594"
+    },
+    "ubuntu": {
+      "artifact_digest": "sha256:99a6d03ba233a49a4f435482738ee44e3b045b47bb277b59f6610a94b35ca1ce",
+      "platform": "linux-x86_64",
+      "run_id": 46293357487,
+      "runtime_sha256": "78897ba6b312658547b6526dfd7bd8528f9b39c28b0e7c661eec886da93415eb",
+      "workflow_commit": "89e7ebec69a15c01274547c95f447e90dbdd9594"
+    }
+  },
+  "pages": {
+    "commit": "58762aef53440479a1478fc2bad6799a9c9abd8c",
+    "verified_sha256": {
+      "index.html": "1d23985b1cea0f482875590a52e5e5c9a97a151ab6da107c55f6775e3513ac7a",
+      "stable-updates/stable/Headroom_0.1.6_x64-update.exe": "4280aaa2f50756dca78720ddfce4195b46e424cfa315c75acb480daa0ba8b0e6",
+      "stable-updates/stable/manifest.json": "612cd92d612506beda69ef82d63f0f905b3d7331e8127a1e2eb9ea469baf6ab5",
+      "stable-updates/stable/manifest.json.sig": "dbcf3741250bc916e5ce0c83698c27e3079351899aa0af50a9cccebad8de9e23"
+    }
+  },
+  "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.6",
+  "release_assets": {
+    "PennyPinch_0.1.6_Native_Third_Party_Notices.zip": {
+      "bytes": 1022516,
+      "sha256": "7fc15b3dc6e46d37b775644e1883f5cddd2433732ed8b2dd83c5f1137285d042"
+    },
+    "PennyPinch_0.1.6_Windows_x64.zip": {
+      "bytes": 126804196,
+      "sha256": "8fb22fbfd09b96437740f3e2644ea107e375ad6aa66878ea51990d7421e2db04"
+    },
+    "PennyPinch_0.1.6_amd64.deb": {
+      "bytes": 265422986,
+      "sha256": "1260d4f0218211caefd73058c3d7062a9c390d77680a0ffe390c5182aea733d4"
+    },
+    "PennyPinch_0.1.6_macOS_arm64_preview.zip": {
+      "bytes": 204485645,
+      "sha256": "638cea5c16acffe6487a17e32017642961deea768979fc55ec92e0c259cd0900"
+    },
+    "SHA256SUMS-Native-Notices.txt": {
+      "bytes": 114,
+      "sha256": "d4d623116b4569f934aba84bfb568be9d051745d9cb50b4e47c3482109971323"
+    },
+    "SHA256SUMS-Ubuntu-x64.txt": {
+      "bytes": 93,
+      "sha256": "644b12bff0081d9466c79cd201a616e21d3b996598aa1752060963a138feac81"
+    },
+    "SHA256SUMS-macOS-arm64.txt": {
+      "bytes": 107,
+      "sha256": "37255173a51cbaa2cf61b4479815dd3d31c952de00fc6f5fd974f13abe32b1d2"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 99,
+      "sha256": "4daeb8c5371b35f8848f26f576b0be96c626a2f1dd28b44c4528f1212256de86"
+    }
+  },
+  "source_commit": "31b0379edaaa8712e42574e4bac1cbaa511510b3",
+  "version": "0.1.6",
+  "windows_10": {
+    "authenticode": "unsigned",
+    "following_turn": {
+      "forwarded_bytes": 2389,
+      "input_bytes": 102765,
+      "native_activity_measured": true,
+      "verified_local_pair": {
+        "after": 747,
+        "before": 32114,
+        "counter": "headroom_estimator"
+      }
+    },
+    "installer_extracted_zip_files": 678,
+    "installer_sha256": "e0130c2870c8201d7e1ac62eaecd702df70616a22c062ba29257bbba99a16f54",
+    "large_20_second_limit": {
+      "fixture_worker_delay_seconds": 11,
+      "forwarded_bytes": 47384,
+      "input_bytes": 4438834,
+      "native_activity_measured": true,
+      "verified_local_pair": {
+        "after": 14808,
+        "before": 1387136,
+        "counter": "headroom_estimator"
+      },
+      "wall_seconds": 13.258
+    },
+    "live_provider_upgrade": "not_tested",
+    "loopback_scenario_count": 16,
+    "old_10_second_limit": {
+      "local_input": null,
+      "same_bytes": true,
+      "time_seconds": 10.798
+    }
+  },
+  "windows_update": {
+    "channel": "stable",
+    "full_installer_required": true,
+    "resource_pin": "08b19907526dc7272d3c58ffa5010fd296db02acbb717670ba92cc4185331744"
+  }
+}

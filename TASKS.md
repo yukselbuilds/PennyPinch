@@ -901,6 +901,9 @@ These tasks came from the 20 October 2026 [review](docs/research/desktop-compari
 
 - [x] **H041 Large Codex WebSocket requests.** Allow up to 10 seconds for large tool outputs. Record a local comparison only after PennyPinch verifies the forwarded request and its completed response. Windows 10 verified a 4.44 MB continuation and its Activity record. [Engine test](tests/runtime/ws_usage_capture.py) · [Boundary tests](tests/runtime/test_ws_usage.py)
 
+  - [x] **Measure the next request after a large turn.** The Windows loopback test verified the local input comparison in Activity after a 4.44 MB request. The fix preserves the replay limits and verifies the reference after an unchanged large frame.
+  - [x] **Allow more time for large tool outputs.** The Windows loopback test added an 11-second delay to the compression worker. The 4.44 MB request and its smaller continuation both reached Activity with local input comparisons. A timed-out request still uses the original input.
+
 <a name="h042--imzalı-uygulama-güncellemesi-ve-kurtarma"></a>
 
 ### H042 — Signed application updates and recovery
