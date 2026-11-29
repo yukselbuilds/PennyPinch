@@ -1,0 +1,66 @@
+{
+  "actions_artifact_sha256": "sha256:653c1dd057ae97c3417bf4da0856648ac310234149c9dc098190e7b5f6967803",
+  "anonymous_assets": [
+    {
+      "bytes": 265417584,
+      "name": "PennyPinch_0.1.3_amd64.deb",
+      "sha256": "2d15bd4342cb0526ef7b1bae8a90210b89d1b3526db3868647c021c4669fd603",
+      "sha256_matched": true
+    },
+    {
+      "bytes": 93,
+      "name": "SHA256SUMS-Ubuntu-x64.txt",
+      "sha256": "85058bde4c16c10756e5420143e9ca7746cd887d881c7105a96a1069a495ed5e",
+      "sha256_matched": true
+    },
+    {
+      "bytes": 1020194,
+      "name": "PennyPinch_0.1.3_Native_Third_Party_Notices.zip",
+      "sha256": "5dd38a8b3a3c57bc38d844e205fd04d64d9339588342225d2e122ca5c83b0259",
+      "sha256_matched": true
+    }
+  ],
+  "native_verification": {
+    "input_sha256": "2d4d80a2241d3918ab218c73c4a4e3b978f232e68bf5dd6378e703404c48d60a",
+    "manifest_sha256": "5b6d3d16e3e94090e6ab0e0b8375b4635c618962562b9c61d0842d35a34c9efa",
+    "package_bytes": 265417584,
+    "package_sha256": "2d15bd4342cb0526ef7b1bae8a90210b89d1b3526db3868647c021c4669fd603",
+    "source_commit": "4d77426e64e94a7dded09c234b23b779c849670f",
+    "version": "0.1.3",
+    "workflow_commit": "ce80370ac163e73863d95206dae6507fe9cf217b"
+  },
+  "notices": {
+    "bytes": 1020194,
+    "files": 509,
+    "input_count": 291,
+    "inputs_sha256_before_after": "f11c501cfba52bf9609d8f862146f73121985fa82121d6d502b53faa0d55c9ba",
+    "name": "PennyPinch_0.1.3_Native_Third_Party_Notices.zip",
+    "passed": true,
+    "rust_targets": {
+      "aarch64-apple-darwin": 224,
+      "x86_64-unknown-linux-gnu": 265
+    },
+    "sha256": "5dd38a8b3a3c57bc38d844e205fd04d64d9339588342225d2e122ca5c83b0259",
+    "source_commit": "4d77426e64e94a7dded09c234b23b779c849670f"
+  },
+  "passed": true,
+  "platform": "ubuntu",
+  "preserved_windows_assets": {
+    "PennyPinch_0.1.3_Windows_x64.zip": {
+      "bytes": 126775691,
+      "sha256": "8d82667cb27c87469609dd7e111e3a628c25549917a0f2a2cc2d2a457e0a882b"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 99,
+      "sha256": "2aa6cf2fcbf1bc79cf7d5904b693245761a46138b2a8f1ede5c80a281b8c5b54"
+    }
+  },
+  "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3",
+  "seconds": 225.765,
+  "source_commit": "4d77426e64e94a7dded09c234b23b779c849670f",
+  "tag": "v0.1.3",
+  "test_receipt_sha256": "f22b3fb9e780849657c1c6eff4795ac5266d301a1f65438b7571f6a71ac6990a",
+  "version": "0.1.3",
+  "workflow": "https://github.com/yukselbuilds/PennyPinch/actions/runs/46251336147",
+  "workflow_commit": "ce80370ac163e73863d95206dae6507fe9cf217b"
+}
