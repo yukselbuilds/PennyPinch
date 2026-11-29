@@ -18,6 +18,11 @@ on:
         required: false
         type: boolean
         default: false
+      release_preview:
+        description: Build and save the non-notarized v0.1.7 Apple Silicon preview after native lifecycle verification.
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,8 +34,8 @@ concurrency:
 jobs:
   native-package:
     if: ${{ inputs.free_only_confirmed == true }}
-    runs-on: macos-15
-    timeout-minutes: ${{ inputs.verify_desktop_traffic && 15 || 20 }}
+    runs-on: macos-26
+    timeout-minutes: ${{ inputs.verify_desktop_traffic && 15 || inputs.release_preview && 35 || 20 }}
     env:
       CARGO_HOME: ${{ github.workspace }}/work/caches/cargo-home
       CARGO_TARGET_DIR: ${{ github.workspace }}/work/caches/cargo-target
@@ -41,12 +46,33 @@ jobs:
       npm_config_cache: ${{ github.workspace }}/work/caches/npm
       HEADROOM_VERIFY_REPORT_EXPORT: ${{ inputs.verify_report_export }}
       HEADROOM_VERIFY_DESKTOP_TRAFFIC: ${{ inputs.verify_desktop_traffic }}
+      HEADROOM_MACOS_RELEASE_PREVIEW: ${{ inputs.release_preview }}
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 1
           persist-credentials: false
+      - name: Verify the v0.1.7 source commit
+        if: ${{ inputs.release_preview == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 87c578352c57cc7f3c7f7688fb06028c4a0395b0
+          source_commit="$(git rev-parse FETCH_HEAD)"
+          test "$source_commit" = 87c578352c57cc7f3c7f7688fb06028c4a0395b0
+          workflow_commit="$(git rev-parse HEAD)"
+          test "$workflow_commit" = "$GITHUB_SHA"
+          while IFS= read -r changed; do
+            case "$changed" in
+              .github/workflows/macos-package.yml|.github/workflows/source-checks.yml|scripts/build-macos.sh|scripts/probe-macos-package.py|scripts/test-linux-package.sh) ;;
+              *) echo '::error::Release workflow source differs from the v0.1.7 source outside native packaging files.'; exit 2 ;;
+            esac
+          done < <(git diff --name-only "$source_commit" "$workflow_commit")
+          printf 'HEADROOM_SOURCE_COMMIT=%s\n' "$source_commit" >> "$GITHUB_ENV"
+          printf 'HEADROOM_WORKFLOW_COMMIT=%s\n' "$workflow_commit" >> "$GITHUB_ENV"
+          printf 'v0.1.7 release source: %s\n' "$source_commit"
+          printf 'Workflow commit: %s\n' "$workflow_commit"
       - name: Set up pinned Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
@@ -69,6 +95,7 @@ jobs:
             printf 'HEADROOM_DESKTOP_ROOT=%s\n' "$desktop_root" >> "$GITHUB_ENV"
           fi
       - name: Build and exercise the native application bundle
+        id: package
         shell: bash
         run: |
           set -euo pipefail
@@ -76,7 +103,13 @@ jobs:
           test "$(uname -m)" = arm64
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --quiet HEAD --
+          if [[ "$HEADROOM_MACOS_RELEASE_PREVIEW" == true && \
+                ( "$HEADROOM_VERIFY_REPORT_EXPORT" == true || "$HEADROOM_VERIFY_DESKTOP_TRAFFIC" == true ) ]]; then
+            echo '::error::Release preview cannot be combined with QA-only traffic or export scenarios.'
+            exit 2
+          fi
           build_root="$(mktemp -d "$GITHUB_WORKSPACE/work/macos-package.XXXXXX")"
+          printf 'build_root=%s\n' "$build_root" >> "$GITHUB_OUTPUT"
           setup_log="$build_root/setup.log"
           trap 'rm -f "$setup_log"' EXIT
           npm install --prefix work/ci-tools --no-save --ignore-scripts --no-audit --no-fund pnpm@11.25.0 \
@@ -90,6 +123,10 @@ jobs:
           build_python="$HEADROOM_MACOS_RUNTIME_ROOT/payload/python/bin/python3.13"
           fingerprint() {
             git rev-parse HEAD 'HEAD^{tree}'
+            if [[ "$HEADROOM_MACOS_RELEASE_PREVIEW" == true ]]; then
+              git rev-parse "$HEADROOM_SOURCE_COMMIT"
+              printf '%s\n' "$HEADROOM_SOURCE_COMMIT" "$HEADROOM_WORKFLOW_COMMIT"
+            fi
             sw_vers
             uname -m
             xcodebuild -version
@@ -127,12 +164,15 @@ jobs:
             rm -f "$report_log"
           fi
           if [[ "$status" == 0 ]]; then
-            bash scripts/build-macos.sh "$build_root" || status=$?
+            bash scripts/build-macos.sh "$build_root" "$HEADROOM_MACOS_RELEASE_PREVIEW" || status=$?
           fi
           if [[ "$status" == 0 ]]; then
             if [[ "$HEADROOM_VERIFY_DESKTOP_TRAFFIC" == true ]]; then
               "$build_python" -I -B scripts/probe-macos-desktop-traffic.py \
                 "$build_root" "$HEADROOM_DESKTOP_ROOT" || status=$?
+            elif [[ "$HEADROOM_MACOS_RELEASE_PREVIEW" == true ]]; then
+              "$build_python" -I -B scripts/probe-macos-package.py \
+                "$build_root" --release-preview || status=$?
             else
               "$build_python" -I -B scripts/probe-macos-package.py "$build_root" || status=$?
             fi
@@ -142,8 +182,26 @@ jobs:
           test "$before" = "$after"
           git diff --quiet HEAD --
           test "$status" = 0
-          printf '%s\n' '## macOS package lifecycle' '' "- Commit: $GITHUB_SHA" \
+          if [[ "$HEADROOM_MACOS_RELEASE_PREVIEW" == true ]]; then
+            printf '%s\n' '## macOS package lifecycle' '' "- Release source commit: $HEADROOM_SOURCE_COMMIT" \
+              "- Workflow commit: $HEADROOM_WORKFLOW_COMMIT" \
+              '- Native v0.1.7 Apple Silicon application preview with the pinned engine.' \
+              '- The bundle uses an ad-hoc integrity signature. It has no Developer ID signature and is not notarized.' \
+              '- The exact ZIP is saved only after the isolated native GUI lifecycle and extracted-package checks pass.' \
+              >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' '## macOS package lifecycle' '' "- Commit: $GITHUB_SHA" \
             '- Native Tauri app bundle with the pinned engine, private QA state and an ad-hoc signature.' \
             '- Release configuration uses LTO disabled and 16 codegen units for this QA run.' \
             '- Scope: local native package, GUI lifecycle and any explicitly selected local fixture checks. Production signing, notarization and live provider traffic remain separate.' \
             >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Save the tested macOS release preview
+        if: ${{ inputs.release_preview == true }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pennypinch-0.1.7-macos-arm64-preview
+          path: ${{ steps.package.outputs.build_root }}/release-assets/*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
