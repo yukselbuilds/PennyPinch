@@ -1,0 +1,135 @@
+{
+  "authenticode": "not_signed",
+  "build": {
+    "app_identifier": "dev.headroom.desktop",
+    "changed_runtime_resources": [
+      "runtime/desktop_helper.py"
+    ],
+    "embedded_exe_sha256": "4cbeb8da6b5bd635ed47d1b73d794bc22fd1f10b22401ea327f7d35cde93d0e4",
+    "embedded_pe_privacy_checks": 2,
+    "engine_version": "0.45.0",
+    "input_count": 533,
+    "inputs_sha256_before_after": "151907c92cf421ffe94d9769f558f199237ecdbbf4a5bbde28eb7523379d29c3",
+    "installer_build_seconds": 515.786,
+    "installer_bytes": 125339400,
+    "installer_sha256": "067b6316c6858b8b97615b235cf1a3d33661b178deaf347f2b7ab3e5b41c21af",
+    "passed": true,
+    "predecessor_exe_sha256": "4a6ae6e238d01c4c6228b36f9c9469d86ae87f6485199904c3d49e6f0c2b93d4",
+    "predecessor_installer_sha256": "c1cdee3a5ca9cda099f6e7d275a308b5f3e0857f6244f11fbe9befa52e97661b",
+    "predecessor_resource_pin": "ccbbf8339719cd0bcad260d1edb9c3e5428bc43af4455ed10272a3230618d2f8",
+    "predecessor_version": "0.1.2",
+    "public_update_source": "https://yukselbuilds.github.io/PennyPinch/stable-updates/",
+    "resource_pin": "b47de10863606df8e6a6fe147cab7d28ac6c43b40af5f7761c41a8b7f7960465",
+    "resource_receipt_sha256": "af1ec7e667fbbfe29821277c5d701bf75e3bc3be7199306910ef42a914c1a511",
+    "runtime_pin_exchange_rejected": true,
+    "seconds": 996.869,
+    "source_commit": "4d77426e64e94a7dded09c234b23b779c849670f",
+    "stage_resource_count": 19492,
+    "toolchain": {
+      "cargo.exe": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "node.exe": "v25.2.1",
+      "pnpm.cmd": "11.25.0",
+      "rustc.exe": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+      "rustfmt.exe": "rustfmt 1.8.0-stable (ded5c06cf2 2025-12-08)"
+    },
+    "update_public_key_sha256": "c29b5bfc8c88bafd3754f3cbe7006ef82a1ab253fef893a5fad07647c106b33d",
+    "version": "0.1.3"
+  },
+  "current_public_release": "0.1.2",
+  "installed_upgrade": {
+    "architecture": "x64",
+    "external_model_calls": 0,
+    "fixture_upstream_requests": 1,
+    "input_count": 15,
+    "input_sha256_before_after": "cfc80a6a51fddf388160bb7e99cbc265bdebae40becf178588b40f7f15ac18e9",
+    "installer_sha256": "067b6316c6858b8b97615b235cf1a3d33661b178deaf347f2b7ab3e5b41c21af",
+    "old_and_new_exact_ccr_retrieval": true,
+    "passed": true,
+    "preferences_preserved": true,
+    "protected_store_and_sidecars_verified_while_running": true,
+    "signed_update_identity_preserved": true,
+    "source_commit": "4d77426e64e94a7dded09c234b23b779c849670f",
+    "test_profile_restored": true,
+    "test_seconds": 141.611,
+    "verified_packaged_resources": 19492,
+    "versions": [
+      "0.1.2",
+      "0.1.3"
+    ],
+    "windows_build": 19045
+  },
+  "local_gate": {
+    "checks": [
+      {
+        "exit_code": 0,
+        "label": "release_version",
+        "seconds": 0.059
+      },
+      {
+        "exit_code": 0,
+        "label": "app_tests",
+        "seconds": 1.252,
+        "tests": 228
+      },
+      {
+        "exit_code": 0,
+        "label": "browser_a11y",
+        "seconds": 121.732
+      },
+      {
+        "exit_code": 0,
+        "label": "rust_format",
+        "seconds": 1.399
+      },
+      {
+        "exit_code": 0,
+        "ignored": 25,
+        "label": "rust_tests",
+        "seconds": 47.05,
+        "tests": 484
+      },
+      {
+        "exit_code": 0,
+        "label": "embedded_build",
+        "seconds": 29.855
+      },
+      {
+        "exit_code": 0,
+        "label": "report_tests",
+        "seconds": 4.388,
+        "tests": 43
+      }
+    ],
+    "embedded_application_sha256": "7bf7f1826b755b51948110dd1122e0c065c186d6573c7c1c7c8ef7351404a2d7",
+    "fingerprinted_inputs": 536,
+    "head": "4d77426e64e94a7dded09c234b23b779c849670f",
+    "input_sha256_before_after": "e8b27c8d02a7fb92f777d646234acbf4cb5bb288b293894152fe2df081138b07",
+    "passed": true,
+    "provider_calls": 0,
+    "versions": {
+      "cargo.exe": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "node.exe": "v25.2.1",
+      "pnpm.cmd": "11.25.0",
+      "rustc.exe": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+      "rustfmt.exe": "rustfmt 1.8.0-stable (ded5c06cf2 2025-12-08)"
+    },
+    "windows_build": 19045
+  },
+  "new_source_version": "0.1.3",
+  "next_release_steps": [
+    "Bind dependency notices to the candidate.",
+    "Verify the full-installer guidance from the prior release.",
+    "Publish the verified archive and stable metadata."
+  ],
+  "production_update_feed": "unchanged",
+  "production_update_for_candidate": "not_tested",
+  "receipt_sha256": {
+    "build.json": "24bd09b0bdcafe78dce35e8be312bc9bb09e3240e4211bd672f3aa00761ab3c7",
+    "gate.json": "ba4c3944fb5cc27edd11b17dc9e6437dbb9889fff029f25567ce548dbf516fd2",
+    "installed.json": "0cfe1cc3389afc0adc84a881ef7fe8db87843e6ada5b458df9477f871c32d9e3"
+  },
+  "scope": "Windows 10 22H2 x64",
+  "status": "local_installer_candidate",
+  "task": "H042-ba",
+  "windows_11_candidate": "not_tested"
+}
