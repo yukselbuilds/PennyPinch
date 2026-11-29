@@ -184,8 +184,11 @@ def new_rows(engine, seen, count=1):
 
 
 def ws(engine, case):
+    headers = {"Authorization": "Bearer " + replay.SENTINEL, "X-Proof-Case": case, "x-headroom-session-id": case}
+    if case == "large_turn":
+        headers.update({"User-Agent": "codex_cli_rs/0.163.0", "originator": "codex_cli_rs"})
     return connect(f"ws://127.0.0.1:{engine.port}/v1/responses", proxy=None, open_timeout=60, close_timeout=5,
-        additional_headers={"Authorization": "Bearer " + replay.SENTINEL, "X-Proof-Case": case, "x-headroom-session-id": case})
+        additional_headers=headers)
 
 
 def summary(rows):
@@ -386,8 +389,12 @@ def exercise(engine, server, binary, run, result):
             ])
         raw = replay.encoded(request)
         require(4_000_000 < len(raw) < 5_000_000, "ws_large_fixture_size")
+        started = time.perf_counter()
         connection.send(raw.decode())
-        require(terminal(connection)["type"] == "response.completed", "ws_large_client_complete")
+        completed = terminal(connection)
+        elapsed = time.perf_counter() - started
+        require(completed["type"] == "response.completed", "ws_large_client_complete")
+        require(elapsed >= 11, "ws_large_delay_not_applied")
         row = check_one(new_rows(engine, seen | first.keys()), 9202)
         forwarded = server.calls["large_turn"][1]
         require(forwarded["previous_response_id"] == previous, "ws_large_reference_changed")
@@ -397,7 +404,26 @@ def exercise(engine, server, binary, run, result):
             "before": before, "after": after, "counter": "headroom_estimator"}, "ws_large_local_pair")
         check_native_projection(engine, binary, run, row, 9202)
         result["large_turn"] = {"input_bytes": len(raw), "forwarded_bytes": len(sent),
-                                "verified_local_pair": row["local_input"], "native_activity_measured": True}
+                                "verified_local_pair": row["local_input"], "native_activity_measured": True,
+                                "fixture_worker_delay_seconds": 11, "wall_seconds": round(elapsed, 3)}
+        seen = set(probe["request_logs"](engine))
+        next_request = replay.fixtures.conversation("repetitive_logs", "gpt-6.1-sol", "xhigh", 1)[-1]
+        next_request.pop("stream")
+        previous = completed["response"]["id"]
+        next_request.update(type="response.create", previous_response_id=previous)
+        raw = replay.encoded(next_request)
+        connection.send(raw.decode())
+        require(terminal(connection)["type"] == "response.completed", "ws_after_large_client_complete")
+        row = check_one(new_rows(engine, seen), 9203)
+        forwarded = server.calls["large_turn"][2]
+        require(forwarded["previous_response_id"] == previous, "ws_after_large_reference_changed")
+        sent = replay.encoded(forwarded)
+        before, after = (counter.count_text(frame.decode()) for frame in (raw, sent))
+        require(before > after and row.get("local_input") == {
+            "before": before, "after": after, "counter": "headroom_estimator"}, "ws_after_large_local_pair")
+        check_native_projection(engine, binary, run, row, 9203)
+        result["after_large_turn"] = {"input_bytes": len(raw), "forwarded_bytes": len(sent),
+                                      "verified_local_pair": row["local_input"], "native_activity_measured": True}
     return result
 
 
@@ -415,6 +441,23 @@ def main():
     run = ROOT / "work/proofs/optimization/desktop-ws-usage/runs" / str(uuid.uuid4())
     run.mkdir(parents=True)
     overlay = replay.prepare_fixture_runtime(run, payload)
+    helper = run / "fixture-runtime/desktop_helper.py"
+    bootstrap = helper.read_text(encoding="utf-8")
+    anchor = '        "from headroom.cli import main; main()"'
+    require(bootstrap.count(anchor) == 1, "ws_fixture_bootstrap")
+    injected_worker = (
+        "from headroom.proxy.handlers.openai import OpenAIHandlerMixin\n"
+        "from time import sleep\n"
+        "compress = OpenAIHandlerMixin._compress_openai_responses_payload\n"
+        "def delayed(self, payload, **kwargs):\n"
+        "    if any(isinstance(item, dict) and item.get('call_id') == 'call-large-0'\n"
+        "           for item in payload.get('input', ())):\n"
+        "        sleep(11)\n"
+        "    return compress(self, payload, **kwargs)\n"
+        "OpenAIHandlerMixin._compress_openai_responses_payload = delayed\n"
+    )
+    command = f"exec({injected_worker!r}); "
+    helper.write_text(bootstrap.replace(anchor, f"        {command!r}\n" + anchor), encoding="utf-8")
     inputs = [Path(__file__), Path(sys.executable), binary, ccr["PLAN"], payload / "runtime-manifest.json", *overlay,
         *[ROOT / "runtime" / path.name for path in overlay],
         *[ROOT / "tests/runtime" / name for name in ("responses_usage_capture.py", "anthropic_usage_capture.py")],

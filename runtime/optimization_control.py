@@ -22,7 +22,8 @@ RESPONSES_SESSION_HEADERS = ("conversation_id", "session_id", "x-headroom-sessio
 CHAT_COMPLETIONS_PATH = "/chat/completions"
 MAX_PAYLOAD = 2 * 1024 * 1024
 MAX_WS_MEASUREMENT_BYTES = 8 * 1024 * 1024
-LONG_CODEX_WS_TIMEOUT_SECONDS = 10.0
+LONG_CODEX_WS_MIN_TOOL_OUTPUT_CHARS = 256 * 1024
+LONG_CODEX_WS_TIMEOUT_SECONDS = 20.0
 MAX_TRACKERS = 64
 MAX_REPLAY_BYTES = 64 * 1024 * 1024
 MAX_USAGE_ATTEMPTS = 16
@@ -535,8 +536,7 @@ def _observe_ws_forward(ledger, raw, candidate):
     pair = None
     empty_warmup = False
     can_reference = False
-    limit = MAX_WS_MEASUREMENT_BYTES if candidate is not None else MAX_PAYLOAD
-    if len(raw) <= limit:
+    if len(raw) <= MAX_WS_MEASUREMENT_BYTES:
         try:
             frame = json.loads(raw)
             if isinstance(frame, dict) and frame.get("type", "response.create") == "response.create":
@@ -567,7 +567,7 @@ def _codex_ws_timeout(body, current_timeout, runtime_limit):
     output_chars = sum(len(item["output"]) for item in items
                        if isinstance(item, dict) and item.get("type") == "function_call_output"
                        and isinstance(item.get("output"), str))
-    if MAX_PAYLOAD < output_chars <= MAX_WS_MEASUREMENT_BYTES:
+    if LONG_CODEX_WS_MIN_TOOL_OUTPUT_CHARS <= output_chars <= MAX_WS_MEASUREMENT_BYTES:
         return max(current_timeout, min(runtime_limit, LONG_CODEX_WS_TIMEOUT_SECONDS))
     return current_timeout
 
@@ -684,8 +684,8 @@ class Gate:
             self.fail_replay(state)
             return key, None, None
         size = len(_encoded(payload))
+        state.ws_measure_without_replay = state.kind == "responses_ws" and size <= MAX_WS_MEASUREMENT_BYTES
         if size > MAX_PAYLOAD:
-            state.ws_measure_without_replay = state.kind == "responses_ws" and size <= MAX_WS_MEASUREMENT_BYTES
             self.fail_replay(state)
             return key, None, None
         affinity = _digest({k: payload.get(k) for k in ("model", "instructions", "tools", "tool_choice", "reasoning", "text", "previous_response_id", "conversation")})
@@ -977,8 +977,8 @@ def install(generation: str, secret: str) -> dict[str, str]:
                 and isinstance(wire_items, list)):
             forwarded = _preserve_responses_shell_status(original_items, wire_items)
         restore_items = tracker is not None or forwarded is not wire_items
-        measure_large = state.ws_measure_without_replay and state.enabled and result[1]
-        if not restore_items and not measure_large:
+        measure_ws = state.ws_measure_without_replay and state.enabled and result[1]
+        if not restore_items and not measure_ws:
             return result
         if restore_items:
             try:

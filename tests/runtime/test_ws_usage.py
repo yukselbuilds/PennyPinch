@@ -28,14 +28,14 @@ def completed(ledger, identity, total=2400, cached=2000, written=100, output=29)
 
 class LiveWebSocketSmokeTests(unittest.TestCase):
     def test_extra_time_is_bounded_to_large_tool_output(self):
-        tool = {"type": "function_call_output", "output": "x" * control.MAX_PAYLOAD}
+        tool = {"type": "function_call_output", "output": "x" * (256 * 1024 - 1)}
         extra = {"type": "function_call_output", "output": "x"}
         self.assertEqual(control._codex_ws_timeout({"input": [tool]}, 5, 30), 5)
         request = {"input": [tool, extra]}
-        self.assertEqual(control._codex_ws_timeout(request, 5, 30), 10)
+        self.assertEqual(control._codex_ws_timeout(request, 5, 30), 20)
         self.assertEqual(control._codex_ws_timeout(request, 5, 6), 6)
         self.assertEqual(control._codex_ws_timeout({**request, "generate": False}, 5, 30), 5)
-        self.assertEqual(control._codex_ws_timeout({"input": [tool] * 5}, 5, 30), 5)
+        self.assertEqual(control._codex_ws_timeout({"input": [tool] * 34}, 5, 30), 5)
 
     def test_websocket_probe_caps_generation_and_checks_model_and_effort(self):
         import json
@@ -154,6 +154,14 @@ class WebSocketUsageTests(unittest.IsolatedAsyncioTestCase):
             created(ledger, "large")
             completed(ledger, "large")
             self.assertEqual(ledger.take().local_input, expected)
+            continuation = {"model": "fixture", "input": [], "previous_response_id": "large"}
+            control._observe_ws_forward(
+                ledger, control._encoded({"type": "response.create", **continuation}),
+                (control._digest(continuation), pair),
+            )
+            created(ledger, "next")
+            completed(ledger, "next")
+            self.assertEqual(ledger.take().local_input, pair)
 
     def test_sequential_zero_missing_and_unfinished_responses(self):
         ledger = control.WebSocketUsage()
