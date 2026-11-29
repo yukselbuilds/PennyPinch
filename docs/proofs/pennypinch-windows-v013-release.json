@@ -1,0 +1,101 @@
+{
+  "authenticode": "not_signed",
+  "live_windows_update_check": {
+    "architecture": "x64",
+    "checks": {
+      "0.1.2": {
+        "english_full_installer": true,
+        "turkish_full_installer": true
+      },
+      "0.1.3": {
+        "current_release": true
+      }
+    },
+    "external_model_calls": 0,
+    "input_count": 12,
+    "inputs_sha256_before_after": "e900968ed1b976c6703367189e72a9c329b092fcd8487a12eaabc99304941758",
+    "live_metadata_sha256_before_after": {
+      "stable-updates/stable/manifest.json": "34164e503b46191c143916ba0d5168fc8e92354047932d329750b89f28cf02d4",
+      "stable-updates/stable/manifest.json.sig": "6558b3beb07b1aab0c670ac10a1946320fc1b7fed9e94a804cd214f14928ec32"
+    },
+    "passed": true,
+    "production_executables": true,
+    "release_binary_sha256": {
+      "0.1.2": "4a6ae6e238d01c4c6228b36f9c9469d86ae87f6485199904c3d49e6f0c2b93d4",
+      "0.1.3": "4cbeb8da6b5bd635ed47d1b73d794bc22fd1f10b22401ea327f7d35cde93d0e4"
+    },
+    "seconds": 86.36,
+    "test_profile_restored": true,
+    "windows_build": 19045
+  },
+  "public_pages": {
+    "all_checked_files": {
+      "index.html": "3da8d61c92c5fa9584087a2f9a4ca21595aea2cc0092a228167048b12b9212f6",
+      "stable-updates/stable/Headroom_0.1.1_x64-update.exe": "e7cc1f1b70efe89ac7dc9cdb6c5c5b75f65c0b4efe7002c534979069cb753e01",
+      "stable-updates/stable/Headroom_0.1.2_x64-update.exe": "6978b0b4907167c98de38eadc3dfdfd5d21915ced5bf9e76c841222bc2655187",
+      "stable-updates/stable/Headroom_0.1.3_x64-update.exe": "df8d03b7d6a23d6f3bd1dc777e9c182c37bd792c08ac520f610ddafab4d33c10",
+      "stable-updates/stable/manifest.json": "34164e503b46191c143916ba0d5168fc8e92354047932d329750b89f28cf02d4",
+      "stable-updates/stable/manifest.json.sig": "6558b3beb07b1aab0c670ac10a1946320fc1b7fed9e94a804cd214f14928ec32",
+      "updates/index.html": "bb1a483df941d4d8f3ed81b1567bc77a0372754ebf5bac19855275a606656ab4",
+      "updates/preview/Headroom_0.1.1-preview.2_x64-update.exe": "15708a3d73f2cf1da8612fc05b8eb832c89d8fe9073c2724b0672b5ed7daf567",
+      "updates/preview/manifest.json": "413ddd1db7d4c7733b7aeed980f8fd915312985eb2f00e571c4f92d366c7f598",
+      "updates/preview/manifest.json.sig": "8f9ab96f0e27d6f590d3a8f374158ab3a9f4d9a07f330f5d9327c4e70fa4900d"
+    },
+    "base": "260f755f2865c2414f16ca0d0a3f737724dabc17",
+    "direct_https_verified": true,
+    "head": "91d20d61c185b119b0252b778f6945979b2ee24a",
+    "passed": true,
+    "published_files": {
+      "index.html": "3da8d61c92c5fa9584087a2f9a4ca21595aea2cc0092a228167048b12b9212f6",
+      "stable-updates/stable/Headroom_0.1.3_x64-update.exe": "df8d03b7d6a23d6f3bd1dc777e9c182c37bd792c08ac520f610ddafab4d33c10",
+      "stable-updates/stable/manifest.json": "34164e503b46191c143916ba0d5168fc8e92354047932d329750b89f28cf02d4",
+      "stable-updates/stable/manifest.json.sig": "6558b3beb07b1aab0c670ac10a1946320fc1b7fed9e94a804cd214f14928ec32",
+      "updates/index.html": "bb1a483df941d4d8f3ed81b1567bc77a0372754ebf5bac19855275a606656ab4"
+    },
+    "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3",
+    "seconds": 5.091
+  },
+  "public_release": {
+    "anonymous_assets": [
+      {
+        "bytes": 126775691,
+        "name": "PennyPinch_0.1.3_Windows_x64.zip",
+        "sha256": "8d82667cb27c87469609dd7e111e3a628c25549917a0f2a2cc2d2a457e0a882b",
+        "sha256_matched": true
+      },
+      {
+        "bytes": 99,
+        "name": "SHA256SUMS.txt",
+        "sha256": "2aa6cf2fcbf1bc79cf7d5904b693245761a46138b2a8f1ede5c80a281b8c5b54",
+        "sha256_matched": true
+      }
+    ],
+    "input_count": 11,
+    "inputs_sha256_before_after": {
+      "PennyPinch_0.1.3_Windows_x64.zip": "8d82667cb27c87469609dd7e111e3a628c25549917a0f2a2cc2d2a457e0a882b",
+      "SHA256SUMS.txt": "2aa6cf2fcbf1bc79cf7d5904b693245761a46138b2a8f1ede5c80a281b8c5b54",
+      "build.json": "24bd09b0bdcafe78dce35e8be312bc9bb09e3240e4211bd672f3aa00761ab3c7",
+      "delivery.json": "627318d5a7893710f364e623c5520a63a159dbf8fa1a7f116913bfedc7ba1a03",
+      "installed.json": "0cfe1cc3389afc0adc84a881ef7fe8db87843e6ada5b458df9477f871c32d9e3",
+      "pennypinch-windows-v013-delivery.json": "6c90c13585be3356fadb972e8e11e3e10a50747a8ffd0b4a1d8bb5a5e4af88e3",
+      "publish-release.py": "b8ca840d33b95b6e5c3b9c65158add904764e1d76470c74658a7c4e25482c2d0",
+      "python.exe": "282c2635fbd49b4aeefda4a965d84a745508c87e6e5eb95947efd0b5a1c1fb07",
+      "release-notes.md": "88b5dbd79ecc2a05b9643a672fde560e4ac5c9684817a02e6cee4a5069f29ae3",
+      "update-check.json": "f22cacdec8bccfdbebaa62de7a3d6c603264436736ca65920564a1c9b73749ba"
+    },
+    "latest": true,
+    "passed": true,
+    "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3",
+    "seconds": 31.426,
+    "source": "4d77426e64e94a7dded09c234b23b779c849670f",
+    "tag": "v0.1.3"
+  },
+  "receipt_sha256": {
+    "live-update.json": "fb07645df132c5345e54d32af437adf815fa2ee8de37bbdf59828bbde43fff22",
+    "pages-live.json": "4bafd14905441fdffe566cce240928e26a97881aa23e34d2d7f23c5cef20511f",
+    "publication.json": "582aa9f5dced1e4a8c89b1848a1b8bca5d48a940b4a55079798ed11957b3bb15"
+  },
+  "scope": "Windows 10 22H2 x64",
+  "task": "H042-bc",
+  "windows_11_candidate": "not_tested"
+}

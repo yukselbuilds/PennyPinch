@@ -8,6 +8,8 @@ The lead agent completed the local Windows 10 v0.1.3 installer candidate and clo
 
 The lead agent completed H042-bb. Windows 10 extracted the v0.1.3 ZIP and verified all 678 files. The v0.1.2 Settings test showed the full installer instruction in both languages. GitHub Releases still serves v0.1.2. Publish the Windows ZIP and verify the public upgrade instruction next. [Evidence](proofs/pennypinch-windows-v013-delivery.json)
 
+The lead agent completed H042-bc and published PennyPinch v0.1.3. Both anonymous release downloads matched. Windows 10 showed the full installer instruction in English and Turkish in the released v0.1.2 app. The released v0.1.3 app reported the current version. Eight open acceptance items remain. [Release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3) · [Evidence](proofs/pennypinch-windows-v013-release.json)
+
 The lead agent completed the Windows retrieval cache and interface review on 29 November. The real engine used owner-only permissions and retrieved the original through a restart. The native UI showed the cache, measurement, and stop guidance. Private vulnerability reporting is enabled. The public v0.1.2 installer predates the code changes. [Review evidence](proofs/security-ux-review.md)
 
 The lead agent closed the release review fixes on 29 November. The local gate passed 228 application, 484 Rust, and 43 report service tests. The Windows 10 app used the package version in the compatibility panel and diagnostics export. The free manual CI run passed. [Review evidence](proofs/claude-review-follow-up.md) · [Actions run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46242987365)

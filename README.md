@@ -8,7 +8,7 @@
 <p align="center"><strong>Local context compression and input-token measurement for AI coding clients.</strong></p>
 
 <p align="center">OpenAI Codex CLI · Codex Desktop · Claude Code · OpenCode</p>
-<p align="center"><a href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2"><strong>Download PennyPinch v0.1.2 for Windows x64</strong></a></p>
+<p align="center"><a href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3"><strong>Download PennyPinch v0.1.3 for Windows x64</strong></a></p>
 <p align="center">Windows 10 22H2 x64 verified · ZIP 121 MiB · unsigned installer</p>
 
 <p align="center">
@@ -30,9 +30,9 @@ PennyPinch is an open-source desktop app for local context compression with Open
 
 Only requests that use the configured local route can appear in Activity. A saved connection does not prove that a later chat used that route.
 
-## PennyPinch v0.1.2 release
+## PennyPinch v0.1.3 release
 
-PennyPinch v0.1.2 is the stable Windows x64 release and includes Headroom 0.45.0. Windows 10 22H2 x64 passed installation, signed in-app update, and restore checks. Use Settings to update from v0.1.1. The installer is unsigned and may show a SmartScreen warning.
+PennyPinch v0.1.3 is the stable Windows x64 release. It includes Headroom 0.45.0 and limits access to the Windows tool-output cache. Use the full installer to upgrade an existing installation. Windows 10 22H2 x64 passed the upgrade from v0.1.2. The installer is unsigned. Windows SmartScreen may show a warning. [Release notes](docs/releases/0.1.3-windows.md)
 
 The release ZIP is about 121 MiB. The bundled runtime uses about 482 MiB on disk. Use the separate `SHA256SUMS.txt` to check the ZIP. [Update status](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform validation](docs/validation/desktop-platforms.md)
 
@@ -102,10 +102,10 @@ See the [versioned compatibility records](compatibility/clients.json) for status
 
 | Platform | What the current record verifies | Still open |
 | --- | --- | --- |
-| **Windows 10 22H2 x64** | v0.1.2 opened the new interface. The installed v0.1.1 app applied the signed update and restored the earlier version. [Release evidence](docs/proofs/pennypinch-windows-v012-release.json) | Live Anthropic and OpenAI API-key validation have separate requirements. |
+| **Windows 10 22H2 x64** | The v0.1.3 installer preserved preferences and cached tool output from v0.1.2. The installed v0.1.1 app previously applied the signed v0.1.2 update and restored the earlier version. [Upgrade evidence](docs/proofs/pennypinch-windows-v013-candidate.json) · [Earlier signed update](docs/proofs/pennypinch-windows-v012-release.json) | Live Anthropic and OpenAI API-key validation have separate requirements. |
 | **macOS ARM64** | On macOS 26.7.2, the test package started Headroom 0.45.0. A controlled Codex Desktop turn returned a response and stored local usage. The package exited normally. [Package evidence](docs/proofs/headroom-045-managed-packages.json) | Production signing, notarization, live provider traffic, and release delivery require separate checks. |
 | **Ubuntu 24.04 x64** | The v0.1.1 Debian candidate installed. The app started, stopped, and restarted Headroom 0.45.0 under Xvfb. Package purge kept the separate user state. The Actions download matched the tested package. [Linux validation](docs/validation/linux.md) | Live provider use and public release delivery require separate checks. |
-| **Windows 11 24H2 x64** | v0.1.1 passed clean install, engine controls, OpenCode routing, native tray, and one live Codex turn. Signed update and rollback passed from a test predecessor. [Update evidence](docs/proofs/pennypinch-windows11-stable-install.json) | v0.1.2 has no Windows 11 test result. The v0.1.1 test guest had WebView2. [OpenCode and tray](docs/proofs/pennypinch-windows11-client-tray.json) · [Live Codex](docs/proofs/pennypinch-windows11-live-codex.json) |
+| **Windows 11 24H2 x64** | v0.1.1 passed clean install, engine controls, OpenCode routing, native tray, and one live Codex turn. Signed update and rollback passed from a test predecessor. [Update evidence](docs/proofs/pennypinch-windows11-stable-install.json) | v0.1.3 still requires a Windows 11 test. The v0.1.1 test guest had WebView2. [OpenCode and tray](docs/proofs/pennypinch-windows11-client-tray.json) · [Live Codex](docs/proofs/pennypinch-windows11-live-codex.json) |
 
 The current source pins Headroom 0.45.0. The upgrade record covers the Windows 10 package and the direct engine checks.
 [Engine verification](docs/proofs/headroom-045-upgrade.json) · [Full platform status](docs/validation/desktop-platforms.md)
@@ -114,7 +114,7 @@ The current source pins Headroom 0.45.0. The upgrade record covers the Windows 1
 
 PennyPinch keeps measurements on the device. Activity and usage exports contain allow-listed request metadata, such as client, model, and token counts. Diagnostic exports omit credentials and raw request content. You start each export. The Headroom usage beacon starts off.
 
-The retrieval cache can keep original tool outputs on disk. Its default retrieval window is two hours. SQLite remnants can stay on disk until cleanup. The Windows source after v0.1.2 restricts cache access to the current Windows account before the engine starts. [Application data boundaries](docs/SECURITY_BOUNDARIES.md) · [Security policy and private reporting](SECURITY.md)
+The retrieval cache can keep original tool outputs on disk. Its default retrieval window is two hours. SQLite remnants can stay on disk until cleanup. The v0.1.3 Windows engine checks that only the current Windows account can access the cache before it starts. [Application data boundaries](docs/SECURITY_BOUNDARIES.md) · [Security policy and private reporting](SECURITY.md)
 
 ## License and credits
 

@@ -17,7 +17,7 @@ Baseline review dated 19 October 2026, before H005. Controls are tested in the r
 
 The Windows installer puts the retrieval store under `%LOCALAPPDATA%\dev.headroom.desktop\runtime\workspace`. The engine uses `ccr_store.db` and SQLite sidecar files in that directory. Some entries contain original sources or command output that the engine compressed. This store is separate from the local metrics database.
 
-The source after v0.1.2 restricts the workspace to the current Windows account before the engine starts. It checks the directory and any existing CCR database and sidecar files. New files inherit the owner-only access entry. The engine refuses to start if the verification fails. The published v0.1.2 installer predates these access checks.
+The v0.1.3 Windows engine restricts the workspace to the current Windows account before it starts. It checks the directory and any existing CCR database and sidecar files. New files inherit the owner-only access entry. The engine refuses to start if the verification fails. [Windows upgrade evidence](proofs/pennypinch-windows-v013-candidate.json)
 
 The default retrieval window is two hours. Expiration controls retrieval. Expired records and SQLite copies can remain on disk until cleanup. This cache has no separate application encryption or physical erase guarantee.
 

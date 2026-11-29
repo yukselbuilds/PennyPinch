@@ -62,15 +62,15 @@ Open **Settings → Language** to choose English or Turkish. PennyPinch uses the
 
 Reducing the retention period can permanently delete older measurement records. Increasing it applies to the retained and future data.
 
-Use the full installer for a fresh installation or an upgrade from preview.8. Select **Do not uninstall** when setup offers that option. [Windows release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2)
+Use the v0.1.3 full installer for a fresh installation or an upgrade. Exit PennyPinch before you start setup. Select **Do not uninstall** when setup offers that option. [Windows release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3)
 
-In Settings, **Updates** offers signed application updates when the update matches the installed engine files. Select **Stable** as the release channel. Select **Check for updates**. Select **Download and verify**. Select **Update and restart** to apply the verified update. [Windows update validation](validation/windows-update.md)
+To check the stable channel, open **Settings → Updates**. Select **Stable**. Select **Check for updates**. If PennyPinch shows the full installer instruction, download the installer from GitHub Releases. For a compatible in-app update, select **Download and verify**. Select **Update and restart** to apply the verified update. [Windows update validation](validation/windows-update.md)
 
 ## Verified coverage
 
 Use **Applications → Tested versions and connections** to compare past tests by application version and sign-in method when troubleshooting. Check the application card for your current connection status.
 
-- The v0.1.2 installer and update passed on Windows 10 22H2 x64. Windows 11 24H2 x64 validation covers v0.1.1. See the [platform validation matrix](validation/desktop-platforms.md) for the macOS and Linux test packages.
+- The v0.1.3 full installer upgraded v0.1.2 on Windows 10 22H2 x64. Windows 11 24H2 x64 validation covers v0.1.1. The platform matrix lists the macOS and Linux test packages. [Platform validation](validation/desktop-platforms.md)
 - Selected Windows 10 Codex CLI and Desktop routes were verified with ChatGPT sign-in. Live Codex API-key verification is still open.
 - Claude Code and OpenCode connection tests used synthetic credentials and local providers. The [compatibility records](../compatibility/clients.json) bind evidence to specific client versions and surfaces.
 - Token comparisons are specific to the recorded requests and optimization settings. See the [optimization validation](validation/optimization-benefit.md) for the workloads and results.
