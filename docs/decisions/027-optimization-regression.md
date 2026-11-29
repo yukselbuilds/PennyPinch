@@ -202,6 +202,19 @@ Local reproduction showed that the old verifier could not recognize an original 
 
 In the third live pair, the same 48-record report yielded the correct result in both arms. The original 5,926 bytes were verified in the same request at the engine inlet and in the output sent to the provider. Both first requests started with zero cache reads. All three control requests and four candidate requests matched provider usage records. Total input and output usage was 34,750 and 45,579 tokens, respectively for control and candidate. Query followed by mandatory full read used 10,829 more tokens (31.16%) on this task. Input read from cache was 10,112 and 30,464 tokens. Billing data was unavailable, so the result covers token usage for this one task. [Evidence](../proofs/targeted-query-comparison.json)
 
+<a name="29-november--targeted-query-evaluation"></a>
+
+#### 29 November — Targeted query evaluation
+
+Keep this candidate in research. Both comparisons used the same model and effort within each pair. Each arm returned the exact answer.
+
+| Task condition | Full read | Targeted | Total token change |
+| --- | ---: | ---: | ---: |
+| The targeted arm could finish after the query | 45,069 | 41,710 | 7.45% fewer |
+| Both arms had to read the full report | 34,750 | 45,579 | 31.16% more |
+
+Each row covers one matched live pair on Headroom 0.44.0. When full readback was mandatory, the targeted arm used 9,472 fewer input tokens outside cache reads and 20,352 more cached input tokens. It also used 51 fewer output tokens. Actual charges remain unknown. Headroom 0.45.0 passed separate local recovery checks. Keep live billing as an open H041 criterion. [Evaluation](../proofs/targeted-query-evaluation.json)
+
 <a name="h041-e-deneysel-kurallar"></a>
 
 ### H041-e: Experimental Rules
@@ -210,7 +223,7 @@ User decision on 16 November 2026: the ModHarness-RL-inspired rule experiment is
 
 **User flow:** Settings → Learn → Experimental rules. A separate preference starts off. Opening Learn, starting the engine, installation, or an update does not enable it. Enabling the feature only makes this area available. The user selects one file or permitted scope → reviews a suggestion → Try locally → sees the previously accepted rule and connection/project scope → enables it. Preview and local trials do not change live traffic. No new top-level page, mandatory per-model/subagent choice, or general installation step is added.
 
-**Work order and ownership:** First complete the normal H041-d local Chat Completions slice. Each rule's real-task and enablement acceptance depends on a usage record verified for its own protocol/route under H041-d. Acceptance for other inaccessible providers remains separately open and does not unnecessarily delay evidenced scope. Reuse Learn's existing file selection and local analysis path. Share data/evidence with the recommendation-benefit pilot only when fingerprints match. A targeted data-query rule also depends on acceptance of the existing safe targeted-query candidate. H041-e1 → e2 → e3 → e4 are sequential. No open substep counts as done. This document does not activate a package installation or product behavior.
+**Work order and ownership:** First complete the normal H041-d local Chat Completions slice. Each rule's real-task and enablement acceptance depends on a usage record verified for its own protocol/route under H041-d. Acceptance for other inaccessible providers remains separately open and does not unnecessarily delay evidenced scope. Reuse Learn's existing file selection and local analysis path. Share data/evidence with the recommendation-benefit pilot only when fingerprints match. A targeted data-query rule requires a query candidate that qualifies for product use. H041-e1 → e2 → e3 → e4 are sequential. No open substep counts as done. This document does not activate a package installation or product behavior.
 
 1. **H041-e1 — Off by default and preview.** Verify that the separate preference is off on first open, update, or restart, or correctly retains its prior enabled value, and is independent of Learn and engine preferences. Analysis-only processing runs on the selected file or a clearly bounded app-owned record. An invalid or cancelled file does not change settings or traffic. Raw content, secrets, and private reasoning are not copied into persistent reports. Local samples are managed with clear retention, size, and deletion limits. There is no hidden background scan, telemetry, or automatic provider transmission.
 2. **H041-e2 — Bounded local rule and replay.** Pre-reviewed local functions process only permitted inputs. Log/model text is not executable code. No shell, network, or arbitrary file access is granted. Separate normal, error, and boundary samples preserve stderr/stdout/exit, exact counts, complete source/diff reads, repeat count, and tool/call_id. Original bytes can be recovered from app-owned storage with bounded access and lifetime. Tests required after a current-source change, normal polling, legitimate retries, and parallel agents do not produce false loop warnings. Re-sending old history in a later request does not count as a new tool call. Unclear call/session ownership produces an insufficient-evidence result. Local replay does not stand in for real model-task success.

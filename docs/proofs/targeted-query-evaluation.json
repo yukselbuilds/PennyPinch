@@ -1,0 +1,91 @@
+{
+  "comparison_scope": "Two recorded matched pairs on one synthetic report. The targeted arm of the first pair stops after the query. The second pair requires a complete read in both arms.",
+  "decision": "keep_as_research_prototype",
+  "default_budget_recovery_recheck": {
+    "engine": "0.45.0",
+    "kind": "local_loopback",
+    "source": "docs/proofs/targeted-query-default-budget.json"
+  },
+  "engine_for_recorded_live_pairs": "0.44.0",
+  "limits": {
+    "actual_provider_charges": "unobserved",
+    "current_engine_live_replay": "not_tested",
+    "development_token_savings": "unmeasured",
+    "provider_calls_this_review": 0
+  },
+  "mandatory_full_readback": {
+    "full_read": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 10112,
+      "input_tokens_not_read_from_cache": 24318,
+      "output_tokens": 320,
+      "requests": 3,
+      "total_input_tokens": 34430,
+      "total_tokens": 34750
+    },
+    "targeted": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 30464,
+      "input_tokens_not_read_from_cache": 14846,
+      "output_tokens": 269,
+      "requests": 4,
+      "total_input_tokens": 45310,
+      "total_tokens": 45579
+    },
+    "targeted_minus_full_read": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 20352,
+      "input_tokens_not_read_from_cache": -9472,
+      "output_tokens": -51,
+      "requests": 1,
+      "total_input_tokens": 10880,
+      "total_tokens": 10829
+    },
+    "total_token_change_percent": 31.16
+  },
+  "query_only": {
+    "full_read": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 19968,
+      "input_tokens_not_read_from_cache": 24819,
+      "output_tokens": 282,
+      "requests": 4,
+      "total_input_tokens": 44787,
+      "total_tokens": 45069
+    },
+    "targeted": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 30208,
+      "input_tokens_not_read_from_cache": 11273,
+      "output_tokens": 229,
+      "requests": 4,
+      "total_input_tokens": 41481,
+      "total_tokens": 41710
+    },
+    "targeted_minus_full_read": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 10240,
+      "input_tokens_not_read_from_cache": -13546,
+      "output_tokens": -53,
+      "requests": 0,
+      "total_input_tokens": -3306,
+      "total_tokens": -3359
+    },
+    "total_token_change_percent": -7.45
+  },
+  "status": "evaluation_complete",
+  "task": "H041 targeted query candidate evaluation",
+  "verification": {
+    "candidate_entry_points_in_product": 0,
+    "focused_tests": 23,
+    "input_set_sha256": "91809dc75488ce6c56a54a7dff3048d1335823015a8e56bb7fe8d4e5b1c73a4c",
+    "inputs_matched": 225,
+    "product_files_checked_for_candidate_entry_points": 209,
+    "python": "3.14.0",
+    "recorded_source_sha256": {
+      "docs/proofs/targeted-query-comparison.json": "e27c0b7778942b729badd6dd2530e5c4b139026601fbe13486869d16af327d8f",
+      "docs/proofs/targeted-query-default-budget.json": "87fe214d9d3910df7f6f2f64961cb12f647f6d1ada89980100ef15a3ba799443"
+    }
+  },
+  "verified_on": "2026-11-29"
+}

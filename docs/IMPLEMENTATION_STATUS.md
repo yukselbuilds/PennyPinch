@@ -2,7 +2,9 @@
 
 ## Current status
 
-**49 of 54 main tasks are complete.** **9 subtasks remain open.** The Windows 10 and Windows 11 clean desktop checks passed. The clean Windows 11 test used PennyPinch v0.1.1. [Task list](../TASKS.md)
+**49 of 54 main tasks are complete.** **8 subtasks remain open.** The Windows 10 and Windows 11 clean desktop checks passed. The clean Windows 11 test used PennyPinch v0.1.1. [Task list](../TASKS.md)
+
+The lead agent completed the H041 targeted query candidate evaluation on 29 November. The candidate stays in research. The mandatory-readback pair used 31.16% more total tokens. Actual charges remain unknown. All 23 focused tests passed, and 225 input fingerprints matched. This review made zero provider calls. Continue with independent evidence when provider access or billing data becomes available. [Decision](decisions/027-optimization-regression.md#29-november--targeted-query-evaluation) · [Evidence](proofs/targeted-query-evaluation.json)
 
 The lead agent completed UX004 on 29 November. Compact navigation shows all five destinations and uses two rows at widths up to 420 CSS pixels. Browser checks covered both languages and themes, the row boundary, and keyboard navigation at 320 CSS pixels. The Windows 10 development app passed at 100%, 125%, and 150% view scale. All 18 browser tests and 153 accessibility checks passed. Source acceptance is complete. A new installer requires separate release checks. [Evidence](proofs/ui-compact-navigation.json)
 
