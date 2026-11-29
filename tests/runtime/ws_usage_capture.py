@@ -118,8 +118,8 @@ class Fixture(surface["SurfaceHandler"]):
                     self.emit(request, identity, (400, 300, 0, 4))
                 elif self.case == "warm_turn":
                     self.emit(request, identity, (2, 0, 0, 0) if index == 1 else (1600, 1200, 0, 16))
-                elif self.case in {"continued_turns", "large_turn"}:
-                    provider_input = 9200 if self.case == "large_turn" else 2400
+                elif self.case in {"continued_turns", "large_turn", "compression_timeout"}:
+                    provider_input = {"large_turn": 9200, "compression_timeout": 9300}.get(self.case, 2400)
                     self.emit(request, identity, (provider_input + index, 2000, 100, 29))
                 elif self.case == "cut":
                     surface["ws_write"](self.wfile, 1, {"type": "response.created", "response": {
@@ -207,7 +207,8 @@ def check_one(rows, expected, *, surface=WS_SURFACE):
 def check_native_projection(engine, binary, run, row, provider_input):
     frame = {"port": engine.port, "pid": engine.pids[-1], "generation": engine.generation,
              "secret": engine.control_token, "directory": str(run),
-             "local_input": row.get("local_input"), "provider_input": provider_input}
+             "local_input": row.get("local_input"), "provider_input": provider_input,
+             "compression_status": row.get("compression_status")}
     observed = subprocess.run([str(binary), "--exact", "runtime::metrics_read::tests::owned_websocket_usage_reaches_activity_detail",
                                "--ignored", "--test-threads=1"], input=replay.encoded(frame), capture_output=True, cwd=ROOT, timeout=30,
                               creationflags=subprocess.CREATE_NO_WINDOW)
@@ -424,6 +425,19 @@ def exercise(engine, server, binary, run, result):
         check_native_projection(engine, binary, run, row, 9203)
         result["after_large_turn"] = {"input_bytes": len(raw), "forwarded_bytes": len(sent),
                                       "verified_local_pair": row["local_input"], "native_activity_measured": True}
+    with ws(engine, "compression_timeout") as connection:
+        seen = set(probe["request_logs"](engine))
+        request = body(input=[{"role": "user", "content": "Fixture timeout acknowledgement."}],
+                       instructions="fixture-compression-timeout")
+        raw = replay.encoded(request)
+        connection.send(raw.decode())
+        require(terminal(connection)["type"] == "response.completed", "ws_timeout_client_complete")
+        row = check_one(new_rows(engine, seen), 9301)
+        require(server.calls["compression_timeout"][0] == request, "ws_timeout_changed_original")
+        require(row.get("compression_status") == "timeout" and row.get("local_input") is None,
+                "ws_timeout_reason_missing")
+        check_native_projection(engine, binary, run, row, 9301)
+        result["compression_timeout"] = {"original_forwarded": True, "reason": "timeout"}
     return result
 
 
@@ -450,6 +464,8 @@ def main():
         "from time import sleep\n"
         "compress = OpenAIHandlerMixin._compress_openai_responses_payload\n"
         "def delayed(self, payload, **kwargs):\n"
+        "    if payload.get('instructions') == 'fixture-compression-timeout':\n"
+        "        raise TimeoutError('fixture')\n"
         "    if any(isinstance(item, dict) and item.get('call_id') == 'call-large-0'\n"
         "           for item in payload.get('input', ())):\n"
         "        sleep(11)\n"

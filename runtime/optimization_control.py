@@ -8,7 +8,9 @@ import hashlib
 import hmac
 import json
 import re
+import sys
 import threading
+import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -65,6 +67,8 @@ class RequestState:
     ws_local_input: LocalInputPair | None = None
     ws_candidate: tuple[str, LocalInputPair] | None = None
     ws_measure_without_replay: bool = False
+    ws_forward_status: str | None = None
+    ws_fast_pass: bool = False
 
 
 def _token_count(value):
@@ -84,6 +88,7 @@ class UsageTrace:
     truncated: bool = False
     failed: bool = False
     local_input: LocalInputPair | None = None
+    compression_status: str | None = None
 
     def begin_attempt(self) -> dict | None:
         if len(self.attempts) >= MAX_USAGE_ATTEMPTS:
@@ -114,6 +119,8 @@ class UsageTrace:
                   "attempts": attempts, "usage": usage}
         if self.surface == "openai_responses_ws":
             result["failed"] = self.failed
+            if self.compression_status is not None:
+                result["compression_status"] = self.compression_status
         return result
 
 
@@ -423,17 +430,19 @@ class WebSocketUsage:
         self.awaiting_created = False
         self.input_ambiguous = False
         self.local_input = None
+        self.compression_status = None
         self.empty_warmup = False
         self.can_reference = False
         self.completed_response_id = None
 
-    def forwarded(self, pair, empty_warmup, can_reference):
+    def forwarded(self, pair, empty_warmup, can_reference, compression_status=None):
         # The transport can pipeline requests. Usage can still join by response ID,
         # but overlapping sends cannot attest which compression pair reached which ID.
         if self.awaiting_created or self.active:
             self.input_ambiguous = True
         self.awaiting_created = True
         self.local_input = pair
+        self.compression_status = compression_status
         self.empty_warmup = empty_warmup
         self.can_reference = can_reference
         self.completed_response_id = None
@@ -473,10 +482,13 @@ class WebSocketUsage:
             trace.attempts = (self.pending_failed + ([attempt] if attempt is not None else []))[:MAX_USAGE_ATTEMPTS]
             if attempt is not None and not self.input_ambiguous and not trace.truncated and not trace.failed:
                 trace.local_input = self.local_input
+                if self.can_reference:
+                    trace.compression_status = self.compression_status
                 if self.can_reference or (self.empty_warmup and response.get("output") == []
                                           and (attempt["usage"] or {}).get("output_tokens") == 0):
                     self.completed_response_id = identity
             self.local_input = None
+            self.compression_status = None
             self.empty_warmup = False
             self.can_reference = False
             self.pending_failed = []
@@ -532,7 +544,7 @@ def _ws_payload_fingerprint(payload):
     return _digest(payload)
 
 
-def _observe_ws_forward(ledger, raw, candidate):
+def _observe_ws_forward(ledger, raw, candidate, compression_status=None):
     pair = None
     empty_warmup = False
     can_reference = False
@@ -556,7 +568,20 @@ def _observe_ws_forward(ledger, raw, candidate):
                             pair = candidate[1]
         except (ValueError, TypeError, RecursionError):
             pass
-    ledger.forwarded(pair, empty_warmup, can_reference)
+    ledger.forwarded(pair, empty_warmup, can_reference, compression_status)
+
+
+class _RetryWindowsReplace(type(Path())):
+    def replace(self, target):
+        # Retry sharing violations on this writer's atomic rename only.
+        for delay in (0.025, 0.05, 0.1, 0.2):
+            try:
+                return super().replace(target)
+            except OSError as error:
+                if getattr(error, "winerror", None) != 32:
+                    raise
+                time.sleep(delay)
+        return super().replace(target)
 
 
 def _codex_ws_timeout(body, current_timeout, runtime_limit):
@@ -875,6 +900,7 @@ def install(generation: str, secret: str) -> dict[str, str]:
     import headroom.proxy.helpers as helpers
     import headroom.proxy.handlers.openai as openai
     import headroom.proxy.server as server
+    from headroom.transforms.content_router import ContentRouter
     from cache_control_shim import _has_client_markers
     from headroom.proxy.sse_byte_buffer_policy import parse_sse_events_from_byte_buffer
     from headroom.providers.openai import OpenAITokenCounter
@@ -889,6 +915,22 @@ def install(generation: str, secret: str) -> dict[str, str]:
         raise RuntimeError("optimization-control-invalid")
     if getattr(server.create_app, "__desktop_control__", False):
         raise RuntimeError("optimization-already-installed")
+    if sys.platform == "win32":
+        from headroom.proxy import savings_tracker
+        from headroom.telemetry.backends import filesystem
+
+        savings_tracker.Path = filesystem.Path = _RetryWindowsReplace
+    skip_kompress = ContentRouter._runtime_skip_kompress
+    unit_cache_key = openai._openai_responses_unit_cache_key
+
+    def skip_slow_compression(router):
+        frame = _request.get()
+        return bool(frame and frame.ws_fast_pass) or skip_kompress.fget(router)
+
+    def cache_key(unit, **kwargs):
+        key = unit_cache_key(unit, **kwargs)
+        frame = _request.get()
+        return "desktop-fast:" + key if frame and frame.ws_fast_pass else key
     original_create = server.create_app
     original_resolve = prefix.SessionTrackerStore.resolve_tracker
     original_normalize = prefix.normalize_message_cache_control
@@ -915,8 +957,9 @@ def install(generation: str, secret: str) -> dict[str, str]:
         if state is not None and state.ws_usage is not None:
             # The pinned call sites use this helper immediately before upstream send.
             # Its known metadata-only rewrite is outside the compression comparison.
-            _observe_ws_forward(state.ws_usage, raw, state.ws_candidate)
+            _observe_ws_forward(state.ws_usage, raw, state.ws_candidate, state.ws_forward_status)
             state.ws_candidate = None
+            state.ws_forward_status = None
         return forwarded
 
     def resolve(store, *args, **kwargs):
@@ -1024,11 +1067,16 @@ def install(generation: str, secret: str) -> dict[str, str]:
                              state.scope_key) if state.kind == "responses_ws" else state
         if frame is not state:
             state.ws_candidate = None
+            state.ws_forward_status = None
             if frame.enabled and not frame.bypass and kwargs.get("client") == "codex":
-                kwargs["timeout"] = _codex_ws_timeout(body, kwargs["timeout"], openai.COMPRESSION_TIMEOUT_SECONDS)
+                prior_timeout = kwargs["timeout"]
+                kwargs["timeout"] = _codex_ws_timeout(body, prior_timeout, openai.COMPRESSION_TIMEOUT_SECONDS)
+                frame.ws_fast_pass = kwargs["timeout"] > prior_timeout
         token = _request.set(frame)
         try:
             result = await original_executor(proxy, body, **kwargs)
+            if frame is not state and frame.enabled and not frame.bypass and not result[1]:
+                state.ws_forward_status = "not_applied"
             if frame is not state and frame.ws_local_input is not None:
                 # The executor restores the Codex additional_tools carrier before returning.
                 try:
@@ -1036,8 +1084,10 @@ def install(generation: str, secret: str) -> dict[str, str]:
                 except (ValueError, TypeError, RecursionError):
                     pass
             return result
-        except Exception:
+        except Exception as error:
             # A timed-out worker can finish later; its prepared bytes were not acknowledged for forwarding.
+            if frame is not state and isinstance(error, TimeoutError):
+                state.ws_forward_status = "timeout"
             frame.gate.fail_replay(frame)
             raise
         except BaseException:
@@ -1061,6 +1111,8 @@ def install(generation: str, secret: str) -> dict[str, str]:
         return app
 
     create.__desktop_control__ = True
+    ContentRouter._runtime_skip_kompress = skip_kompress.getter(skip_slow_compression)
+    openai._openai_responses_unit_cache_key = cache_key
     prefix.SessionTrackerStore.resolve_tracker = resolve
     prefix.normalize_message_cache_control = normalize
     helpers.read_request_json_with_bytes = read_request

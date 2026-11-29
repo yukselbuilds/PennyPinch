@@ -8,6 +8,7 @@ export type ActivityLayer = "headroom" | "rtk" | "cache" | "output";
 export interface RequestMetadata {
   total_ms:number|null; optimization_ms:number|null; first_token_ms:number|null;
   outcome:ActivityOutcome; cache_reported_hit:boolean|null; transforms_count:number|null; conflicted:boolean;
+  compression_status?:"not_applied"|"timeout";
 }
 export interface ActivityIdentity {
   model:string|null; provider:string|null; client:ClientKind|null; upstream_id:string|null;

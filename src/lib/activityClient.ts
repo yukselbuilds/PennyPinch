@@ -27,9 +27,12 @@ function metadata(v:unknown):RequestMetadata|null {
   const ms=(x:unknown)=>x===null||typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=86_400_000;
   if(!record(v)||![v.total_ms,v.optimization_ms,v.first_token_ms].every(ms)||!member(v.outcome,outcomes)
     ||!(v.cache_reported_hit===null||typeof v.cache_reported_hit==="boolean")||!(v.transforms_count===null||count(v.transforms_count)&&v.transforms_count<=128)||typeof v.conflicted!=="boolean")return null;
-  if(v.conflicted&&(v.outcome!=="unknown"||[v.total_ms,v.optimization_ms,v.first_token_ms,v.cache_reported_hit,v.transforms_count].some(x=>x!==null)))return null;
+  const compression=v.compression_status;
+  if(compression!==undefined&&compression!=="not_applied"&&compression!=="timeout")return null;
+  if(v.conflicted&&(v.outcome!=="unknown"||compression!==undefined||[v.total_ms,v.optimization_ms,v.first_token_ms,v.cache_reported_hit,v.transforms_count].some(x=>x!==null)))return null;
   return {total_ms:v.total_ms as number|null,optimization_ms:v.optimization_ms as number|null,first_token_ms:v.first_token_ms as number|null,
-    outcome:v.outcome,cache_reported_hit:v.cache_reported_hit,transforms_count:v.transforms_count as number|null,conflicted:v.conflicted};
+    outcome:v.outcome,cache_reported_hit:v.cache_reported_hit,transforms_count:v.transforms_count as number|null,conflicted:v.conflicted,
+    ...(compression===undefined?{}:{compression_status:compression})};
 }
 function identity(v:unknown):ActivityIdentity|null {
   if(!record(v)||!(v.model===null||isMetricLabel(v.model))||!(v.provider===null||isMetricLabel(v.provider))

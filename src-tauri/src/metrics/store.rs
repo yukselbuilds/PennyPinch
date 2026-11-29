@@ -3,6 +3,7 @@ use super::normalize::{
     MAX_OBSERVATIONS,
 };
 use super::query::{aggregate_event_refs, aggregate_unique_events, AggregateStatus, PeriodTotals};
+use super::request_metadata::CompressionStatus;
 use crate::integrations::config_io::{pin_existing_directory_chain, PinnedDirectoryChain};
 use crate::state::store::PreferenceStore;
 use chrono::{
@@ -181,17 +182,17 @@ impl MetricsStore {
             expired: prune(&tx, cutoff)?,
         };
         for incoming in &batch.events {
-            let existing: Option<String> = tx
+            let existing: Option<(String, Option<u8>)> = tx
                 .query_row(
-                    "SELECT payload FROM events WHERE event_id=?1",
+                    "SELECT payload,compression_status FROM events WHERE event_id=?1",
                     [&incoming.event_id],
-                    |r| r.get(0),
+                    |r| Ok((r.get(0)?, r.get(1)?)),
                 )
                 .optional()
                 .map_err(sql_error)?;
-            let current = match existing.as_deref() {
-                Some(encoded) => {
-                    let mut value = decode(encoded)?;
+            let mut current = match existing {
+                Some((encoded, status)) => {
+                    let mut value = decode(&encoded, status)?;
                     if value.event_id != incoming.event_id || value.origin_id != incoming.origin_id
                     {
                         return Err(MetricsError::Corrupt);
@@ -213,15 +214,24 @@ impl MetricsStore {
             };
             // Validate the combined representation too; persistence never raises provenance.
             validate_event(&current).map_err(|_| MetricsError::Corrupt)?;
+            let compression_status =
+                current
+                    .metadata
+                    .compression_status
+                    .take()
+                    .map(|value| match value {
+                        CompressionStatus::NotApplied => 1u8,
+                        CompressionStatus::Timeout => 2u8,
+                    });
             let encoded =
                 serde_json::to_string(&current).map_err(|_| MetricsError::InvalidInput)?;
             if encoded.len() > MAX_EVENT_BYTES {
                 return Err(MetricsError::InvalidInput);
             }
             let occurred = event_time(&current)?.map(|stamp| stamp.timestamp());
-            tx.execute("INSERT INTO events(event_id, origin_id, session_id, first_seen, occurred_at, payload)
-                VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(event_id) DO UPDATE SET occurred_at=excluded.occurred_at,payload=excluded.payload",
-                params![current.event_id, current.origin_id, self.monitoring_session_id, now.timestamp(), occurred, encoded]).map_err(sql_error)?;
+            tx.execute("INSERT INTO events(event_id, origin_id, session_id, first_seen, occurred_at, payload, compression_status)
+                VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(event_id) DO UPDATE SET occurred_at=excluded.occurred_at,payload=excluded.payload,compression_status=excluded.compression_status",
+                params![current.event_id, current.origin_id, self.monitoring_session_id, now.timestamp(), occurred, encoded, compression_status]).map_err(sql_error)?;
         }
         let count: i64 = tx
             .query_row("SELECT count(*) FROM events", [], |r| r.get(0))
@@ -283,7 +293,7 @@ impl MetricsStore {
             prune(&tx, cutoff)?;
             let session =
                 (period == Period::Session).then_some(self.monitoring_session_id.as_str());
-            let mut statement = tx.prepare("SELECT event_id,origin_id,payload FROM events WHERE (?1 IS NULL OR session_id=?1)
+            let mut statement = tx.prepare("SELECT event_id,origin_id,payload,compression_status FROM events WHERE (?1 IS NULL OR session_id=?1)
                 AND (occurred_at IS NULL OR (occurred_at>=?2 AND occurred_at<=?3)) ORDER BY event_id LIMIT 100001").map_err(sql_error)?;
             let rows = statement
                 .query_map(
@@ -297,14 +307,15 @@ impl MetricsStore {
                             r.get::<_, String>(0)?,
                             r.get::<_, String>(1)?,
                             r.get::<_, String>(2)?,
+                            r.get::<_, Option<u8>>(3)?,
                         ))
                     },
                 )
                 .map_err(sql_error)?;
             let mut origins = BTreeSet::new();
             for row in rows {
-                let (id, origin, encoded) = row.map_err(sql_error)?;
-                let event = decode(&encoded)?;
+                let (id, origin, encoded, compression_status) = row.map_err(sql_error)?;
+                let event = decode(&encoded, compression_status)?;
                 if event.event_id != id || event.origin_id != origin {
                     return Err(MetricsError::Corrupt);
                 }
@@ -497,7 +508,7 @@ impl MetricsStore {
                 .map_err(sql_error)?;
             tx.pragma_update(None, "user_version", 2)
                 .map_err(sql_error)?;
-            tx.execute_batch("CREATE TABLE events(event_id TEXT PRIMARY KEY,origin_id TEXT NOT NULL,session_id TEXT NOT NULL,first_seen INTEGER NOT NULL,occurred_at INTEGER,payload TEXT NOT NULL CHECK(length(payload)<=4096));
+            tx.execute_batch("CREATE TABLE events(event_id TEXT PRIMARY KEY,origin_id TEXT NOT NULL,session_id TEXT NOT NULL,first_seen INTEGER NOT NULL,occurred_at INTEGER,payload TEXT NOT NULL CHECK(length(payload)<=4096),compression_status INTEGER CHECK(compression_status IN (1,2)));
                 CREATE INDEX events_time ON events(occurred_at); CREATE INDEX events_session ON events(session_id);
                 CREATE TABLE captures(session_id TEXT NOT NULL,bucket_utc INTEGER NOT NULL,rolling INTEGER NOT NULL,aggregate_only INTEGER NOT NULL,unidentified INTEGER NOT NULL,PRIMARY KEY(session_id,bucket_utc));
                 CREATE TABLE retention_floor(id INTEGER PRIMARY KEY CHECK(id=1),cutoff_utc INTEGER NOT NULL);").map_err(sql_error)?;
@@ -511,6 +522,25 @@ impl MetricsStore {
             tx.execute_batch("CREATE TABLE retention_floor(id INTEGER PRIMARY KEY CHECK(id=1),cutoff_utc INTEGER NOT NULL);").map_err(sql_error)?;
             tx.pragma_update(None, "user_version", 2)
                 .map_err(sql_error)?;
+            tx.commit().map_err(sql_error)?;
+        }
+        // Keep the legacy JSON payload and schema version readable after an app rollback.
+        const HAS_COMPRESSION_STATUS: &str =
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('events') WHERE name='compression_status')";
+        if !connection
+            .query_row(HAS_COMPRESSION_STATUS, [], |row| row.get::<_, bool>(0))
+            .map_err(sql_error)?
+        {
+            let tx = connection
+                .transaction_with_behavior(TransactionBehavior::Immediate)
+                .map_err(sql_error)?;
+            if !tx
+                .query_row(HAS_COMPRESSION_STATUS, [], |row| row.get::<_, bool>(0))
+                .map_err(sql_error)?
+            {
+                tx.execute_batch("ALTER TABLE events ADD COLUMN compression_status INTEGER CHECK(compression_status IN (1,2));")
+                    .map_err(sql_error)?;
+            }
             tx.commit().map_err(sql_error)?;
         }
         connection
@@ -695,12 +725,18 @@ fn prune(tx: &rusqlite::Transaction<'_>, cutoff: DateTime<Utc>) -> Result<u64, M
     Ok(expired as u64)
 }
 
-fn decode(encoded: &str) -> Result<NormalizedEvent, MetricsError> {
+fn decode(encoded: &str, compression_status: Option<u8>) -> Result<NormalizedEvent, MetricsError> {
     if encoded.len() > MAX_EVENT_BYTES {
         return Err(MetricsError::Corrupt);
     }
-    let value: NormalizedEvent =
+    let mut value: NormalizedEvent =
         serde_json::from_str(encoded).map_err(|_| MetricsError::Corrupt)?;
+    value.metadata.compression_status = match compression_status {
+        Some(1) => Some(CompressionStatus::NotApplied),
+        Some(2) => Some(CompressionStatus::Timeout),
+        None => None,
+        _ => return Err(MetricsError::Corrupt),
+    };
     validate_event(&value).map_err(|_| MetricsError::Corrupt)?;
     Ok(value)
 }

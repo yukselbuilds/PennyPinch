@@ -301,6 +301,48 @@ fn metrics_store_replay_reopen_and_new_session_do_not_recount() {
 }
 
 #[test]
+fn compression_reason_survives_reopen_and_legacy_payload_stays_readable() {
+    use super::request_metadata::CompressionStatus;
+
+    let root = fixture_root();
+    let store = MetricsStore::in_directory(&root);
+    let mut request = observation("timeout", "2026-11-04T08:59:00Z");
+    request.before.basis = Basis {
+        kind: CounterKind::Unknown,
+        tokenizer: None,
+    };
+    request.after = request.before.clone();
+    request.metadata.compression_status = Some(CompressionStatus::Timeout);
+    let origin = normalize(&[request.clone()]).unwrap().events[0]
+        .origin_id
+        .clone();
+    insert(&store, &[request]).unwrap();
+    let reopened = MetricsStore::in_directory(&root);
+    let detail = reopened
+        .activity_detail_at(Period::Today, &origin, now())
+        .unwrap();
+    let value = &detail.measurements[0];
+    assert_eq!(
+        value.metadata.compression_status,
+        Some(CompressionStatus::Timeout)
+    );
+    assert!(!value.main_metric_eligible);
+
+    let connection = Connection::open(root.join("metrics.sqlite3")).unwrap();
+    let (json, status): (String, u8) = connection
+        .query_row("SELECT payload,compression_status FROM events", [], |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })
+        .unwrap();
+    assert_eq!(status, 2);
+    assert!(!json.contains("compression_status"));
+    let version: u8 = connection
+        .pragma_query_value(None, "user_version", |row| row.get(0))
+        .unwrap();
+    assert_eq!(version, 2);
+}
+
+#[test]
 fn metrics_store_local_calendar_boundaries_exclude_future_and_survive_zone_change() {
     let store = MetricsStore::in_directory(&fixture_root());
     let stamps = [

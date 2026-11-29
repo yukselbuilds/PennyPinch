@@ -42,7 +42,8 @@ const copy = {
     eligible: "Ana metriğe uygun", yes: "Evet", no: "Hayır", providerUsage: "Sağlayıcı bildirimi", input: "Toplam girdi",
     output: "Çıktı", cachedInput: "Önbellek okuma", cacheWrite: "Önbellek yazma", attempts: "Gönderim denemesi",
     omitted: "ölçüm gösterilmedi", measured: "Ölçüldü",
-    missingCounter: "Sayaç yok", unknownBasis: "Temel bilinmiyor", incomparable: "Karşılaştırılamaz",
+    missingCounter: "Sayaç yok", unknownBasis: "Ölçüm doğrulanamadı", incomparable: "Karşılaştırılamaz",
+    compressionUnchanged: "Sıkıştırma uygulanmadı", compressionTimeout: "Sıkıştırma zaman aşımı",
     uncorrelated: "İlişkilendirilemedi", missingTimestamp: "Zaman yok", conflictStatus: "Çakışma",
     components: { message_input: "Mesaj girdisi", whole_input: "Tüm girdi", tool_schema: "Araç şeması", novel_input: "Yeni girdi", cache_input: "Cache girdisi", output: "Çıktı", unknown: "Bilinmiyor" },
     layers: { headroom: "Headroom", rtk: "RTK", cache: "Cache", output: "Output" },
@@ -72,7 +73,8 @@ const copy = {
     eligible: "Eligible for main metric", yes: "Yes", no: "No", providerUsage: "Provider report", input: "Total input",
     output: "Output", cachedInput: "Cache reads", cacheWrite: "Cache writes", attempts: "Upstream attempts",
     omitted: "measurements omitted", measured: "Measured",
-    missingCounter: "Missing counter", unknownBasis: "Unknown basis", incomparable: "Incomparable",
+    missingCounter: "Missing counter", unknownBasis: "Measurement unverified", incomparable: "Incomparable",
+    compressionUnchanged: "No compression applied", compressionTimeout: "Compression timed out",
     uncorrelated: "Uncorrelated", missingTimestamp: "Missing timestamp", conflictStatus: "Conflict",
     components: { message_input: "Message input", whole_input: "Whole input", tool_schema: "Tool schema", novel_input: "Novel input", cache_input: "Cache input", output: "Output", unknown: "Unknown" },
     layers: { headroom: "Headroom", rtk: "RTK", cache: "Cache", output: "Output" },
@@ -109,6 +111,10 @@ function DetailMeasurement({ row, language, text }: { row: ActivityMeasurementDe
     measured: text.measured, missing_counter: text.missingCounter, unknown_basis: text.unknownBasis,
     incomparable: text.incomparable, uncorrelated: text.uncorrelated, missing_timestamp: text.missingTimestamp, conflict: text.conflictStatus,
   }[row.status];
+  const compression = row.metadata.compression_status;
+  const label = row.status !== "unknown_basis" && row.status !== "measured" ? status
+    : compression === "timeout" ? text.compressionTimeout
+    : compression === "not_applied" ? text.compressionUnchanged : status;
   const reading = (value: ActivityMeasurementDetail["before"]) => {
     const basis = value.basis_kind === "local_estimate" ? text.local : value.basis_kind === "provider_tokenizer" ? text.tokenizer : text.unknown;
     return `${formatMetricNumber(value.tokens, language)} · ${basis}${value.basis_id ? ` · ${value.basis_id.slice(0, 8)}` : ""} · ${text.components[value.component]}`;
@@ -116,7 +122,7 @@ function DetailMeasurement({ row, language, text }: { row: ActivityMeasurementDe
   return (
     <li className="activity__measurement">
       <div className="activity__measurement-heading">
-        <strong>{layerName(row.optimizer, text)} · {status}</strong>
+        <strong>{layerName(row.optimizer, text)} · {label}</strong>
         <span>{timeText(row.timestamp_utc, language)}</span>
       </div>
       <dl>

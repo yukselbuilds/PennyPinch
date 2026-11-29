@@ -1,5 +1,7 @@
 use super::attribution::{self, Attribution};
-use super::request_metadata::{duration, ErrorPresence, RequestMetadata, TransformCount};
+use super::request_metadata::{
+    duration, CompressionStatus, ErrorPresence, RequestMetadata, TransformCount,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -550,6 +552,7 @@ struct UsageRecord {
     truncated: bool,
     attempts: Vec<UsageAttempt>,
     local_input: Option<LocalInputPair>,
+    compression_status: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -606,6 +609,7 @@ struct CapturedUsage {
     counters: ProviderUsage,
     failed: bool,
     local_input: Option<LocalInputPair>,
+    compression_status: Option<CompressionStatus>,
 }
 
 impl UsageRecord {
@@ -688,6 +692,7 @@ impl RawRow {
             outcome: self.error.0,
             cache_reported_hit: self.cache_hit,
             transforms_count: self.transforms_applied.0,
+            compression_status: None,
             conflicted: false,
         }
     }
@@ -791,17 +796,37 @@ pub(crate) fn project_owned_headroom_041(
             } else {
                 None
             };
+            let compression_status = if surface == "openai_responses_ws"
+                && !failed
+                && !record.truncated
+                && totals.upstream_attempts == Some(1)
+                && totals.input.is_some()
+                && totals.output.is_some()
+                && local_input
+                    .as_ref()
+                    .is_none_or(|pair| pair.before == pair.after)
+            {
+                match record.compression_status.as_deref() {
+                    Some("not_applied") => Some(CompressionStatus::NotApplied),
+                    Some("timeout") => Some(CompressionStatus::Timeout),
+                    _ => None,
+                }
+            } else {
+                None
+            };
             usage
                 .entry(record.request_id)
                 .and_modify(|entry: &mut CapturedUsage| {
                     entry.counters = ProviderUsage::conflict();
                     entry.failed |= failed;
                     entry.local_input = None;
+                    entry.compression_status = None;
                 })
                 .or_insert(CapturedUsage {
                     counters: totals,
                     failed,
                     local_input,
+                    compression_status,
                 });
         }
     }
@@ -882,6 +907,9 @@ fn project_headroom(
         let capture = usage.get(request_id);
         if !metadata.conflicted && capture.is_some_and(|capture| capture.failed) {
             metadata.outcome = super::request_metadata::Outcome::ErrorReported;
+        }
+        if !metadata.conflicted {
+            metadata.compression_status = capture.and_then(|capture| capture.compression_status);
         }
         let (before, after) = capture
             .and_then(|capture| capture.local_input.as_ref())

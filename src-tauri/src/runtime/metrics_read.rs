@@ -368,6 +368,7 @@ mod tests {
     }
 
     fn assert_owned_usage_detail(proof_directory: &str, expected_attempts: u64) {
+        use crate::metrics::request_metadata::CompressionStatus;
         use crate::metrics::store::{MetricsStore, Period};
         use serde::Deserialize;
         use std::path::{Path, PathBuf};
@@ -380,6 +381,7 @@ mod tests {
             secret: String,
             directory: PathBuf,
             local_input: Option<ProofPair>,
+            compression_status: Option<CompressionStatus>,
             provider_input: Option<u64>,
         }
         #[derive(Deserialize)]
@@ -424,6 +426,9 @@ mod tests {
             .unwrap();
         assert_eq!(detail.measurements.len(), 1);
         let row = &detail.measurements[0];
+        if let Some(status) = input.compression_status {
+            assert_eq!(row.metadata.compression_status, Some(status));
+        }
         assert_eq!(row.provider_usage.input, Some(provider_input));
         assert_eq!(row.provider_usage.output, Some(29));
         assert_eq!(row.provider_usage.cached_input, Some(2000));

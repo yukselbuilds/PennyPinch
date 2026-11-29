@@ -10,6 +10,12 @@ pub enum Outcome {
     NoErrorReported,
     ErrorReported,
 }
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CompressionStatus {
+    NotApplied,
+    Timeout,
+}
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RequestMetadata {
@@ -19,6 +25,8 @@ pub struct RequestMetadata {
     pub outcome: Outcome,
     pub cache_reported_hit: Option<bool>,
     pub transforms_count: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compression_status: Option<CompressionStatus>,
     pub conflicted: bool,
 }
 pub(crate) fn duration(value: Option<f64>) -> Option<f64> {
@@ -63,7 +71,8 @@ impl RequestMetadata {
             && enrich(&mut self.optimization_ms, incoming.optimization_ms)
             && enrich(&mut self.first_token_ms, incoming.first_token_ms)
             && enrich(&mut self.cache_reported_hit, incoming.cache_reported_hit)
-            && enrich(&mut self.transforms_count, incoming.transforms_count);
+            && enrich(&mut self.transforms_count, incoming.transforms_count)
+            && enrich(&mut self.compression_status, incoming.compression_status);
         if self.outcome == Outcome::Unknown {
             self.outcome = incoming.outcome;
         } else if incoming.outcome != Outcome::Unknown && self.outcome != incoming.outcome {
