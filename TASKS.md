@@ -897,6 +897,8 @@ These tasks came from the 20 October 2026 [review](docs/research/desktop-compari
 - **Dependencies and size.** H007, H023, H040 / M. Separate integrity and cache from performance slices. Precedes H039.
 - **Files.** `bench/optimization/`, `tests/fixtures/optimization/`, `docs/validation/optimization-benefit.md`, `docs/USER_GUIDE.md` (planned).
 
+- [x] **H041 WebSocket continuation measurements.** Match the request to the last completed response on the same connection. Show the local input comparison in Activity. The Windows 10 loopback test verified two consecutive continuations with model and reasoning changes. Leave the comparison unknown if the reference is stale or comes from a different connection. [Engine test](tests/runtime/ws_usage_capture.py) · [Boundary tests](tests/runtime/test_ws_usage.py)
+
 <a name="h042--imzalı-uygulama-güncellemesi-ve-kurtarma"></a>
 
 ### H042 — Signed application updates and recovery

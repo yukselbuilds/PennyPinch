@@ -2,6 +2,8 @@
 
 ## Current status
 
+PennyPinch v0.1.4 includes the correction for sequential Codex WebSocket requests. The Windows 10 loopback test showed two consecutive comparisons in Activity after model and reasoning changes. The local counts changed from 40,114 to 904 and from 48,113 to 1,061 on synthetic log inputs. These counts apply to the input of each request. Historical rows with unknown input comparisons stay unknown. The Windows, Ubuntu, and Apple Silicon packages contain the verified measurement code. Live acceptance requires an installed v0.1.4 package and a real request. [Release notes](releases/0.1.4.md) · [Engine test](../tests/runtime/ws_usage_capture.py)
+
 **49 of 54 main tasks are complete.** **8 subtasks remain open.** Ubuntu x64 delivery and the Apple Silicon preview passed. The clean Windows 11 test used PennyPinch v0.1.1. [Task list](../TASKS.md)
 
 The lead agent closed H048-p and H049-p. PennyPinch v0.1.3 serves the Ubuntu 24.04 x64 package and the macOS 26 Apple Silicon preview. Native package tests and anonymous downloads passed. The Mac ZIP uses an ad hoc signature. The Windows update feed retained its recorded hashes. [Ubuntu evidence](proofs/pennypinch-v013-ubuntu-release.json) · [Mac evidence](proofs/pennypinch-v013-macos-preview.json)
