@@ -177,6 +177,14 @@ git diff --quiet HEAD --
 
 digest="$(printf '%s\n' "$before" | sha256sum | cut -d' ' -f1)"
 printf 'Inputs before and after: %s\n%s\n' "$digest" "$before"
+delivery="$GITHUB_WORKSPACE/work/linux-delivery"
+mkdir "$delivery"
+name="PennyPinch_${version}_amd64.deb"
+cp -- "$deb" "$delivery/$name"
+test "$(sha256sum "$delivery/$name" | cut -d' ' -f1)" = "$package_sha"
+printf '%s  %s\n' "$package_sha" "$name" > "$delivery/SHA256SUMS-Ubuntu-x64.txt"
+printf '{"source_commit":"%s","workflow_commit":"%s","version":"%s","package_bytes":%s,"package_sha256":"%s","manifest_sha256":"%s","input_sha256":"%s"}\n' \
+  "$(git rev-parse FETCH_HEAD)" "$GITHUB_SHA" "$version" "$package_bytes" "$package_sha" "$manifest_sha" "$digest" > "$delivery/verification.json"
 printf '::notice title=Ubuntu package receipt::{"version":"%s","package_bytes":%s,"package_sha256":"%s","manifest_sha256":"%s","input_sha256":"%s"}\n' \
   "$version" "$package_bytes" "$package_sha" "$manifest_sha" "$digest"
 printf '%s\n' '## Ubuntu installed package' '' "- Commit: $GITHUB_SHA" \
