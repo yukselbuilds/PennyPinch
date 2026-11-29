@@ -1,10 +1,11 @@
 #!/bin/bash
-# Create a project-local macOS QA bundle with the pinned runtime and private state.
+# Create a project-local macOS QA or release-preview bundle with the pinned runtime.
 set -euo pipefail
 umask 077
 
 test "$(uname -m)" = arm64
-test "$#" = 1
+test "$#" -ge 1
+test "$#" -le 2
 test "$(pwd -P)" = "$GITHUB_WORKSPACE"
 build_root="$1"
 test "$(cd "$build_root" && pwd -P)" = "$build_root"
@@ -13,28 +14,34 @@ case "$build_root" in
   *) exit 2 ;;
 esac
 test "$(stat -f '%u %Lp' "$build_root")" = "$(id -u) 700"
+release_preview="${2:-${HEADROOM_MACOS_RELEASE_PREVIEW:-false}}"
+test "$release_preview" = true || test "$release_preview" = false
 runtime_root="$HEADROOM_MACOS_RUNTIME_ROOT"
 build_python="$runtime_root/payload/python/bin/python3.13"
-build_config="$build_root/tauri.macos-qa.json"
+build_config="$build_root/tauri.macos-build.json"
 build_log="$build_root/build.log"
 trap 'rm -f "$build_log"' EXIT
 test -x "$build_python"
 test ! -e "$build_config"
 
-"$build_python" -I -B - "$build_root" <<'PY'
+if [ "$release_preview" = false ]; then
+  mkdir -m 700 "$build_root/state"
+fi
+
+"$build_python" -I -B - "$build_root" "$release_preview" <<'PY'
 import json
 from pathlib import Path
 import sys
 
 root = Path(sys.argv[1])
-state = root / "state"
-state.mkdir(mode=0o700)
+release_preview = sys.argv[2] == "true"
 config = {
-    "identifier": "dev.headroom.desktop.h048c5",
-    "app": {"appDirectoriesOverride": str(state)},
     "bundle": {"active": True, "targets": ["app"], "icon": ["icons/icon.png"]},
 }
-with (root / "tauri.macos-qa.json").open("x", encoding="utf-8") as stream:
+if not release_preview:
+    config["identifier"] = "dev.headroom.desktop.h048c5"
+    config["app"] = {"appDirectoriesOverride": str(root / "state")}
+with (root / "tauri.macos-build.json").open("x", encoding="utf-8") as stream:
     json.dump(config, stream, indent=2)
     stream.write("\n")
 PY
@@ -67,5 +74,10 @@ test "$(lipo -archs "$bundle/Contents/MacOS/headroom-desktop")" = arm64
 "$build_python" -I -B scripts/verify-macos-bundle.py --bundle "$bundle" \
   --runtime "$runtime_root" --expected-manifest "$HEADROOM_MACOS_RUNTIME_MANIFEST_SHA256" \
   > "$build_root/bundle-before.json"
-printf '%s\n' 'headroom-package-build=pass' 'headroom-package-signature=ad_hoc_verified'
+if [ "$release_preview" = true ]; then
+  printf '%s\n' 'headroom-package-build=pass mode=release_preview bundle_id=dev.headroom.desktop' \
+    'headroom-package-signature=ad_hoc_verified notarization=not_done'
+else
+  printf '%s\n' 'headroom-package-build=pass' 'headroom-package-signature=ad_hoc_verified'
+fi
 cat "$build_root/bundle-before.json"
