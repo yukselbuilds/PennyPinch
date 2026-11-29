@@ -14,7 +14,5 @@
   "proxy/sse_byte_buffer_policy.py": "4b1f262164565dbf203920493d5d0169c8b599aa986e132ddb7a87b7aa3eb996",
   "proxy/handlers/streaming.py": "ab067d59d5edf2bd441b88da6cd7b0b2845054a18af36c107b620f54857b4906",
   "ccr/response_handler.py": "11eab85801e0d377e020fcd3e49137e689f0e4fb70995123267f3422bbdcefc6",
-  "proxy/savings_tracker.py": "f6d6390accc59c367225336593c659c9fac9aa39fb581d3ab89b5c14de468862",
-  "telemetry/backends/filesystem.py": "03788ec83dd83dce6039e5d9e6a0014d284496ea7a565ecd800dd1d9d097b04e",
   "transforms/content_router.py": "eeffdc08fd5a43c07cdbeb537ebe31f6b3eeba245956c2dbae0531046fa50a51"
 }

@@ -8,9 +8,7 @@ import hashlib
 import hmac
 import json
 import re
-import sys
 import threading
-import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -571,19 +569,6 @@ def _observe_ws_forward(ledger, raw, candidate, compression_status=None):
     ledger.forwarded(pair, empty_warmup, can_reference, compression_status)
 
 
-class _RetryWindowsReplace(type(Path())):
-    def replace(self, target):
-        # Retry sharing violations on this writer's atomic rename only.
-        for delay in (0.025, 0.05, 0.1, 0.2):
-            try:
-                return super().replace(target)
-            except OSError as error:
-                if getattr(error, "winerror", None) != 32:
-                    raise
-                time.sleep(delay)
-        return super().replace(target)
-
-
 def _codex_ws_timeout(body, current_timeout, runtime_limit):
     items = body.get("input")
     if body.get("generate", True) is not True or not isinstance(items, list):
@@ -915,11 +900,6 @@ def install(generation: str, secret: str) -> dict[str, str]:
         raise RuntimeError("optimization-control-invalid")
     if getattr(server.create_app, "__desktop_control__", False):
         raise RuntimeError("optimization-already-installed")
-    if sys.platform == "win32":
-        from headroom.proxy import savings_tracker
-        from headroom.telemetry.backends import filesystem
-
-        savings_tracker.Path = filesystem.Path = _RetryWindowsReplace
     skip_kompress = ContentRouter._runtime_skip_kompress
     unit_cache_key = openai._openai_responses_unit_cache_key
 

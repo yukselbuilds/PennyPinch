@@ -498,6 +498,10 @@ def main():
         finally:
             engine.close()
             stops.append(engine.stopped)
+        history = engine.directory / "workspace/proxy_savings.json"
+        require(history.is_file(), "ws_history_file_missing")
+        require(bool(json.loads(history.read_bytes())["history"]), "ws_history_empty")
+        scenarios["history_after_shutdown"] = {"saved": True}
         restarted = probe["UsageEngine"](controller, supervisor, payload, run / "engine-restarted", server.server_port, plan)
         try:
             restarted.start()

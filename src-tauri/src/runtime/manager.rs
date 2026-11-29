@@ -129,9 +129,9 @@ fn startup_diagnostic_for_test() -> StartupDiagnostic {
 
 pub(crate) const EXPECTED_ENGINE_VERSION: &str = "0.45.0";
 const EXPECTED_MANIFEST_SHA256: &str =
-    "ae066138aa6f13919b1e3f90d1e5e3ee1d067f1fae8c7111e5f55e083c708453";
+    "597b969e3b92eeb8c0b461dbb51bb0649663c6c9a4bd1d3bf52bf5215d5cd39d";
 const EXPECTED_WINDOWS_MANIFEST_SHA256: &str =
-    "c886717e009f3cc268afb3125aa2aa5f3aa9be000a5cf05e96c55fd15f9075d6";
+    "7e289f9cdfca0dc4d34e9424a6e9dce06bd48b76836cfe41838150f799e183b3";
 pub(crate) const ACTIVE_MANIFEST: &str = if cfg!(debug_assertions) {
     include_str!("../../../runtime/manifest.json")
 } else {
@@ -143,18 +143,18 @@ const ACTIVE_MANIFEST_SHA256: &str = if cfg!(debug_assertions) {
     EXPECTED_WINDOWS_MANIFEST_SHA256
 };
 const EXPECTED_CONTROLLER_SHA256: &str =
-    "1b9e495a8b0436fa3d5ac49ea9a3d7041812ed590f8e2d864e3d7cf7c335d209";
+    "806722381e1d5c5f7a1a41c8615c8c3f66a83621fbdd11bc4fd380fff9cbaf1c";
 const EXPECTED_HELPER_SHA256: &str =
-    "d2bd459b0a60e63370da1768683eb968d15e462ca5e51a55799bca5f7ca11fb6";
+    "4df3267a39e443013e543f94e2e2f664b4b44607b21661bc063992574d9099b7";
 #[cfg(windows)]
 const EXPECTED_RETRIEVAL_BRIDGE_SHA256: &str =
     "163a28b73967782668f557ae509c45b55c63087eb4523ba7a294aaf9839a3b5a";
 const EXPECTED_SHIM_SHA256: &str =
     "09eb94e7edd4877da1c92223baa2b4871ba71dbc8355fdf162f2b3d44b1db340";
 const EXPECTED_OPTIMIZATION_SHA256: &str =
-    "20f5bfcb1801a13b9b059ced60ef4de5d55f64db2abb1995ba69298d2d5605aa";
+    "24d07dd2bb28965a10c79670dda5e6620997579217e3516771b180e08db6c5cf";
 const EXPECTED_OPTIMIZATION_SOURCES_SHA256: &str =
-    "bc0aa90ce48865db8bc6b2d89dce6bec782689a82cbb5f17cd6319942fccf5e6";
+    "4e9f4eeb6dc59545924ccb8c539b332868fa12cef1636d75dd57bc8335bea7bf";
 pub(crate) const EXPECTED_RUNTIME_MANIFEST_SHA256: &str =
     "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29";
 const EXPECTED_RUNNER_SHA256: &str =

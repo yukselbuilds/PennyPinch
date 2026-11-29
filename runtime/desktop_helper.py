@@ -65,8 +65,10 @@ def _protect_ccr_workspace(workspace: Path):
     inheritance = win32security.OBJECT_INHERIT_ACE | win32security.CONTAINER_INHERIT_ACE
 
     def open_owned(path: Path, is_directory: bool):
+        # Request ACL rights without DELETE so child files can be atomically replaced.
+        access = ntsecuritycon.READ_CONTROL | ntsecuritycon.WRITE_DAC | ntsecuritycon.FILE_READ_ATTRIBUTES
         handle = win32file.CreateFile(
-            str(path), win32con.MAXIMUM_ALLOWED, win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+            str(path), access, win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
             None, win32con.OPEN_EXISTING,
             win32file.FILE_FLAG_OPEN_REPARSE_POINT | win32con.FILE_FLAG_BACKUP_SEMANTICS, None,
         )
@@ -87,7 +89,7 @@ def _protect_ccr_workspace(workspace: Path):
     def restrict(handle, flags: int) -> None:
         dacl = win32security.ACL()
         dacl.AddAccessAllowedAceEx(win32security.ACL_REVISION, flags, ntsecuritycon.FILE_ALL_ACCESS, sid)
-        # MAXIMUM_ALLOWED limits the change to this object. New SQLite sidecars inherit the directory entry.
+        # New SQLite sidecars inherit the directory entry.
         win32security.SetSecurityInfo(
             handle, win32security.SE_FILE_OBJECT,
             dacl_info | win32security.PROTECTED_DACL_SECURITY_INFORMATION, None, None, dacl, None,

@@ -26,6 +26,7 @@ from runtime.desktop_controller import (
     verify_runtime_files,
     validate_protected_tools,
 )
+from runtime.desktop_helper import _protect_ccr_workspace
 
 
 class _IncompleteHelperStream:
@@ -44,6 +45,29 @@ class _IncompleteHelperStream:
 
 
 class DesktopProtocolTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "win32", "Windows workspace protection")
+    def test_protected_workspace_allows_atomic_child_replace(self):
+        try:
+            import win32file  # noqa: F401
+        except ImportError:
+            self.skipTest("requires the Windows engine runtime")
+        with tempfile.TemporaryDirectory(dir=ROOT / "work") as directory:
+            workspace = Path(directory) / "workspace"
+            workspace.mkdir()
+            destination = workspace / "proxy_savings.json"
+            destination.write_bytes(b"original")
+            temporary = workspace / "proxy_savings.tmp"
+            temporary.write_bytes(b"replacement")
+            handle = _protect_ccr_workspace(workspace)
+            try:
+                with self.assertRaises(OSError) as blocked:
+                    workspace.rename(workspace.with_name("moved"))
+                self.assertIn(blocked.exception.winerror, (5, 32))
+                temporary.replace(destination)
+                self.assertEqual(destination.read_bytes(), b"replacement")
+            finally:
+                handle.Close()
+
     def test_protected_tool_boundary_is_bounded_sorted_and_not_a_shell_expression(self):
         self.assertEqual(validate_protected_tools(["ReadExact", "mcp__local__data"]),["ReadExact", "mcp__local__data"])
         for invalid in (None, "ReadExact", [""], ["bad name"], ["é"], ["a", "a"], ["z", "a"], ["x"*97], [f"t{i:02}" for i in range(33)]):

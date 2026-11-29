@@ -1,14 +1,11 @@
 """Bounded WebSocket response ownership; no provider or account access."""
 import asyncio
 from collections import deque
-import os
 from pathlib import Path
 import runpy
-from tempfile import TemporaryDirectory
 import threading
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
 
 import httpx
 
@@ -30,42 +27,6 @@ def completed(ledger, identity, total=2400, cached=2000, written=100, output=29)
 
 
 class LiveWebSocketSmokeTests(unittest.TestCase):
-    @unittest.skipUnless(os.name == "nt", "requires Windows sharing semantics")
-    def test_atomic_rename_recovers_when_a_windows_reader_releases_handle(self):
-        with TemporaryDirectory() as directory:
-            target = Path(directory) / "history.json"
-            temporary = control._RetryWindowsReplace(directory) / "staged.tmp"
-            target.write_bytes(b"old")
-            temporary.write_bytes(b"new")
-            with temporary.open("rb") as held:
-                with self.assertRaises(OSError) as failed:
-                    Path(temporary).replace(target)
-                self.assertEqual(failed.exception.winerror, 32)
-                release = threading.Timer(0.08, held.close)
-                release.start()
-                try:
-                    temporary.replace(target)
-                finally:
-                    release.cancel()
-                    release.join()
-            self.assertEqual(target.read_bytes(), b"new")
-            self.assertFalse(temporary.exists())
-
-    def test_atomic_rename_retries_only_sharing_violations(self):
-        path = control._RetryWindowsReplace("temporary")
-        sharing = OSError("Fixture sharing violation")
-        sharing.winerror = 32
-        parent = type(path).__bases__[0]
-        with patch.object(parent, "replace", side_effect=[sharing, sharing, "installed"]) as replace:
-            with patch.object(control.time, "sleep") as sleep:
-                self.assertEqual(path.replace("final"), "installed")
-                self.assertEqual(replace.call_count, 3)
-                self.assertEqual([call.args[0] for call in sleep.call_args_list], [0.025, 0.05])
-        with patch.object(parent, "replace", side_effect=PermissionError) as replace:
-            with self.assertRaises(PermissionError):
-                path.replace("final")
-            replace.assert_called_once_with("final")
-
     def test_extra_time_is_bounded_to_large_tool_output(self):
         tool = {"type": "function_call_output", "output": "x" * (256 * 1024 - 1)}
         extra = {"type": "function_call_output", "output": "x"}
