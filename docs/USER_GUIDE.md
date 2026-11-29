@@ -1,6 +1,6 @@
 # PennyPinch user guide
 
-This guide covers the Windows 10 stable release. The release notes give installation and upgrade steps. The platform validation matrix gives the tested platforms and remaining checks. [Release notes](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2) · [Platform validation](validation/desktop-platforms.md)
+This guide covers connecting clients and using PennyPinch. The release notes give installation and upgrade steps for Windows, Ubuntu, and the Apple Silicon preview. [Release notes](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3) · [Platform validation](validation/desktop-platforms.md)
 
 ## Connect a coding agent
 
@@ -64,7 +64,9 @@ Reducing the retention period can permanently delete older measurement records. 
 
 Use the v0.1.3 full installer for a fresh installation or an upgrade. Exit PennyPinch before you start setup. Select **Do not uninstall** when setup offers that option. [Windows release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3)
 
-To check the stable channel, open **Settings → Updates**. Select **Stable**. Select **Check for updates**. If PennyPinch shows the full installer instruction, download the installer from GitHub Releases. For a compatible in-app update, select **Download and verify**. Select **Update and restart** to apply the verified update. [Windows update validation](validation/windows-update.md)
+On Windows, open **Settings → Updates** to check the stable channel. Select **Stable**. Select **Check for updates**. If PennyPinch shows the full installer instruction, download the installer from GitHub Releases. For a compatible in-app update, select **Download and verify**. Select **Update and restart** to apply the verified update. [Windows update validation](validation/windows-update.md)
+
+Download updates for Ubuntu and macOS from GitHub Releases. The native release notes give the current platform checks and verification steps. [Native downloads](releases/0.1.3-native.md)
 
 ## Verified coverage
 

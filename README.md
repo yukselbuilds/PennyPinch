@@ -1,52 +1,50 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/branding/pennypinch-horizontal-dark.png">
-    <img src="docs/branding/pennypinch-horizontal-light.png" alt="PennyPinch" width="350">
+    <img src="docs/branding/pennypinch-horizontal-light.png" alt="PennyPinch" width="270">
   </picture>
 </h1>
 
-<p align="center"><strong>Local context compression and input-token measurement for AI coding clients.</strong></p>
-
-<p align="center">OpenAI Codex CLI · Codex Desktop · Claude Code · OpenCode</p>
-<p align="center"><a href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3"><strong>Download PennyPinch v0.1.3 for Windows x64</strong></a></p>
-<p align="center">Windows 10 22H2 x64 verified · ZIP 121 MiB · unsigned installer</p>
+<p align="center"><strong>Compress coding context locally and see the input token change in Codex, Claude Code, and OpenCode.</strong></p>
 
 <p align="center">
-  <a href="https://yukselbuilds.github.io/PennyPinch/">Project site</a> ·
+  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.3/PennyPinch_0.1.3_Windows_x64.zip"><strong>Windows x64</strong></a> ·
+  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.3/PennyPinch_0.1.3_amd64.deb"><strong>Ubuntu 24.04 x64</strong></a> ·
+  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.3/PennyPinch_0.1.3_macOS_arm64_preview.zip"><strong>macOS Apple Silicon preview</strong></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3">v0.1.3 release and checksums</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#measured-input-token-results">Measured input</a> ·
-  <a href="#client-coverage">Client coverage</a> ·
-  <a href="#platform-validation">Platform validation</a> ·
-  <a href="#local-data-and-security">Local data and security</a> ·
-  <a href="#license-and-credits">License and credits</a>
+  <a href="#measured-input-token-results">Benchmarks</a> ·
+  <a href="https://github.com/yukselbuilds/PennyPinch">★ Star PennyPinch</a>
 </p>
 
 <p align="center">
-  <img src="docs/branding/pennypinch-overview.png" alt="PennyPinch Overview shows input counts, engine controls, and client connections with sample data." width="100%">
+  <img src="docs/branding/pennypinch-overview.png" alt="PennyPinch dashboard with input token counts, savings percentage, engine controls, and coding client connections." width="950">
 </p>
-<p align="center"><small>Development build · sample data</small></p>
+<p align="center"><small>Overview screenshot with sample data</small></p>
 
-PennyPinch is an open-source desktop app for local context compression with OpenAI Codex CLI and Codex Desktop, Claude Code, and OpenCode. It connects a selected client route to the Headroom engine and records local input counts. Your client keeps control of its model, reasoning, provider, and sign-in.
+PennyPinch is an open-source desktop app for AI coding agents. It uses the local Headroom engine to measure input tokens before and after compression. Your client keeps its model, reasoning, provider, and sign-in.
 
-Only requests that use the configured local route can appear in Activity. A saved connection does not prove that a later chat used that route.
-
-## PennyPinch v0.1.3 release
-
-PennyPinch v0.1.3 is the stable Windows x64 release. It includes Headroom 0.45.0 and limits access to the Windows tool-output cache. Use the full installer to upgrade an existing installation. Windows 10 22H2 x64 passed the upgrade from v0.1.2. The installer is unsigned. Windows SmartScreen may show a warning. [Release notes](docs/releases/0.1.3-windows.md)
-
-The release ZIP is about 121 MiB. The bundled runtime uses about 482 MiB on disk. Use the separate `SHA256SUMS.txt` to check the ZIP. [Update status](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform validation](docs/validation/desktop-platforms.md)
-
-Windows 11 24H2 validation covers v0.1.1. The macOS ARM64 and Ubuntu 24.04 x64 packages are test candidates.
+The local tokenizer counted **43.59% fewer tokens** in six synthetic request bodies. The local input estimate fell **1.17%** for one live Codex CLI request. [Synthetic benchmark](docs/proofs/upstream-benchmarks-045.json) · [Live request](docs/proofs/pennypinch-windows10-activity-measurement.json)
 
 ## Quick start
 
-1. Download and verify the Windows x64 ZIP. Extract it and run the setup file.
-2. Open **Applications**. Review the detected client and select **Connect**. Use **Add from file** if your client is missing.
-3. Start the engine from **Overview** if it is stopped. Start a new CLI process or reopen the desktop client. Send a request. Check **Activity**.
+1. **Install PennyPinch.** On Windows, extract the ZIP and run setup. On Ubuntu, run `sudo apt install ./PennyPinch_0.1.3_amd64.deb`. On Apple Silicon, extract the preview ZIP and open `PennyPinch.app`.
+2. **Connect a coding client.** Open **Applications** and select **Connect**. For OpenCode, review the proposed routes in **Preview** before selecting **Apply**.
+3. **Start the engine.** Open **Overview** and select **Start**. Reopen your coding client so it reads the connection settings.
+4. **Check your results.** Send a request from your client. Open **Activity** to check whether it used the local route.
 
-For OpenCode, select **Connect**, then **Preview**. Review the proposed routes before you select **Apply**.
+## Downloads and platform support
 
-See the [user guide](docs/USER_GUIDE.md) for the full setup and update steps.
+| Platform | v0.1.3 package | Installation notes |
+| --- | --- | --- |
+| Windows x64 | [Installer ZIP](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.3/PennyPinch_0.1.3_Windows_x64.zip) | Upgrade verified on Windows 10 22H2. The installer has no Authenticode signature. Windows SmartScreen may show a warning. |
+| Ubuntu 24.04 x64 | [Debian package](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.3/PennyPinch_0.1.3_amd64.deb) | Installation, engine controls, and purge passed on Ubuntu 24.04. |
+| macOS 26 Apple Silicon | [Preview ZIP](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.3/PennyPinch_0.1.3_macOS_arm64_preview.zip) | The archive uses an ad hoc signature. Apple notarization remains pending. Gatekeeper may block the app. |
+
+Use the full installer to upgrade Windows v0.1.2. Download Ubuntu and macOS updates from GitHub Releases. [Windows release notes](docs/releases/0.1.3-windows.md) · [Native release notes](docs/releases/0.1.3-native.md) · [User guide](docs/USER_GUIDE.md) · [Project site](https://yukselbuilds.github.io/PennyPinch/)
 
 ## What PennyPinch does
 
@@ -67,6 +65,8 @@ On Windows 10, Headroom 0.45.0 and PennyPinch forwarded the same request JSON in
 | One real Codex CLI Responses WebSocket request through the installed Windows app | 18,081 → 17,870 | **211 fewer · 1.17% local estimate** | One matched local pair from Headroom 0.44.0. The provider reported 10,780 input tokens separately. [Measurement](docs/proofs/pennypinch-windows10-activity-measurement.json) |
 | Six selected examples from the Headroom SDK benchmark, rerun with Headroom 0.45.0 | 126,289 → 55,209 | **56.28% lower** | Headroom's `benchmark-model` estimates message tokens. [SDK counts](docs/proofs/upstream-benchmarks-045.json) · [Pinned benchmark source](https://github.com/headroomlabs-ai/headroom/blob/ce0460cfa8598dc939243dbc7aec4b2d35f4e44a/docs/content/docs/benchmarks.mdx) |
 | One paired task on a local model server | 6,647 → 6,647 | **0% change** | Both routes used the same log task and local model. The proxy used Headroom 0.44.0. The model server supplied both counts. [Comparison method](docs/validation/optimization-benefit.md#19-kas%C4%B1m--ger%C3%A7ek-yerel-modelde-e%C5%9Flenmi%C5%9F-chat-completions-k%C4%B1yas%C4%B1) |
+
+<p align="center"><img src="docs/branding/pennypinch-benchmarks.png" alt="Six synthetic proxy requests fell from 122,944 to 69,350 input tokens, a local count reduction of 43.59 percent." width="820"></p>
 
 <details>
 <summary>See the six synthetic proxy cases</summary>
@@ -103,8 +103,8 @@ See the [versioned compatibility records](compatibility/clients.json) for status
 | Platform | What the current record verifies | Still open |
 | --- | --- | --- |
 | **Windows 10 22H2 x64** | The v0.1.3 installer preserved preferences and cached tool output from v0.1.2. The installed v0.1.1 app previously applied the signed v0.1.2 update and restored the earlier version. [Upgrade evidence](docs/proofs/pennypinch-windows-v013-candidate.json) · [Earlier signed update](docs/proofs/pennypinch-windows-v012-release.json) | Live Anthropic and OpenAI API-key validation have separate requirements. |
-| **macOS ARM64** | On macOS 26.7.2, the test package started Headroom 0.45.0. A controlled Codex Desktop turn returned a response and stored local usage. The package exited normally. [Package evidence](docs/proofs/headroom-045-managed-packages.json) | Production signing, notarization, live provider traffic, and release delivery require separate checks. |
-| **Ubuntu 24.04 x64** | The v0.1.1 Debian candidate installed. The app started, stopped, and restarted Headroom 0.45.0 under Xvfb. Package purge kept the separate user state. The Actions download matched the tested package. [Linux validation](docs/validation/linux.md) | Live provider use and public release delivery require separate checks. |
+| **macOS 26 ARM64** | The extracted v0.1.3 preview opened and passed engine lifecycle checks. The earlier test package recorded one controlled Codex Desktop turn. [Preview evidence](docs/proofs/pennypinch-v013-macos-preview.json) · [Traffic evidence](docs/proofs/headroom-045-managed-packages.json) | Apple Developer ID signing, notarization, and live provider traffic require separate checks. |
+| **Ubuntu 24.04 x64** | The v0.1.3 Debian package installed and passed engine start, stop, restart, exit, and purge. The anonymous download matched the tested package. [Release evidence](docs/proofs/pennypinch-v013-ubuntu-release.json) | Live provider use and support for other distributions require separate checks. |
 | **Windows 11 24H2 x64** | v0.1.1 passed clean install, engine controls, OpenCode routing, native tray, and one live Codex turn. Signed update and rollback passed from a test predecessor. [Update evidence](docs/proofs/pennypinch-windows11-stable-install.json) | v0.1.3 still requires a Windows 11 test. The v0.1.1 test guest had WebView2. [OpenCode and tray](docs/proofs/pennypinch-windows11-client-tray.json) · [Live Codex](docs/proofs/pennypinch-windows11-live-codex.json) |
 
 The current source pins Headroom 0.45.0. The upgrade record covers the Windows 10 package and the direct engine checks.
