@@ -899,6 +899,8 @@ These tasks came from the 20 October 2026 [review](docs/research/desktop-compari
 
 - [x] **H041 WebSocket continuation measurements.** Match the request to the last completed response on the same connection. Show the local input comparison in Activity. The Windows 10 loopback test verified two consecutive continuations with model and reasoning changes. Leave the comparison unknown if the reference is stale or comes from a different connection. [Engine test](tests/runtime/ws_usage_capture.py) · [Boundary tests](tests/runtime/test_ws_usage.py)
 
+- [x] **H041 Large Codex WebSocket requests.** Allow up to 10 seconds for large tool outputs. Record a local comparison only after PennyPinch verifies the forwarded request and its completed response. Windows 10 verified a 4.44 MB continuation and its Activity record. [Engine test](tests/runtime/ws_usage_capture.py) · [Boundary tests](tests/runtime/test_ws_usage.py)
+
 <a name="h042--imzalı-uygulama-güncellemesi-ve-kurtarma"></a>
 
 ### H042 — Signed application updates and recovery

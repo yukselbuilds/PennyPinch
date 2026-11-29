@@ -2,6 +2,8 @@
 
 ## Current status
 
+PennyPinch v0.1.5 adds a bounded compression budget for large Codex WebSocket tool outputs. The Windows 10 loopback test verified the local comparison for a 4.44 MB continuation in Activity. The package checks verified the same measurement code on Windows x64, Ubuntu x64, and macOS ARM64. [Release notes](releases/0.1.5.md)
+
 PennyPinch v0.1.4 includes the correction for sequential Codex WebSocket requests. The Windows 10 loopback test showed two consecutive comparisons in Activity after model and reasoning changes. The local counts changed from 40,114 to 904 and from 48,113 to 1,061 on synthetic log inputs. These counts apply to the input of each request. Historical rows with unknown input comparisons stay unknown. The Windows, Ubuntu, and Apple Silicon packages contain the verified measurement code. Live acceptance requires an installed v0.1.4 package and a real request. [Release notes](releases/0.1.4.md) · [Engine test](../tests/runtime/ws_usage_capture.py)
 
 **49 of 54 main tasks are complete.** **8 subtasks remain open.** Ubuntu x64 delivery and the Apple Silicon preview passed. The clean Windows 11 test used PennyPinch v0.1.1. [Task list](../TASKS.md)

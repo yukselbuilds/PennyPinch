@@ -1,0 +1,89 @@
+{
+  "asset_verification": "GitHub sizes and SHA-256 digests matched. Anonymous HEAD verified installer archives. Small downloads were hashed.",
+  "native": {
+    "macos": {
+      "artifact_digest": "sha256:bb087c192729de88383da711b1bca5cf4302938ddcdf8af08e8af7b25f576867",
+      "first_attempt": "app_exit_timeout",
+      "platform": "darwin-arm64",
+      "run_id": 46287296323,
+      "runtime_sha256": "bc589ddf8a68f8d04bb03199a97e84f92715942879e6db168a517a7a2666b0fc",
+      "second_attempt": "passed",
+      "workflow_commit": "993174a20d87fc43157a9d90bb6465e3f9ab5f20"
+    },
+    "ubuntu": {
+      "artifact_digest": "sha256:08f09b01f5420e0c0813e0baba1fd65237b2f1f6edf6215baa2f011e5d46f926",
+      "platform": "linux-x86_64",
+      "run_id": 46287295571,
+      "runtime_sha256": "bc589ddf8a68f8d04bb03199a97e84f92715942879e6db168a517a7a2666b0fc",
+      "workflow_commit": "993174a20d87fc43157a9d90bb6465e3f9ab5f20"
+    }
+  },
+  "pages": {
+    "commit": "2754418ca3c6f701ac9241905748608f7ad14b51",
+    "verified_sha256": {
+      "index.html": "bcd361c3b0725ae867bf87020eeca8513be48bc1b81f2a423d52085a9eff465c",
+      "stable-updates/stable/Headroom_0.1.5_x64-update.exe": "2fe2d7ced7eaef60d632d05dacbf58951c18db4e5930d9860db5b4705f9a61cf",
+      "stable-updates/stable/manifest.json": "f1bb00268f9679bc4d5b2a61d24faf7873bbb44962ecc9a771be4614c8d47aa4",
+      "stable-updates/stable/manifest.json.sig": "e71ef5165b643852ddf61c57b02cfe5868592a1f49af4846c64597416ddd7442"
+    }
+  },
+  "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.5",
+  "release_assets": {
+    "PennyPinch_0.1.5_Native_Third_Party_Notices.zip": {
+      "bytes": 1022515,
+      "sha256": "b1f63ef7600c05427ff0617952b6b589c2b24b9e1c0546bf69f08f1344b4e4f7"
+    },
+    "PennyPinch_0.1.5_Windows_x64.zip": {
+      "bytes": 126789378,
+      "sha256": "1809a09590f1dc5e4046333c1135ab7e8dfc09263685b07d627f0e7f86438573"
+    },
+    "PennyPinch_0.1.5_amd64.deb": {
+      "bytes": 265419646,
+      "sha256": "b977342c49ef8f61d5294f76b3f02dba3fbf3fbc5f562767e2034f1bda4ea04b"
+    },
+    "PennyPinch_0.1.5_macOS_arm64_preview.zip": {
+      "bytes": 204487982,
+      "sha256": "39c36420c003ff970da9065056f617b91f3feed0b5a76428adbcbbaa2ece4064"
+    },
+    "SHA256SUMS-Native-Notices.txt": {
+      "bytes": 114,
+      "sha256": "50ffa049798099183f4f6002f360a85f170926017bc744562c7451796e343876"
+    },
+    "SHA256SUMS-Ubuntu-x64.txt": {
+      "bytes": 93,
+      "sha256": "cf0dde3bc2ebd2864e93ca400049fefb6a9dc6b500110ffb79c3ef69f254d795"
+    },
+    "SHA256SUMS-macOS-arm64.txt": {
+      "bytes": 107,
+      "sha256": "d15878a3062cc748cb4629105946d81a2cec09c55c98adb4db879d1c06ed8a5d"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 99,
+      "sha256": "63e650dcf49bf732f4982aff0f495707161b7996811bc7ac9d814446d87605f7"
+    }
+  },
+  "source_commit": "dfb27d1b4cc4169d9df83a25090f2fe2eaf9cc1f",
+  "version": "0.1.5",
+  "windows_10": {
+    "authenticode": "unsigned",
+    "installer_extracted_zip_files": 678,
+    "installer_sha256": "87da1c9b552e46f89bce979ed475d633fcb6000b7e5a4de2c9ed0632b8450686",
+    "large_codex_continuation": {
+      "forwarded_bytes": 47384,
+      "input_bytes": 4438834,
+      "native_activity_measured": true,
+      "verified_local_pair": {
+        "after": 14808,
+        "before": 1387136,
+        "counter": "headroom_estimator"
+      }
+    },
+    "live_upgrade": "not_tested",
+    "loopback_scenario_count": 15
+  },
+  "windows_update": {
+    "channel": "stable",
+    "full_installer_required": true,
+    "resource_pin": "19dffaf4a6f31d9920426458dc7640f3444b971589622ad92b167b5aac24aa95"
+  }
+}
