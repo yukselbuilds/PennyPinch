@@ -91,7 +91,7 @@ pub(crate) struct Snapshot {
     catalog_revision: String,
     catalog_date: String,
     channel: &'static str,
-    app_version: &'static str,
+    app_version: String,
     engine: CatalogRuntime,
     automatic_updates: bool,
     updater_available: bool,
@@ -328,6 +328,7 @@ impl CatalogManager {
         runtime: &RuntimeManager,
         discovery: &DiscoveryManager,
         plans: &PlanManager,
+        app_version: &str,
     ) -> Reply {
         if request.schema_version != 1
             || !Uuid::parse_str(&request.request_id)
@@ -495,7 +496,7 @@ impl CatalogManager {
             catalog_revision: revision,
             catalog_date: catalog.last_updated.clone(),
             channel: "development",
-            app_version: env!("CARGO_PKG_VERSION"),
+            app_version: app_version.to_owned(),
             engine,
             automatic_updates: false,
             updater_available: false,

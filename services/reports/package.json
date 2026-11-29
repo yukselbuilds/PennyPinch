@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "scripts": {
-    "test": "node --test usage.test.mjs service.test.mjs"
+    "test": "node --test"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0"

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([string]$ReleaseTag)
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -16,6 +16,10 @@ try {
     Set-Location -LiteralPath $projectRoot
     $env:CARGO_HOME = Join-Path $projectRoot 'work\caches\cargo-home'
     $env:CARGO_TARGET_DIR = Join-Path $projectRoot 'work\caches\cargo-target'
+    $versionCheck = @('scripts/check-release-version.mjs')
+    if ($ReleaseTag) { $versionCheck += $ReleaseTag }
+    & node @versionCheck
+    if ($LASTEXITCODE -ne 0) { throw 'The application source versions do not match.' }
     & $buildPython -I -B scripts/package-windows.py
     if ($LASTEXITCODE -ne 0) { throw 'Pinned Windows resource preparation failed; no installer build was started.' }
     $separator = [char]31

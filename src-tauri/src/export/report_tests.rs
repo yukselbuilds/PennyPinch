@@ -111,7 +111,9 @@ fn actual_manager_saves_all_formats_and_preserves_an_existing_report() {
                 manager
                     .begin(request(kind, Language::Tr, Some(SNAPSHOT)))
                     .unwrap()
-                    .save(&runtime(), |_| Ok(Some(target.clone()))),
+                    .save(&runtime(), env!("CARGO_PKG_VERSION"), |_| {
+                        Ok(Some(target.clone()))
+                    }),
             )
             .unwrap()
         };
@@ -147,7 +149,7 @@ fn json_preserves_signed_zero_and_unknown_without_private_basis_or_identity() {
     for after in [700, 800, 900] {
         let value = snapshot(after);
         let artifact = job(&value, Kind::StatisticsJson, Language::Tr)
-            .render(&runtime())
+            .render(&runtime(), env!("CARGO_PKG_VERSION"))
             .unwrap();
         let data: serde_json::Value = serde_json::from_slice(&artifact.bytes).unwrap();
         assert_eq!(data["totals"]["saved_tokens"], 800i64 - after as i64);
@@ -176,13 +178,13 @@ fn json_preserves_signed_zero_and_unknown_without_private_basis_or_identity() {
     t.saved_tokens = None;
     t.saved_percent = None;
     let artifact = job(&value, Kind::StatisticsJson, Language::En)
-        .render(&runtime())
+        .render(&runtime(), env!("CARGO_PKG_VERSION"))
         .unwrap();
     let data: serde_json::Value = serde_json::from_slice(&artifact.bytes).unwrap();
     assert!(data["totals"]["saved_percent"].is_null());
     assert!(data["totals"]["saved_tokens"].is_null());
     let bytes = job(&value, Kind::StatisticsCsv, Language::En)
-        .render(&runtime())
+        .render(&runtime(), env!("CARGO_PKG_VERSION"))
         .unwrap()
         .bytes;
     let csv = String::from_utf8(bytes).unwrap();
@@ -195,7 +197,7 @@ fn locale_csv_is_utf8_bom_crlf_and_signed_numbers_stay_numeric() {
     let value = snapshot(900);
     for language in [Language::Tr, Language::En] {
         let artifact = job(&value, Kind::StatisticsCsv, language)
-            .render(&runtime())
+            .render(&runtime(), env!("CARGO_PKG_VERSION"))
             .unwrap();
         assert_eq!(&artifact.bytes[..3], &[0xef, 0xbb, 0xbf]);
         let text = String::from_utf8(artifact.bytes).unwrap();
@@ -251,7 +253,10 @@ fn frozen_job_survives_new_reads_and_bounded_cache_evicts_old_ids() {
         value.data.totals.saved_tokens = Some(0);
         manager.remember(&value);
     }
-    let bytes = old.render(&runtime()).unwrap().bytes;
+    let bytes = old
+        .render(&runtime(), env!("CARGO_PKG_VERSION"))
+        .unwrap()
+        .bytes;
     let exported: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(exported["totals"]["saved_tokens"], 100);
     drop(old);
@@ -272,13 +277,17 @@ fn cancellation_failure_and_exit_barrier_release_without_latching_failed_exit() 
         .begin(request(Kind::DiagnosticsJson, Language::En, None))
         .unwrap();
     assert!(!manager.hold_for_exit(|| panic!("active export must not hold config")));
-    let reply = serde_json::to_value(current.save(&runtime(), |_| Ok(None))).unwrap();
+    let reply =
+        serde_json::to_value(current.save(&runtime(), env!("CARGO_PKG_VERSION"), |_| Ok(None)))
+            .unwrap();
     assert_eq!(reply["status"], "cancelled");
     assert_eq!(reply["bytes_written"], 0);
     let retry = manager
         .begin(request(Kind::DiagnosticsJson, Language::Tr, None))
         .unwrap();
-    let reply = serde_json::to_value(retry.save(&runtime(), |_| Err(()))).unwrap();
+    let reply =
+        serde_json::to_value(retry.save(&runtime(), env!("CARGO_PKG_VERSION"), |_| Err(())))
+            .unwrap();
     assert_eq!(reply["error"]["code"], "unavailable");
     assert!(manager.hold_for_exit(|| true));
     assert_eq!(
@@ -317,9 +326,10 @@ fn invalid_or_expired_statistics_never_fall_back_and_diagnostics_need_no_metrics
     let value = manager
         .begin(request(Kind::DiagnosticsJson, Language::Tr, None))
         .unwrap()
-        .render(&runtime())
+        .render(&runtime(), "9.8.7-preview.3")
         .unwrap();
     let diagnostic: serde_json::Value = serde_json::from_slice(&value.bytes).unwrap();
+    assert_eq!(diagnostic["application"]["version"], "9.8.7-preview.3");
     assert!(diagnostic["statistics"].is_null());
     assert!(diagnostic["runtime"]["engine_status"].is_null());
     assert!(diagnostic.get("path").is_none());

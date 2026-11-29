@@ -262,6 +262,7 @@ fn compatibility_updated_installation_requires_revalidation_without_global_versi
             &runtime,
             &discovery,
             &plans,
+            env!("CARGO_PKG_VERSION"),
         ))
         .unwrap()
     };

@@ -297,11 +297,12 @@ impl Job {
     pub(crate) fn save(
         self,
         runtime: &RuntimeReply,
+        app_version: &str,
         picker: impl FnOnce(&Artifact) -> Result<Option<PathBuf>, ()>,
     ) -> Reply {
         let id = &self.request.request_id;
         let result = (|| {
-            let artifact = self.render(runtime)?;
+            let artifact = self.render(runtime, app_version)?;
             let Some(path) = picker(&artifact).map_err(|_| Error::Unavailable)? else {
                 return Ok(None);
             };
@@ -324,7 +325,7 @@ impl Job {
         }
     }
 
-    fn render(&self, runtime: &RuntimeReply) -> Result<Artifact, Error> {
+    fn render(&self, runtime: &RuntimeReply, app_version: &str) -> Result<Artifact, Error> {
         let (extension, prefix, bytes) = match self.request.kind {
             Kind::StatisticsJson => (
                 "json",
@@ -345,7 +346,7 @@ impl Job {
                 let value = serde_json::to_value(runtime).map_err(|_| Error::Unavailable)?;
                 let diagnostic = serde_json::json!({
                     "schema_version": 1, "kind": "diagnostics", "created_at_utc": Utc::now().to_rfc3339(),
-                    "application": {"version": env!("CARGO_PKG_VERSION"), "os": std::env::consts::OS, "architecture": std::env::consts::ARCH},
+                    "application": {"version": app_version, "os": std::env::consts::OS, "architecture": std::env::consts::ARCH},
                     "runtime": {
                         "engine_status": fixed(&value["engine"]["status"], &["unavailable","unknown","stopped","starting","ready","stopping","failed"]),
                         "engine_error": fixed(&value["engine"]["error_code"], &["validation_failed","unsupported_protocol","environment_blocked","busy","port_conflict","engine_not_ready","ownership_lost","timeout","cleanup_failed","config_conflict"]),

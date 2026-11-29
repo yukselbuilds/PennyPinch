@@ -30,7 +30,7 @@ use metrics::activity::{
     ActivityReply,
 };
 use metrics::collector::{OverviewManager, OverviewReply};
-use metrics::store::{MetricsError, MetricsQueryRequest, MetricsReply, MetricsStore};
+use metrics::store::{MetricsError, MetricsQueryRequest, MetricsStore};
 use runtime::manager::{IngressReply, RuntimeManager, RuntimeReply};
 use state::choices::ChoiceStore;
 use state::store::{OperatingPreferences, PreferenceStore, PreferencesReply, UserPreferences};
@@ -175,6 +175,7 @@ async fn get_recovery_snapshot(
 
 #[tauri::command]
 async fn get_compatibility_snapshot(
+    app: tauri::AppHandle,
     catalog: tauri::State<'_, compatibility::catalog::CatalogManager>,
     runtime: tauri::State<'_, RuntimeManager>,
     discovery: tauri::State<'_, DiscoveryManager>,
@@ -188,25 +189,12 @@ async fn get_compatibility_snapshot(
         plans.inner().clone(),
     );
     let id = request.request_id.clone();
+    let version = app.package_info().version.to_string();
     Ok(tauri::async_runtime::spawn_blocking(move || {
-        catalog.read(request, &runtime, &discovery, &plans)
+        catalog.read(request, &runtime, &discovery, &plans, &version)
     })
     .await
     .unwrap_or_else(|_| compatibility::catalog::failure(id, "unavailable")))
-}
-
-#[tauri::command]
-async fn get_metrics_summary(
-    state: tauri::State<'_, MetricsStore>,
-    request: MetricsQueryRequest,
-) -> Result<MetricsReply, MetricsReply> {
-    let store = state.inner().clone();
-    let request_id = request.request_id.clone();
-    Ok(
-        tauri::async_runtime::spawn_blocking(move || store.query(request))
-            .await
-            .unwrap_or_else(|_| MetricsStore::failure(request_id, MetricsError::Unavailable)),
-    )
 }
 
 #[tauri::command]
@@ -268,12 +256,13 @@ async fn export_report(
         Err(error) => return Ok(failure(&id, error)),
     };
     let snapshot = runtime.get_runtime_snapshot(uuid::Uuid::new_v4().to_string());
+    let version = app.package_info().version.to_string();
     let owner = app
         .get_webview_window("main")
         .as_ref()
         .and_then(picker_owner_handle);
     Ok(tauri::async_runtime::spawn_blocking(move || {
-        job.save(&snapshot, |artifact| {
+        job.save(&snapshot, &version, |artifact| {
             owner
                 .ok_or(())
                 .and_then(|owner| picker::save_report(owner, artifact))
@@ -973,7 +962,6 @@ fn main() {
             get_ingress_snapshot,
             get_recovery_snapshot,
             get_compatibility_snapshot,
-            get_metrics_summary,
             get_overview_snapshot,
             export_report,
             get_activity_snapshot,

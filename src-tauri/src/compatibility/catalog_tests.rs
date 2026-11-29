@@ -120,12 +120,15 @@ fn compatibility_snapshot_is_read_only_and_never_claims_an_installed_auth_sessio
     let discovery = DiscoveryManager::new();
     let plans = PlanManager::new(discovery.clone(), runtime.clone());
     let manager = CatalogManager::default();
+    let packaged_version = "9.8.7-preview.3";
     let req = request();
     let id = req.request_id.clone();
     let before =
         serde_json::to_value(runtime.get_runtime_snapshot(uuid::Uuid::new_v4().to_string()))
             .unwrap();
-    let value = serde_json::to_value(manager.read(req, &runtime, &discovery, &plans)).unwrap();
+    let value =
+        serde_json::to_value(manager.read(req, &runtime, &discovery, &plans, packaged_version))
+            .unwrap();
     assert_eq!(value["request_id"], id);
     if cfg!(target_os = "macos")
         && !macos_manifest_pin_available(runtime.catalog_runtime().manifest_sha256)
@@ -134,6 +137,7 @@ fn compatibility_snapshot_is_read_only_and_never_claims_an_installed_auth_sessio
         assert_eq!(value["error"]["code"], "unavailable");
     } else {
         assert_eq!(value["status"], "snapshot");
+        assert_eq!(value["app_version"], packaged_version);
         assert_eq!(value["automatic_updates"], false);
         assert_eq!(value["updater_available"], false);
         assert_eq!(value["channel"], "development");
@@ -163,11 +167,19 @@ fn compatibility_snapshot_is_read_only_and_never_claims_an_installed_auth_sessio
         &runtime,
         &discovery,
         &plans,
+        packaged_version,
     ))
     .unwrap();
     assert_eq!(failed["error"]["code"], "invalid_input");
     manager.0.store(true, Ordering::SeqCst);
-    let busy = serde_json::to_value(manager.read(request(), &runtime, &discovery, &plans)).unwrap();
+    let busy = serde_json::to_value(manager.read(
+        request(),
+        &runtime,
+        &discovery,
+        &plans,
+        packaged_version,
+    ))
+    .unwrap();
     assert_eq!(busy["error"]["code"], "busy");
     manager.0.store(false, Ordering::SeqCst);
 }

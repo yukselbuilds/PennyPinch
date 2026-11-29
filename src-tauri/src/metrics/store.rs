@@ -6,7 +6,7 @@ use super::query::{aggregate_event_refs, aggregate_unique_events, AggregateStatu
 use crate::integrations::config_io::{pin_existing_directory_chain, PinnedDirectoryChain};
 use crate::state::store::PreferenceStore;
 use chrono::{
-    DateTime, Days, Duration, Local, NaiveDate, NaiveTime, SecondsFormat, TimeZone, Timelike, Utc,
+    DateTime, Days, Duration, NaiveDate, NaiveTime, SecondsFormat, TimeZone, Timelike, Utc,
 };
 use rusqlite::{params, Connection, ErrorCode, OpenFlags, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
@@ -400,11 +400,12 @@ impl MetricsStore {
         Ok((data, recommendations))
     }
 
+    #[cfg(test)]
     pub fn query(&self, request: MetricsQueryRequest) -> MetricsReply {
         if !request.is_valid() {
             return Self::failure(request.request_id, MetricsError::InvalidInput);
         }
-        match self.query_at(request.period, Local::now()) {
+        match self.query_at(request.period, chrono::Local::now()) {
             Ok(data) => MetricsReply::Snapshot(MetricsSnapshot {
                 schema_version: 1,
                 request_id: request.request_id,
@@ -415,7 +416,8 @@ impl MetricsStore {
         }
     }
 
-    pub fn failure(request_id: String, code: MetricsError) -> MetricsReply {
+    #[cfg(test)]
+    fn failure(request_id: String, code: MetricsError) -> MetricsReply {
         MetricsReply::Error(Self::error_detail(request_id, code))
     }
 
@@ -832,6 +834,7 @@ impl MetricsQueryRequest {
     }
 }
 
+#[cfg(test)]
 #[derive(Debug, Serialize)]
 #[serde(untagged)]
 pub enum MetricsReply {
@@ -839,6 +842,7 @@ pub enum MetricsReply {
     Error(MetricsFailure),
 }
 
+#[cfg(test)]
 #[derive(Debug, Serialize)]
 pub struct MetricsSnapshot {
     pub schema_version: u8,

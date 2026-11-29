@@ -17,7 +17,6 @@ use std::path::PathBuf;
 type BackendStream = TcpStream;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 type BackendStream = std::os::unix::net::UnixStream;
-use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
@@ -87,7 +86,7 @@ impl BackendTarget {
     }
 
     fn is_alive(&self) -> bool {
-        catch_unwind(AssertUnwindSafe(|| (self.liveness)())).unwrap_or(false)
+        (self.liveness)()
     }
 }
 

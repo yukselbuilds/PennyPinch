@@ -32,6 +32,10 @@ on:
         description: Install and check the Ubuntu 24.04 x64 package.
         type: boolean
         default: false
+      windows_rust:
+        description: Run focused native Rust tests on the Windows Server x64 standard runner.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +45,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows-rust:
+    if: ${{ inputs.free_only_confirmed == true && inputs.windows_rust == true }}
+    name: Native Rust tests (Windows Server x64 standard runner)
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      CARGO_HOME: ${{ github.workspace }}/work/caches/cargo-home
+      CARGO_TARGET_DIR: ${{ github.workspace }}/work/caches/cargo-target
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify native reporting, compatibility, and relay behavior
+        shell: pwsh
+        run: |
+          if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'X64') {
+            throw 'The tests require Windows x64.'
+          }
+          rustup toolchain install 1.92.0 --profile minimal --no-self-update
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($suite in @('export::report::tests', 'compatibility::catalog::tests', 'runtime::ingress_relay::tests')) {
+            cargo +1.92.0 test --locked --manifest-path src-tauri/Cargo.toml $suite -- --test-threads=1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
   linux-engine:
     if: ${{ inputs.free_only_confirmed == true && inputs.linux_engine == true }}
     name: Pinned Linux engine (Ubuntu standard runner)
@@ -96,6 +128,11 @@ jobs:
           fi
 
           pnpm_entry="$GITHUB_WORKSPACE/work/ci-tools/node_modules/pnpm/bin/pnpm.cjs"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            node scripts/check-release-version.mjs "$GITHUB_REF_NAME"
+          else
+            node scripts/check-release-version.mjs
+          fi
           if actual_pnpm_version="$(node "$pnpm_entry" --version 2>&1)" && [[ "$actual_pnpm_version" == "11.25.0" ]]; then
             echo "Pinned pnpm version check: passed."
           else
@@ -136,6 +173,16 @@ jobs:
           fi
 
           printf '%s\n' '## Source-only checks' '' "- App tests: ${app_test_summary}." '- Frontend build: passed.' '- Scope: source-only frontend; no engine or native runtime validation.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test the reports service with local fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm_entry="$GITHUB_WORKSPACE/work/ci-tools/node_modules/pnpm/bin/pnpm.cjs"
+          for directory in services/reports services/reports/admin; do
+            node "$pnpm_entry" --dir "$directory" --store-dir "$GITHUB_WORKSPACE/work/caches/pnpm" install --frozen-lockfile
+          done
+          node "$pnpm_entry" --dir services/reports test
 
       - name: Probe Linux file replacement on ext4
         if: ${{ inputs.linux_config_transaction == true }}
