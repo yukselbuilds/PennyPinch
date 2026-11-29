@@ -4,6 +4,8 @@
 
 **49 of 54 main tasks are complete.** **8 subtasks remain open.** The Windows 10 and Windows 11 clean desktop checks passed. The clean Windows 11 test used PennyPinch v0.1.1. [Task list](../TASKS.md)
 
+The lead agent closed the release review fixes on 29 November. The local gate passed 228 application, 484 Rust, and 43 report service tests. The Windows 10 app used the package version in the compatibility panel and diagnostics export. The free manual CI run passed. [Review evidence](proofs/claude-review-follow-up.md) · [Actions run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46242987365)
+
 The lead agent published PennyPinch v0.1.2 on 29 November and closed H042-az. The Windows 10 22H2 x64 installer opened the UX004 interface. PennyPinch v0.1.1 downloaded and applied the signed public update. Restore recovered v0.1.1. Both steps kept the saved preferences. Windows 11 24H2 evidence covers v0.1.1. [Download](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2) · [Evidence](proofs/pennypinch-windows-v012-release.json)
 
 The lead agent completed the H041 targeted query candidate evaluation on 29 November. The candidate stays in research. The mandatory-readback pair used 31.16% more total tokens. Actual charges remain unknown. All 23 focused tests passed, and 225 input fingerprints matched. This review made zero provider calls. Continue with independent evidence when provider access or billing data becomes available. [Decision](decisions/027-optimization-regression.md#29-november--targeted-query-evaluation) · [Evidence](proofs/targeted-query-evaluation.json)
