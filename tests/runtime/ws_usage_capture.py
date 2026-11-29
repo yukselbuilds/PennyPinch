@@ -118,8 +118,9 @@ class Fixture(surface["SurfaceHandler"]):
                     self.emit(request, identity, (400, 300, 0, 4))
                 elif self.case == "warm_turn":
                     self.emit(request, identity, (2, 0, 0, 0) if index == 1 else (1600, 1200, 0, 16))
-                elif self.case == "continued_turns":
-                    self.emit(request, identity, (2400 + index, 2000, 100, 29))
+                elif self.case in {"continued_turns", "large_turn"}:
+                    provider_input = 9200 if self.case == "large_turn" else 2400
+                    self.emit(request, identity, (provider_input + index, 2000, 100, 29))
                 elif self.case == "cut":
                     surface["ws_write"](self.wfile, 1, {"type": "response.created", "response": {
                         **http["response"](request, None), "id": identity, "status": "in_progress"}})
@@ -370,6 +371,33 @@ def exercise(engine, server, binary, run, result):
     rows = {key: row for key, row in capture["records"](engine).items() if key not in seen}
     require(all(all(value is None for value in row["usage"].values()) for row in rows.values()), "ws_cut_claimed_usage")
     result["cut"] = {"engine_records": len(rows), "known_usage": False}
+    with ws(engine, "large_turn") as connection:
+        seen = set(probe["request_logs"](engine))
+        connection.send(replay.encoded(body()).decode())
+        previous = terminal(connection)["response"]["id"]
+        first = new_rows(engine, seen)
+        request = body(previous_response_id=previous)
+        for index in range(175):
+            call_id = f"call-large-{index}"
+            request["input"].extend([
+                {"type": "function_call", "call_id": call_id, "name": "inspect_workspace", "arguments": "{}"},
+                {"type": "function_call_output", "call_id": call_id,
+                 "output": replay.fixtures.output("repetitive_logs", index)},
+            ])
+        raw = replay.encoded(request)
+        require(4_000_000 < len(raw) < 5_000_000, "ws_large_fixture_size")
+        connection.send(raw.decode())
+        require(terminal(connection)["type"] == "response.completed", "ws_large_client_complete")
+        row = check_one(new_rows(engine, seen | first.keys()), 9202)
+        forwarded = server.calls["large_turn"][1]
+        require(forwarded["previous_response_id"] == previous, "ws_large_reference_changed")
+        sent = replay.encoded(forwarded)
+        before, after = (counter.count_text(frame.decode()) for frame in (raw, sent))
+        require(before > after and row.get("local_input") == {
+            "before": before, "after": after, "counter": "headroom_estimator"}, "ws_large_local_pair")
+        check_native_projection(engine, binary, run, row, 9202)
+        result["large_turn"] = {"input_bytes": len(raw), "forwarded_bytes": len(sent),
+                                "verified_local_pair": row["local_input"], "native_activity_measured": True}
     return result
 
 

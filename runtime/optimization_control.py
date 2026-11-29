@@ -21,6 +21,8 @@ RESPONSES_PATH = "/responses"
 RESPONSES_SESSION_HEADERS = ("conversation_id", "session_id", "x-headroom-session-id", "x-codex-thread-id")
 CHAT_COMPLETIONS_PATH = "/chat/completions"
 MAX_PAYLOAD = 2 * 1024 * 1024
+MAX_WS_MEASUREMENT_BYTES = 8 * 1024 * 1024
+LONG_CODEX_WS_TIMEOUT_SECONDS = 10.0
 MAX_TRACKERS = 64
 MAX_REPLAY_BYTES = 64 * 1024 * 1024
 MAX_USAGE_ATTEMPTS = 16
@@ -61,6 +63,7 @@ class RequestState:
     skip_anthropic_generated_marker: bool = False
     ws_local_input: LocalInputPair | None = None
     ws_candidate: tuple[str, LocalInputPair] | None = None
+    ws_measure_without_replay: bool = False
 
 
 def _token_count(value):
@@ -532,7 +535,8 @@ def _observe_ws_forward(ledger, raw, candidate):
     pair = None
     empty_warmup = False
     can_reference = False
-    if len(raw) <= MAX_PAYLOAD:
+    limit = MAX_WS_MEASUREMENT_BYTES if candidate is not None else MAX_PAYLOAD
+    if len(raw) <= limit:
         try:
             frame = json.loads(raw)
             if isinstance(frame, dict) and frame.get("type", "response.create") == "response.create":
@@ -553,6 +557,19 @@ def _observe_ws_forward(ledger, raw, candidate):
         except (ValueError, TypeError, RecursionError):
             pass
     ledger.forwarded(pair, empty_warmup, can_reference)
+
+
+def _codex_ws_timeout(body, current_timeout, runtime_limit):
+    items = body.get("input")
+    if body.get("generate", True) is not True or not isinstance(items, list):
+        return current_timeout
+    # Limit the extra wait to large tool outputs. Do not serialize the frame on the event loop.
+    output_chars = sum(len(item["output"]) for item in items
+                       if isinstance(item, dict) and item.get("type") == "function_call_output"
+                       and isinstance(item.get("output"), str))
+    if MAX_PAYLOAD < output_chars <= MAX_WS_MEASUREMENT_BYTES:
+        return max(current_timeout, min(runtime_limit, LONG_CODEX_WS_TIMEOUT_SECONDS))
+    return current_timeout
 
 
 def _install_ws_fallback_usage(proxy, gate):
@@ -666,7 +683,9 @@ class Gate:
         if not isinstance(items, list):
             self.fail_replay(state)
             return key, None, None
-        if len(_encoded(payload)) > MAX_PAYLOAD:
+        size = len(_encoded(payload))
+        if size > MAX_PAYLOAD:
+            state.ws_measure_without_replay = state.kind == "responses_ws" and size <= MAX_WS_MEASUREMENT_BYTES
             self.fail_replay(state)
             return key, None, None
         affinity = _digest({k: payload.get(k) for k in ("model", "instructions", "tools", "tool_choice", "reasoning", "text", "previous_response_id", "conversation")})
@@ -957,18 +976,21 @@ def install(generation: str, secret: str) -> dict[str, str]:
         if (state.enabled and key == "input" and isinstance(original_items, list)
                 and isinstance(wire_items, list)):
             forwarded = _preserve_responses_shell_status(original_items, wire_items)
-        if tracker is None and forwarded is wire_items:
+        restore_items = tracker is not None or forwarded is not wire_items
+        measure_large = state.ws_measure_without_replay and state.enabled and result[1]
+        if not restore_items and not measure_large:
             return result
-        try:
-            forwarded = _preserve(original_items, forwarded, previous, prefix)
-        except ReplayUnavailable:
-            state.replay_failed = True
-            with gate.lock: gate.history_safe = False
-            raise
-        candidate = {**candidate, key: forwarded}
-        if previous and previous[0] and hasattr(tracker, "_desktop_forwarded_tools"):
-            old_tools = tracker._desktop_forwarded_tools
-            if old_tools is not None: candidate["tools"] = copy.deepcopy(old_tools)
+        if restore_items:
+            try:
+                forwarded = _preserve(original_items, forwarded, previous, prefix)
+            except ReplayUnavailable:
+                state.replay_failed = True
+                with gate.lock: gate.history_safe = False
+                raise
+            candidate = {**candidate, key: forwarded}
+            if previous and previous[0] and hasattr(tracker, "_desktop_forwarded_tools"):
+                old_tools = tracker._desktop_forwarded_tools
+                if old_tools is not None: candidate["tools"] = copy.deepcopy(old_tools)
         # Count only the final payload delta; replay does not book fresh compression attempts.
         transforms = list(rest[2]) if state.enabled else []
         reason, attempted = rest[3], rest[6] if state.enabled else 0
@@ -982,7 +1004,8 @@ def install(generation: str, secret: str) -> dict[str, str]:
             raise ReplayUnavailable() from None
         if tracker is not None:
             gate.record(tracker, original_items, forwarded, candidate.get("tools"), state)
-        if state.kind == "responses_ws" and state.enabled and body.get("generate", True) is True:
+        if (state.kind == "responses_ws" and state.enabled and body.get("generate", True) is True
+                and max(len(before), len(after)) <= MAX_WS_MEASUREMENT_BYTES):
             counter = None
             if type(tokenizer) is EstimatingTokenCounter and tokenizer._fixed_ratio is None:
                 counter = "headroom_estimator"
@@ -1001,6 +1024,8 @@ def install(generation: str, secret: str) -> dict[str, str]:
                              state.scope_key) if state.kind == "responses_ws" else state
         if frame is not state:
             state.ws_candidate = None
+            if frame.enabled and not frame.bypass and kwargs.get("client") == "codex":
+                kwargs["timeout"] = _codex_ws_timeout(body, kwargs["timeout"], openai.COMPRESSION_TIMEOUT_SECONDS)
         token = _request.set(frame)
         try:
             result = await original_executor(proxy, body, **kwargs)

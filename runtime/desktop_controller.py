@@ -44,7 +44,7 @@ PINNED_EXPECTED = {
     "site_packages": "Lib/site-packages",
     "prefix_tracker_sha256": "35015786e675bc435d92a6fed223b4282b03673eeb41b68cca50772dc69847dc",
     "shim_sha256": "09eb94e7edd4877da1c92223baa2b4871ba71dbc8355fdf162f2b3d44b1db340",
-    "optimization_sha256": "099da334e2f61bd30b2f882226f096f3fce2dbcf51811e966088281f421a33ce",
+    "optimization_sha256": "bc589ddf8a68f8d04bb03199a97e84f92715942879e6db168a517a7a2666b0fc",
     "optimization_sources_sha256": "53ce06d596b6e0a928d030caae607d95ddce2151aec05d74d6027e93561f5fa8",
 }
 ERROR_CODES = frozenset(
