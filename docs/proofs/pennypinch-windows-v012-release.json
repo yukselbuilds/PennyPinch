@@ -1,0 +1,257 @@
+{
+  "build": {
+    "app_identifier": "dev.headroom.desktop",
+    "embedded_configuration_probes": 4,
+    "embedded_exe_sha256": "4a6ae6e238d01c4c6228b36f9c9469d86ae87f6485199904c3d49e6f0c2b93d4",
+    "embedded_pe_privacy_checks": 2,
+    "engine_version": "0.45.0",
+    "input_count": 532,
+    "inputs_sha256_before_after": "175d8a5677d93346d68fdbdf4237933e440d603ed82c96315eea72fb240114b8",
+    "installer_build_seconds": 625.106,
+    "installer_bytes": 125355741,
+    "installer_sha256": "c1cdee3a5ca9cda099f6e7d275a308b5f3e0857f6244f11fbe9befa52e97661b",
+    "passed": true,
+    "predecessor_exe_sha256": "41cdd046f503634a6895d8d200d2aa2bf4fb21ee8b6990413f00f909bf1db214",
+    "predecessor_installer_sha256": "0e09f8e9e5e48570631d6742dec4b3cfe91f6e3eb45765c2b7a1cf96ce22b49c",
+    "predecessor_version": "0.1.1",
+    "public_update_source": "https://yukselbuilds.github.io/PennyPinch/stable-updates/",
+    "resource_pin": "ccbbf8339719cd0bcad260d1edb9c3e5428bc43af4455ed10272a3230618d2f8",
+    "resource_receipt_sha256": "7dbcf84d77febd5c131287b4dab4c8c1125a64b86389677ddd0c4fc58a464f80",
+    "seconds": 791.333,
+    "source_commit": "4fe7e6a3176d059c2c0698f46900639473e6fbfe",
+    "stage_resource_count": 19492,
+    "toolchain": {
+      "cargo.exe": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "node.exe": "v25.2.1",
+      "pnpm.cmd": "11.25.0",
+      "rustc.exe": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+      "rustfmt.exe": "rustfmt 1.8.0-stable (ded5c06cf2 2025-12-08)"
+    },
+    "update_public_key_sha256": "c29b5bfc8c88bafd3754f3cbe7006ef82a1ab253fef893a5fad07647c106b33d",
+    "version": "0.1.2"
+  },
+  "completed_date": "2026-11-29",
+  "delivery": {
+    "assets": [
+      {
+        "name": "PennyPinch_0.1.2_Windows_x64.zip",
+        "sha256": "8adec857e17e955997c8bde8d4164d0fa31d3950601c9637533a082c4828af98",
+        "size_bytes": 126798053
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "sha256": "6fc08f9664d15223526ec241daac0c3faa2d66c0cdf60d7cfc497df2e56d372a",
+        "size_bytes": 99
+      }
+    ],
+    "input_count": 8,
+    "installer_sha256": "c1cdee3a5ca9cda099f6e7d275a308b5f3e0857f6244f11fbe9befa52e97661b",
+    "notice_members_reused": 674,
+    "passed": true,
+    "source_commit": "4fe7e6a3176d059c2c0698f46900639473e6fbfe",
+    "version": "0.1.2",
+    "zip_members_verified": 679
+  },
+  "development_token_savings": "unmeasured",
+  "installer_upgrade": {
+    "architecture": "x64",
+    "checks": {
+      "expected_preferences": true,
+      "installed_engine_ready": true,
+      "installed_engine_stopped": true,
+      "installed_window": true,
+      "local_responses_sse": 200,
+      "new_settings_and_sessions": true,
+      "normal_exit_requested": true
+    },
+    "cleanup": {
+      "desktop_use_gate_restored": true,
+      "original_profile_files": 0,
+      "original_profile_matches": true,
+      "test_profile_removed": true
+    },
+    "external_model_calls": 0,
+    "input_count": 11,
+    "inputs_sha256_before_after": "a034ea2291384559587e8f00720b924d5da4ad532b0ca767d6f28e166e9fba8f",
+    "installer_sha256": "c1cdee3a5ca9cda099f6e7d275a308b5f3e0857f6244f11fbe9befa52e97661b",
+    "mode": "installer",
+    "passed": true,
+    "predecessor_exe_sha256": "41cdd046f503634a6895d8d200d2aa2bf4fb21ee8b6990413f00f909bf1db214",
+    "preferences_preserved_byte_for_byte": true,
+    "production_predecessor": true,
+    "resources_verified": 19492,
+    "seconds": 139.809,
+    "stable_release_exe_sha256": "4a6ae6e238d01c4c6228b36f9c9469d86ae87f6485199904c3d49e6f0c2b93d4",
+    "versions": [
+      "0.1.1",
+      "0.1.2"
+    ],
+    "windows_build": 19045
+  },
+  "live_installed_update": {
+    "architecture": "x64",
+    "checks": {
+      "cancel_keeps_installed_version": true,
+      "new_settings_after_update": true,
+      "normal_exit_requested": true,
+      "real_installed_window_and_preferences": true,
+      "rollback_restarted_and_kept_preferences": true,
+      "signed_stable_available": true,
+      "update_restarted_and_kept_preferences": true,
+      "verified_download_can_install": true
+    },
+    "cleanup": {
+      "desktop_use_gate_restored": true,
+      "original_profile_files": 0,
+      "original_profile_matches": true,
+      "test_profile_removed": true
+    },
+    "external_model_calls": 0,
+    "input_count": 15,
+    "inputs_sha256_before_after": "61b7b65a9c2d3aeacaaeb674bcec6325b92a2ceab803477841f41b18c7724e34",
+    "installer_sha256": "c1cdee3a5ca9cda099f6e7d275a308b5f3e0857f6244f11fbe9befa52e97661b",
+    "manifest_sha256": "e6f07ca12ebff4c75372eb5d05695f7e01348020a2bf40e2e67951e8ea6d4e66",
+    "mode": "live",
+    "passed": true,
+    "predecessor_exe_sha256": "41cdd046f503634a6895d8d200d2aa2bf4fb21ee8b6990413f00f909bf1db214",
+    "preferences_preserved_byte_for_byte": true,
+    "production_predecessor": true,
+    "resources_verified": 19492,
+    "seconds": 72.88,
+    "signed_package_sha256": "6978b0b4907167c98de38eadc3dfdfd5d21915ced5bf9e76c841222bc2655187",
+    "stable_release_exe_sha256": "4a6ae6e238d01c4c6228b36f9c9469d86ae87f6485199904c3d49e6f0c2b93d4",
+    "versions": [
+      "0.1.1",
+      "0.1.2",
+      "0.1.1"
+    ],
+    "windows_build": 19045
+  },
+  "receipt_sha256": {
+    "build.json": "22de859370a7f220ce83ca1f44f367eae5d8d6386d19242e0055095357ff1517",
+    "delivery.json": "63a1df726d05c854f44bbe82393dc57bfe09b1c71bf2d274b0e9dfce56f761e1",
+    "installed.json": "29312d6804d7ea5c349ac58a6529bb71dc62fde30c93613524f990a319adaa65",
+    "live-installed.json": "07dd639494659d14972b4773e27f664f44b668e61a6603deb7295bfc911f1362",
+    "pages-live.json": "f7a556db52baafdf4439ad13b5e3351a071168d5b52e3639d483b8a4caf15d1c",
+    "publication.json": "66340665afe548296414eee0f021c498921c589def63aaf5ad62b79c426ac599",
+    "showcase-live.json": "ffe8b34cc4c1cc0957ade3b040b7630a7f51cc5642829684a3bf7cc48e39bf7f",
+    "staged-update.json": "e1de35f8686787898f89e8bf5c1c4c6983f84dad4f3665e17693c0733c5cedcc"
+  },
+  "release": {
+    "anonymous_assets": [
+      {
+        "bytes": 126798053,
+        "name": "PennyPinch_0.1.2_Windows_x64.zip",
+        "sha256": "8adec857e17e955997c8bde8d4164d0fa31d3950601c9637533a082c4828af98",
+        "sha256_matched": true
+      },
+      {
+        "bytes": 99,
+        "name": "SHA256SUMS.txt",
+        "sha256": "6fc08f9664d15223526ec241daac0c3faa2d66c0cdf60d7cfc497df2e56d372a",
+        "sha256_matched": true
+      }
+    ],
+    "inputs_sha256_before_after": {
+      "PennyPinch_0.1.2_Windows_x64.zip": "8adec857e17e955997c8bde8d4164d0fa31d3950601c9637533a082c4828af98",
+      "SHA256SUMS.txt": "6fc08f9664d15223526ec241daac0c3faa2d66c0cdf60d7cfc497df2e56d372a",
+      "build.json": "22de859370a7f220ce83ca1f44f367eae5d8d6386d19242e0055095357ff1517",
+      "delivery.json": "63a1df726d05c854f44bbe82393dc57bfe09b1c71bf2d274b0e9dfce56f761e1",
+      "installed.json": "29312d6804d7ea5c349ac58a6529bb71dc62fde30c93613524f990a319adaa65",
+      "release-notes.md": "a57ebb8719e8dcff6a35eef964aca017a330174f098da5e399eca7cbec1cdf91",
+      "staged-update.json": "e1de35f8686787898f89e8bf5c1c4c6983f84dad4f3665e17693c0733c5cedcc"
+    },
+    "latest": true,
+    "passed": true,
+    "prerelease": false,
+    "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2",
+    "seconds": 41.082,
+    "source": "4fe7e6a3176d059c2c0698f46900639473e6fbfe",
+    "tag": "v0.1.2"
+  },
+  "scope": "Windows 10 22H2 x64 installer, stable update, and restore",
+  "showcase": {
+    "base": "be631c88555b208a1c66173b5eed95023a85fd91",
+    "head": "dcbe233263e781682c2c9098ce35756b170f3e15",
+    "pages_sha256": {
+      "index.html": "6ab6b1a60837ca3d7b2155a6c8d257c49871f78c5ddf741d527f4dde22a0e92d",
+      "updates/index.html": "86de14d7e00216191113f2c6a9c4e7df2dd22f892d0877365cf2cb5206426f8b"
+    },
+    "passed": true,
+    "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2",
+    "update_files_sha256": {
+      "stable-updates/stable/Headroom_0.1.1_x64-update.exe": "e7cc1f1b70efe89ac7dc9cdb6c5c5b75f65c0b4efe7002c534979069cb753e01",
+      "stable-updates/stable/Headroom_0.1.2_x64-update.exe": "6978b0b4907167c98de38eadc3dfdfd5d21915ced5bf9e76c841222bc2655187",
+      "stable-updates/stable/manifest.json": "e6f07ca12ebff4c75372eb5d05695f7e01348020a2bf40e2e67951e8ea6d4e66",
+      "stable-updates/stable/manifest.json.sig": "ad6c70adbf53d9472566e16e898c313a358eb5f6f22f410cae9d9cad9bfc4575",
+      "updates/preview/Headroom_0.1.1-preview.2_x64-update.exe": "15708a3d73f2cf1da8612fc05b8eb832c89d8fe9073c2724b0672b5ed7daf567",
+      "updates/preview/manifest.json": "413ddd1db7d4c7733b7aeed980f8fd915312985eb2f00e571c4f92d366c7f598",
+      "updates/preview/manifest.json.sig": "8f9ab96f0e27d6f590d3a8f374158ab3a9f4d9a07f330f5d9327c4e70fa4900d"
+    }
+  },
+  "source_commit": "4fe7e6a3176d059c2c0698f46900639473e6fbfe",
+  "stable_feed": {
+    "base": "3cc510b4cb591da13582fc2d02338901c87e5a58",
+    "direct_https_verified": true,
+    "head": "be631c88555b208a1c66173b5eed95023a85fd91",
+    "legacy_preview_sha256": {
+      "updates/preview/Headroom_0.1.1-preview.2_x64-update.exe": "15708a3d73f2cf1da8612fc05b8eb832c89d8fe9073c2724b0672b5ed7daf567",
+      "updates/preview/manifest.json": "413ddd1db7d4c7733b7aeed980f8fd915312985eb2f00e571c4f92d366c7f598",
+      "updates/preview/manifest.json.sig": "8f9ab96f0e27d6f590d3a8f374158ab3a9f4d9a07f330f5d9327c4e70fa4900d"
+    },
+    "passed": true,
+    "retained_stable_sha256": {
+      "stable-updates/stable/Headroom_0.1.1_x64-update.exe": "e7cc1f1b70efe89ac7dc9cdb6c5c5b75f65c0b4efe7002c534979069cb753e01"
+    },
+    "seconds": 5.179,
+    "stable_sha256": {
+      "stable-updates/stable/Headroom_0.1.2_x64-update.exe": "6978b0b4907167c98de38eadc3dfdfd5d21915ced5bf9e76c841222bc2655187",
+      "stable-updates/stable/manifest.json": "e6f07ca12ebff4c75372eb5d05695f7e01348020a2bf40e2e67951e8ea6d4e66",
+      "stable-updates/stable/manifest.json.sig": "ad6c70adbf53d9472566e16e898c313a358eb5f6f22f410cae9d9cad9bfc4575"
+    },
+    "update_base_url": "https://yukselbuilds.github.io/PennyPinch/stable-updates/"
+  },
+  "staged_signed_update": {
+    "architecture": "x64",
+    "checks": {
+      "cancel_keeps_installed_version": true,
+      "new_settings_after_update": true,
+      "normal_exit_requested": true,
+      "real_installed_window_and_preferences": true,
+      "rollback_restarted_and_kept_preferences": true,
+      "signed_stable_available": true,
+      "update_restarted_and_kept_preferences": true,
+      "verified_download_can_install": true
+    },
+    "cleanup": {
+      "desktop_use_gate_restored": true,
+      "original_profile_files": 0,
+      "original_profile_matches": true,
+      "test_profile_removed": true
+    },
+    "external_model_calls": 0,
+    "input_count": 18,
+    "inputs_sha256_before_after": "fcfe2827913ba67731ffe7b7998154157dbd50ec6ba3df85a9d3b3da11d35eb8",
+    "installer_sha256": "c1cdee3a5ca9cda099f6e7d275a308b5f3e0857f6244f11fbe9befa52e97661b",
+    "manifest_sha256": "e6f07ca12ebff4c75372eb5d05695f7e01348020a2bf40e2e67951e8ea6d4e66",
+    "mode": "staged",
+    "passed": true,
+    "predecessor_exe_sha256": "a110ddf588bc9e1218da93a09d3042c8d2a355d28cfa1752c96d84f765611488",
+    "preferences_preserved_byte_for_byte": true,
+    "production_predecessor": false,
+    "resources_verified": 19492,
+    "seconds": 64.778,
+    "signed_package_sha256": "6978b0b4907167c98de38eadc3dfdfd5d21915ced5bf9e76c841222bc2655187",
+    "stable_release_exe_sha256": "4a6ae6e238d01c4c6228b36f9c9469d86ae87f6485199904c3d49e6f0c2b93d4",
+    "versions": [
+      "0.1.1",
+      "0.1.2",
+      "0.1.1"
+    ],
+    "windows_build": 19045
+  },
+  "status": "published",
+  "task": "H042-az",
+  "windows_11_v0.1.2": "not_tested",
+  "windows_authenticode": "not_signed"
+}

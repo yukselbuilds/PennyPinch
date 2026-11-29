@@ -23,11 +23,11 @@ PennyPinch is an open-source desktop app for local context compression with Code
 
 ## Download PennyPinch
 
-One Windows x64 ZIP contains the installer for Windows 10 22H2 and Windows 11 24H2. PennyPinch v0.1.1 includes Headroom 0.45.0. Use the full installer to upgrade from preview.8. PennyPinch verifies signed updates in Settings. The NSIS installer has no Authenticode signature.
+PennyPinch v0.1.2 includes the simpler interface and Headroom 0.45.0. Use the Windows x64 installer for a fresh installation. Use Settings for a signed update from v0.1.1. Windows 10 22H2 x64 passed the upgrade and restore checks. The Windows 11 24H2 validation used v0.1.1. The installer has no Authenticode signature.
 
 Each version has one release tag. macOS and Linux will have separate downloads under the release for their version after their packages pass release checks.
 
-[**Download for Windows x64**](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.1) · [Update status](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform validation](docs/validation/desktop-platforms.md)
+[**Download for Windows x64**](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2) · [Update status](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform validation](docs/validation/desktop-platforms.md)
 
 ## What PennyPinch does
 
@@ -83,7 +83,7 @@ See the [versioned compatibility records](compatibility/clients.json) for status
 
 | Platform | What the current record verifies | Still open |
 | --- | --- | --- |
-| **Windows 10 22H2 x64** | v0.1.1 upgraded preview.8 and kept its preferences. The installed app applied a signed update from GitHub Pages and restored the earlier version. [Release evidence](docs/proofs/pennypinch-windows10-stable-release.json) | Live Anthropic and OpenAI API-key validation have separate requirements. |
+| **Windows 10 22H2 x64** | v0.1.2 opened the new interface. The installed v0.1.1 app applied the signed update and restored the earlier version. [Release evidence](docs/proofs/pennypinch-windows-v012-release.json) | Live Anthropic and OpenAI API-key validation have separate requirements. |
 | **macOS ARM64** | On macOS 26.7.2, the test package started Headroom 0.45.0. A controlled Codex Desktop turn returned a response and stored local usage. The package exited normally. [Package evidence](docs/proofs/headroom-045-managed-packages.json) | Production signing, notarization, live provider traffic, and release delivery require separate checks. |
 | **Ubuntu 24.04 x64** | The v0.1.1 Debian candidate installed. The app started, stopped, and restarted Headroom 0.45.0 under Xvfb. Package purge kept the separate user state. The Actions download matched the tested package. [Linux validation](docs/validation/linux.md) | Live provider use and public release delivery require separate checks. |
 | **Windows 11 24H2 x64** | Clean install, engine controls, OpenCode routing, native tray, and a live Codex turn passed. Signed update and rollback passed from a test predecessor. [Update evidence](docs/proofs/pennypinch-windows11-stable-install.json) | The test guest already had WebView2. [OpenCode and tray](docs/proofs/pennypinch-windows11-client-tray.json) · [Live Codex](docs/proofs/pennypinch-windows11-live-codex.json) |

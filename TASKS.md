@@ -1,11 +1,11 @@
 # PennyPinch task list
 
-**Status date** 28 November 2026
+**Status date** 29 November 2026
 
 **Scope** [Product specification 0.6](HEADROOM_DESKTOP_SPEC.md)\
 **Targets** Windows 10 22H2 x64 and Windows 11 x64 for Codex, Claude Code and OpenCode.
 
-**First-use priority** PennyPinch v0.1.1 uses one x64 installer for Windows 10 22H2 and Windows 11 24H2. The full installer includes Headroom 0.45.0. [Windows stable release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.1) · [Publication evidence](docs/proofs/pennypinch-windows10-stable-release.json)
+**First-use priority** PennyPinch v0.1.2 ships the UX004 interface in the Windows x64 installer. The Windows 10 22H2 x64 upgrade passed. Windows 11 24H2 evidence covers v0.1.1. [Windows stable release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2) · [Publication evidence](docs/proofs/pennypinch-windows-v012-release.json)
 
 **49 of 54 main tasks are complete.** H001–H040, H042–H043 and H045–H051 meet their recorded acceptance criteria.
 
@@ -1017,8 +1017,9 @@ These tasks came from the 20 October 2026 [review](docs/research/desktop-compari
 - [x] **H042-aw Windows 10 preview.8 update compatibility.** The preview.7 verifier required the full installer for the signed preview.8 test manifest. The preview.8 verifier reported its own version as current. The test used the released application and a disposable signing key. All three live preview.2 files matched their recorded SHA-256 digests. [Evidence](docs/proofs/windows-preview8-update-compatibility.json)
 - [x] **H042-ax Older Windows previews and the update feed.** Six release executables passed the configuration probe. Their verifiers completed 12 checks with two signed records. Preview.1 verified the preview.2 download. All six verifiers rejected the preview.8 test manifest because the engine resource digests differed. [Evidence](docs/proofs/windows-preview-feed-compatibility.json)
 - [x] **H042-ay Local stable installer upgrade on Windows 10.** The local `0.1.1` installer upgraded the public preview.8 on Windows 10 22H2 x64. The upgrade kept the same installation and app identifier. The app preserved the preferences byte for byte and completed one local stream. [Evidence](docs/proofs/windows-stable-installer-local.json)
+- [x] **H042-az Publish the UX004 interface on Windows.** GitHub Releases serves v0.1.2. The Windows 10 22H2 x64 installer opened the new interface. The public v0.1.1 app verified and applied the stable update. Restore kept the saved preferences. [Evidence](docs/proofs/pennypinch-windows-v012-release.json)
 - **Acceptance.** Reject any signature or hash mismatch. Require explicit stable or preview channel selection. Keep the engine pinned, active streams intact and current user config and state intact through rollback. Verify the source and keep secrets out of diagnostic exports.
-- **Windows 10 stable release.** GitHub Releases serves v0.1.1 as the latest release. The full installer updated preview.8 and preserved its preferences. An installed Windows 10 app verified the stable update from GitHub Pages, applied it, and restored the previous version. The NSIS installer is unsigned. [Release evidence](docs/proofs/pennypinch-windows10-stable-release.json)
+- **Windows 10 initial stable release.** GitHub Releases published v0.1.1. The full installer updated preview.8 and preserved its preferences. An installed Windows 10 app verified the stable update from GitHub Pages, applied it, and restored the previous version. The NSIS installer is unsigned. [Release evidence](docs/proofs/pennypinch-windows10-stable-release.json)
 - **Verification.** Exercise local signed fixtures, wrong keys and hashes, interrupted downloads, disk-full and migration failures. Record real installer update and rollback separately on Windows 10 and 11. Production distribution requires its own trust key.
 - **Dependencies and size.** H036, H037 and H038. Medium task with separately scoped a, b and c slices of about 1–5 files. Precedes H039.
 - **Files.** `src-tauri/src/desktop/update.rs`, `src-tauri/src/desktop/update_source.rs`, `src-tauri/windows-update.nsi`, `src/features/settings/Updates.tsx`, `docs/validation/windows-update.md`.
