@@ -7,14 +7,14 @@ edition = "2021"
 rust-version = "1.90"
 
 [build-dependencies]
-tauri-build = { version = "=2.7.3", features = [] }
+tauri-build = { version = "=2.7.6", features = [] }
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]
 update-fixture = []
 
 [dependencies]
-tauri = { version = "=2.12.4", features = ["tray-icon"] }
+tauri = { version = "=2.12.7", features = ["tray-icon"] }
 serde = { version = "1", features = ["derive"] }
 # Stored metrics validate the parsed percentage against the original counters.
 serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }

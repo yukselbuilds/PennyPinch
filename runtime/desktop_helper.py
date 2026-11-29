@@ -17,6 +17,7 @@ from typing import Any
 
 
 PROFILE_ENV = {
+    "HEADROOM_CCR_BACKEND": "sqlite",
     "HEADROOM_CCR_TTL_SECONDS": "7200",
     "HEADROOM_TELEMETRY": "on",
     "HEADROOM_BEACON": "off",
@@ -43,6 +44,79 @@ SHIM_MARKER = re.compile(
 )
 ROUTER_MARKER = b"headroom-desktop-model-router:disabled"
 CONTROL_MARKER = re.compile(rb"headroom-desktop-optimization-control:module_sha256=([0-9a-f]{64});sources_sha256=([0-9a-f]{64})")
+
+
+def _protect_ccr_workspace(workspace: Path):
+    import ntsecuritycon
+    import win32api
+    import win32con
+    import win32file
+    import win32security
+    from pywintypes import error as WinError
+
+    token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
+    try:
+        sid, _ = win32security.GetTokenInformation(token, win32security.TokenUser)
+    finally:
+        token.Close()
+
+    owner_info = win32security.OWNER_SECURITY_INFORMATION
+    dacl_info = win32security.DACL_SECURITY_INFORMATION
+    inheritance = win32security.OBJECT_INHERIT_ACE | win32security.CONTAINER_INHERIT_ACE
+
+    def open_owned(path: Path, is_directory: bool):
+        handle = win32file.CreateFile(
+            str(path), win32con.MAXIMUM_ALLOWED, win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+            None, win32con.OPEN_EXISTING,
+            win32file.FILE_FLAG_OPEN_REPARSE_POINT | win32con.FILE_FLAG_BACKUP_SEMANTICS, None,
+        )
+        try:
+            attributes, _, _, _, _, _, _, links, _, _ = win32file.GetFileInformationByHandle(handle)
+            if (attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT
+                or bool(attributes & win32con.FILE_ATTRIBUTE_DIRECTORY) != is_directory
+                or (not is_directory and links != 1)):
+                raise PermissionError("unsafe-ccr-path")
+            descriptor = win32security.GetSecurityInfo(handle, win32security.SE_FILE_OBJECT, owner_info)
+            if descriptor.GetSecurityDescriptorOwner() != sid:
+                raise PermissionError("unexpected-ccr-owner")
+            return handle
+        except BaseException:
+            handle.Close()
+            raise
+
+    def restrict(handle, flags: int) -> None:
+        dacl = win32security.ACL()
+        dacl.AddAccessAllowedAceEx(win32security.ACL_REVISION, flags, ntsecuritycon.FILE_ALL_ACCESS, sid)
+        # MAXIMUM_ALLOWED limits the change to this object. New SQLite sidecars inherit the directory entry.
+        win32security.SetSecurityInfo(
+            handle, win32security.SE_FILE_OBJECT,
+            dacl_info | win32security.PROTECTED_DACL_SECURITY_INFORMATION, None, None, dacl, None,
+        )
+        descriptor = win32security.GetSecurityInfo(handle, win32security.SE_FILE_OBJECT, dacl_info)
+        actual = descriptor.GetSecurityDescriptorDacl()
+        expected = ((win32security.ACCESS_ALLOWED_ACE_TYPE, flags), ntsecuritycon.FILE_ALL_ACCESS, sid)
+        if (not descriptor.GetSecurityDescriptorControl()[0] & win32security.SE_DACL_PROTECTED
+            or actual is None or actual.GetAceCount() != 1 or actual.GetAce(0) != expected):
+            raise PermissionError("ccr-permissions-unverified")
+
+    directory = open_owned(workspace, True)
+    try:
+        restrict(directory, inheritance)
+        for name in ("ccr_store.db", "ccr_store.db-wal", "ccr_store.db-shm", "ccr_store.db-journal"):
+            try:
+                file = open_owned(workspace / name, False)
+            except WinError as error:
+                if error.winerror == 2:  # ERROR_FILE_NOT_FOUND
+                    continue
+                raise
+            try:
+                restrict(file, 0)
+            finally:
+                file.Close()
+        return directory
+    except BaseException:
+        directory.Close()
+        raise
 
 
 def _load_controller(overlay_root: Path):
@@ -325,10 +399,17 @@ def _patch_and_run(args: argparse.Namespace) -> int:
         process_state["stage"] = "engine-process-owned"
         return process, output, port
 
-    def safe_environment(*call_args: Any, **call_kwargs: Any):
+    workspace_handle = None
+
+    def safe_environment(state_root: Path, workspace: Path, config: Path, port: int):
+        nonlocal workspace_handle
         process_state["stage"] = "engine-environment-setup"
-        env = original_safe_environment(*call_args, **call_kwargs)
+        if workspace_handle is not None:
+            raise PermissionError("unsafe-ccr-workspace")
+        workspace_handle = _protect_ccr_workspace(workspace)
+        env = original_safe_environment(state_root, workspace, config, port)
         env.update(PROFILE_ENV)
+        env["HEADROOM_CCR_SQLITE_PATH"] = str(workspace / "ccr_store.db")
         env["HEADROOM_PROTECT_TOOL_RESULTS"] = ",".join(controller.protected_tools_from_environment())
         env["TIKTOKEN_CACHE_DIR"] = str(controller.verify_tokenizer_cache(payload_root))
         return env
@@ -442,6 +523,8 @@ def _patch_and_run(args: argparse.Namespace) -> int:
         )
     finally:
         sys.stdin = original_stdin
+        if workspace_handle is not None:
+            workspace_handle.Close()
 
 
 def main() -> int:

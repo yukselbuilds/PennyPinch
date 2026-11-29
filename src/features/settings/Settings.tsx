@@ -20,6 +20,9 @@ const copy = {
     confirmExit: "Pencereyi kapatınca uygulamadan çıkmadan önce onay ister.",
     retentionTitle: "Yerel ölçüm saklama süresi",
     retentionHelp: "İstek ölçümlerini bu cihazda kaç gün saklayacağını seç.",
+    retrievalTitle: "Özgün araç çıktıları",
+    retrievalHelp: "Motor, sıkıştırdığı bazı çıktıları geri getirmek için cihazdaki önbelleğe yazar.",
+    retrievalLimit: "Varsayılan geri getirme süresi 2 saattir. Bu süre, ölçüm saklama ayarından ayrıdır.",
     days: "gün",
     retentionWarning: "Daha kısa süre kaydedildiğinde sonraki ölçüm okuması eski kayıtları kalıcı olarak temizleyebilir. Süreyi uzatmak silinen kayıtları geri getirmez.",
     retentionConfirm: "Bu kalıcı temizleme uyarısını anladım",
@@ -81,6 +84,9 @@ const copy = {
     confirmExit: "PennyPinch asks before it exits when you close the window.",
     retentionTitle: "Local measurement retention",
     retentionHelp: "Choose how many days to keep request measurements on this device.",
+    retrievalTitle: "Original tool output",
+    retrievalHelp: "The engine writes some compressed tool outputs to a local cache for later retrieval.",
+    retrievalLimit: "The default retrieval window is 2 hours. Measurement retention is a separate setting.",
     days: "days",
     retentionWarning: "After saving a shorter period, a later measurement read may permanently remove older records. Extending retention cannot restore deleted records.",
     retentionConfirm: "I understand this permanent cleanup warning",
@@ -361,6 +367,11 @@ export function Settings({ language, preferences, status, onSave, feedback, onBu
             onChange={event => setRetentionConfirmed(event.target.checked)} />{text.retentionConfirm}</label>
         </div>}
         {saveControls("retention_days", retentionDays, retentionDays !== preferences.retention_days, !retentionShortened || retentionConfirmed)}
+      </div>
+      <div className="operating-settings__section">
+        <h3>{text.retrievalTitle}</h3>
+        <p className="operating-settings__help">{text.retrievalHelp}</p>
+        <p className="operating-settings__help">{text.retrievalLimit}</p>
       </div>
     </section>
 

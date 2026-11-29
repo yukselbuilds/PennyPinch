@@ -30,7 +30,6 @@ const copy = {
     tokensIncreased: "token artışı",
     from: "önce",
     to: "sonra",
-    measuredScope: "Yerel girdi tokenı ölçümü. Fatura bilgisi içermez.",
     noMeasurements: "Bu dönemde ölçülebilir kayıt yok.",
     noComparable: "İstekler kaydediliyor; tasarruf göstermek için yeterli karşılaştırılabilir ölçüm yok.",
     mixed: "Ölçümler farklı temellere dayanıyor. Ayrı gruplar tek toplama birleştirilmiyor.",
@@ -76,6 +75,7 @@ const copy = {
     comparableEvents: "Karşılaştırılabilir",
     excludedEvents: "Hariç tutulan",
     sourceNote: "Kaynak: PennyPinch’in yerel ölçüm kayıtları; sohbet veya hesap geçmişi değil.",
+    measurementNote: "Yerel girdi tokenları ölçülür. Faturalandırılan kullanım için sağlayıcını kontrol et.",
     samplingInterrupted: "Başlangıçtan beri örnekleme kesintisi",
     yes: "Evet",
     no: "Hayır",
@@ -109,7 +109,6 @@ const copy = {
     tokensIncreased: "token increase",
     from: "before",
     to: "after",
-    measuredScope: "Local input-token measurement. Billing figures are separate.",
     noMeasurements: "No measurable records in this period.",
     noComparable: "Requests are recorded; there is not enough comparable measurement to show savings.",
     mixed: "Measurements use different bases. Separate groups are not combined.",
@@ -155,6 +154,7 @@ const copy = {
     comparableEvents: "Comparable",
     excludedEvents: "Excluded",
     sourceNote: "Source: PennyPinch’s local measurement records, not chat or account history.",
+    measurementNote: "These counts measure local input tokens. Check your provider for billed usage.",
     samplingInterrupted: "Sampling interrupted since start",
     yes: "Yes",
     no: "No",
@@ -214,7 +214,7 @@ function metricMessage(
   metrics: OverviewProps["metrics"],
   language: OverviewProps["language"],
   t: OverviewCopy,
-): string {
+): string | null {
   if (metrics.kind === "loading") return t.loading;
   if (metrics.kind === "unavailable") return t.unavailable;
   if (metrics.kind === "error") return t.metricErrors[metrics.error];
@@ -230,7 +230,7 @@ function metricMessage(
     return coverage.events > 0 ? t.noComparable : t.noMeasurements;
   }
   if (totals.before_tokens === 0 && totals.saved_tokens !== null && totals.saved_percent === null) return t.zeroBaseline;
-  return t.measuredScope;
+  return null;
 }
 
 function connectionText(connection: OverviewConnection | undefined, loading: boolean, t: OverviewCopy): string {
@@ -258,6 +258,11 @@ export function Overview(props: OverviewProps) {
   const noRequests = snapshot?.data.coverage.events === 0;
   const hasSavedConnection = props.connections.some(connection => connection.state === "saved");
   const needsConnection = noRequests && !hasSavedConnection && !props.connectionsLoading;
+  const metricDetail = needsConnection
+    ? (props.language === "tr" ? "Codex, Claude Code veya OpenCode’u seç." : "Choose Codex, Claude Code, or OpenCode.")
+    : noRequests && hasSavedConnection
+      ? (props.language === "tr" ? "Bağladığın uygulamayı yeniden aç ve bir istek gönder." : "Reopen the connected application and send a request.")
+      : metricMessage(props.metrics, props.language, t);
   const emptyTitle = props.metrics.kind === "loading"
     ? (props.language === "tr" ? "Ölçümler yükleniyor" : "Loading measurements")
     : props.metrics.kind !== "ready"
@@ -302,11 +307,8 @@ export function Overview(props: OverviewProps) {
             <strong>{number(saved === null ? null : Math.abs(saved))}</strong>
             <span>{saved !== null && saved < 0 ? t.tokensIncreased : t.tokensSaved}</span>
           </div>}
-          <p className="overview__metric-message">{needsConnection
-            ? (props.language === "tr" ? "Codex, Claude Code veya OpenCode’u seç." : "Choose Codex, Claude Code, or OpenCode.")
-            : noRequests && hasSavedConnection
-              ? (props.language === "tr" ? "Bağladığın uygulamayı yeniden aç ve bir istek gönder." : "Reopen the connected application and send a request.")
-              : metricMessage(props.metrics, props.language, t)}</p>
+          {metricDetail && <p className="overview__metric-message">{metricDetail}</p>}
+          <p className="overview__scope-note">{t.measurementNote}</p>
           {snapshot && snapshot.data.coverage.events > 0 && !snapshot.data.coverage.complete_traffic && (
             <p className="overview__scope-note"><span aria-hidden="true">i</span>{t.partial}</p>
           )}

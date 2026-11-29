@@ -4,6 +4,8 @@
 
 **49 of 54 main tasks are complete.** **8 subtasks remain open.** The Windows 10 and Windows 11 clean desktop checks passed. The clean Windows 11 test used PennyPinch v0.1.1. [Task list](../TASKS.md)
 
+The lead agent completed the Windows retrieval cache and interface review on 29 November. The real engine used owner-only permissions and retrieved the original through a restart. The native UI showed the cache, measurement, and stop guidance. Private vulnerability reporting is enabled. The public v0.1.2 installer predates the code changes. [Review evidence](proofs/security-ux-review.md)
+
 The lead agent closed the release review fixes on 29 November. The local gate passed 228 application, 484 Rust, and 43 report service tests. The Windows 10 app used the package version in the compatibility panel and diagnostics export. The free manual CI run passed. [Review evidence](proofs/claude-review-follow-up.md) · [Actions run](https://github.com/yukselbuilds/PennyPinch/actions/runs/46242987365)
 
 The lead agent published PennyPinch v0.1.2 on 29 November and closed H042-az. The Windows 10 22H2 x64 installer opened the UX004 interface. PennyPinch v0.1.1 downloaded and applied the signed public update. Restore recovered v0.1.1. Both steps kept the saved preferences. Windows 11 24H2 evidence covers v0.1.1. [Download](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2) · [Evidence](proofs/pennypinch-windows-v012-release.json)

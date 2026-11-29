@@ -41,7 +41,7 @@ const copy = {
     },
     more: "Motor seçenekleri",
     stop: "Motoru durdur",
-    stopWarning: "Motoru durdurmak yönlendirmeyi geri almaz; bağlı uygulamalar bağlantı hatası alabilir.",
+    stopWarning: "Motor durunca bağlı uygulamalar bağlantı hatası alabilir. Doğrudan bağlantıyı geri yüklemek için önce Uygulamalar’dan bağlantıyı kaldır.",
   },
   en: {
     title: "Optimization",
@@ -81,7 +81,7 @@ const copy = {
     },
     more: "Engine options",
     stop: "Stop engine",
-    stopWarning: "Stopping the engine does not undo routing; connected applications may report connection errors.",
+    stopWarning: "Connected apps may report errors when the engine stops. To restore direct access, remove the connection from Applications first.",
   },
 } as const;
 

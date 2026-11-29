@@ -145,7 +145,7 @@ const ACTIVE_MANIFEST_SHA256: &str = if cfg!(debug_assertions) {
 const EXPECTED_CONTROLLER_SHA256: &str =
     "a3779d70b4fefca414365e8d871756bcd6dc64471397f0c80881d6b69f3d0803";
 const EXPECTED_HELPER_SHA256: &str =
-    "2fc0dc0c114eaa194a796815a514cdc9989653649a44c9e04d2133e4eca049de";
+    "d2bd459b0a60e63370da1768683eb968d15e462ca5e51a55799bca5f7ca11fb6";
 #[cfg(windows)]
 const EXPECTED_RETRIEVAL_BRIDGE_SHA256: &str =
     "163a28b73967782668f557ae509c45b55c63087eb4523ba7a294aaf9839a3b5a";
@@ -980,6 +980,16 @@ impl RuntimeLayout {
         ensure_existing_ancestor_inside(&self.state_boundary_root, &config)?;
         fs::create_dir_all(&workspace).map_err(|_| PublicError::EnvironmentBlocked)?;
         fs::create_dir_all(&config).map_err(|_| PublicError::EnvironmentBlocked)?;
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+            let metadata =
+                fs::symlink_metadata(&workspace).map_err(|_| PublicError::EnvironmentBlocked)?;
+            if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+                return Err(PublicError::EnvironmentBlocked);
+            }
+        }
         let workspace = fs::canonicalize(workspace).map_err(|_| PublicError::EnvironmentBlocked)?;
         let config = fs::canonicalize(config).map_err(|_| PublicError::EnvironmentBlocked)?;
         if !workspace.starts_with(&root) || !config.starts_with(&root) {
