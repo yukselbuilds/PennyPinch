@@ -157,12 +157,11 @@ export function ClaudeScopeSection({ language, context, settings, loading, picke
     {!loading && !context && <p className="connection-dialog__notice" role="status">{text.scopeUnknown}</p>}
     {!loading && context && <>
       <p className="claude-scope__location"><strong>{text.projectTarget}:</strong> <code>{target}</code></p>
-      <p className="connection-dialog__detail-note">{text.oneTarget}</p>
-      {scope === "project_local_config" && <p className="connection-dialog__detail-note">{text.projectRemembered}</p>}
       {settings && <details className="connection-dialog__advanced claude-scope__advanced">
         <summary>{text.advanced}</summary>
         <div className="connection-dialog__advanced-body">
-        {scope === "project_local_config" && <p className="connection-dialog__detail-note">{text.createdParent}</p>}
+        <p className="connection-dialog__detail-note">{text.oneTarget}</p>
+        {scope === "project_local_config" && <p className="connection-dialog__detail-note">{text.projectRemembered} {text.createdParent}</p>}
         <h4 className="claude-scope__subheading">{text.observed}</h4>
         <div className="claude-scope__layers">
           {settings.layers.map((layer) => <section className="claude-scope__layer" key={layer.source}>

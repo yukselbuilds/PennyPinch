@@ -39,8 +39,13 @@ test('accounts: local metadata, unsupported Desktop, languages, focus and respon
     await setup(page, language, theme);
     const first = page.locator('.accounts__row').first();
     await expect(first).toContainText(language === 'tr' ? 'Yerel giriş kaydı var' : 'Local sign-in record found');
-    await expect(page.locator('.accounts__row').nth(1)).toContainText(language === 'tr' ? 'Hesap durumu bilinmiyor' : 'Account status is unknown');
+    await expect(first.locator('.accounts__scope')).toHaveText(language === 'tr' ? 'Geçerli komut satırı profili' : 'Current command-line profile');
+    await expect(first.locator('.accounts__metadata')).toBeHidden();
+    await first.getByText(language === 'tr' ? 'Kayıt ayrıntıları' : 'Record details', { exact: true }).click();
+    await expect(first.locator('.accounts__metadata')).toBeVisible();
+    await expect(page.locator('.accounts__row').nth(1)).toContainText(language === 'tr' ? 'Giriş durumu bilinmiyor' : 'Sign-in status unknown');
     await first.locator('select').selectOption('7132bced-3ce0-4c1b-8f48-d93d7b96f7c3');
+    await expect(first.locator('.accounts__scope').first()).toHaveText(language === 'tr' ? 'Masaüstü kurulumu' : 'Desktop installation');
     await expect(first.locator('.accounts__login')).toHaveCount(0);
     await first.locator('select').selectOption('7132bced-3ce0-4c1b-8f48-d93d7b96f7c0');
     await expect(first.locator('.accounts__login')).toBeEnabled();

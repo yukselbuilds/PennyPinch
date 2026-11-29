@@ -27,22 +27,22 @@ const priority: Record<SessionRow["state"], number> = {
 
 const copy = {
   tr: {
-    title: "Sohbetler",
-    intro: "Geçerli yerel profilde görülen sohbetler. Diğer Desktop ve hesap profilleri bu kapsamın dışındadır.",
-    privacy: "Başlıklar ve mesaj içerikleri kaydedilmez. Son trafik ve sohbet tasarrufu bilinmiyor; istek/sohbet bağı doğrulanmadı.",
+    title: "Sohbet durumu",
+    scopeDetails: "Kapsam ve gizlilik",
+    scopeExplanation: "Bu liste, geçerli komut satırı profiline ait. Diğer masaüstü ve hesap profilleri kapsam dışında.",
+    privacy: "PennyPinch sohbet başlıklarını ve mesajları kaydetmez. Son trafik ve sohbet tasarrufu bilinmiyor. PennyPinch istekleri henüz sohbetlerle eşleştiremiyor.",
     refresh: "Durumu yenile",
     refreshing: "Oturum durumu yenileniyor…",
     opening: "Codex sohbet merkezi açılıyor…",
     openCodex: "Codex sohbet merkezini aç",
-    openUnavailable: "Bu taramada Codex merkezi açılamıyor.",
-    openExplanation: "Belirli bir oturum otomatik sürdürülmez; seçimi resmî Codex sohbet merkezinde yaparsınız.",
+    openUnavailable: "Codex sohbet merkezi şu anda açılamıyor.",
     observedAt: "Son gözlem",
-    scopeHeading: "İstemci kapsamı",
+    scopeHeading: "Uygulamalar",
     sessionHeading: "Görülen oturumlar",
     unknownHeading: "Durumu bilinmeyen kayıtlar",
     oldHeading: "Saklanan veya kapanmış kayıtları göster",
     empty: "Bu taramada gösterilecek etkin oturum yok.",
-    emptyWithUnknown: "Bazı istemci kapsamları bilinmediğinden boş liste, oturum bulunmadığı anlamına gelmez.",
+    emptyWithUnknown: "Bu taramada açık sohbet görünmüyor.",
     noSnapshot: "Oturum bilgisi henüz yok. Durumu yenileyin.",
     waitForRefresh: "Yenileme tamamlanınca Codex merkezi açılabilir.",
     stale: "Bu oturum görüntüsü güncel değil. Yenileyip yeni bir görüntü alın.",
@@ -58,8 +58,9 @@ const copy = {
       unknown: "Durum bilinmiyor",
     } satisfies Record<SessionRow["state"], string>,
     role: { main: "Ana oturum", subagent: "Alt ajan", unknown: "Rol bilinmiyor" } satisfies Record<SessionRow["role"], string>,
-    client: { codex: "Codex · geçerli profil", claude_code: "Claude Code", opencode: "OpenCode" } satisfies Record<SessionClient, string>,
-    count: (count: number, partial: boolean) => partial ? `En az ${count} yüklü` : `${count} yüklü`,
+    client: { codex: "Codex", claude_code: "Claude Code", opencode: "OpenCode" } satisfies Record<SessionClient, string>,
+    count: (count: number, partial: boolean) => partial ? `En az ${count} yüklü sohbet` : `${count} yüklü sohbet`,
+    scopeObserved: "Geçerli komut satırı profili",
     scopeUnknown: "Bilinmiyor",
     scopeReason: {
       scope_unavailable: "CLI kapsamı kullanılamıyor",
@@ -70,7 +71,7 @@ const copy = {
       timeout: "Zaman aşımı",
       read_failed: "Oturum bilgisi okunamadı",
       invalid_response: "Sunucu yanıtı geçersiz",
-      unsupported_metadata: "Oturum metadata biçimi desteklenmiyor",
+      unsupported_metadata: "Bu uygulamanın sohbet listesi henüz desteklenmiyor",
       unavailable: "Bilgi kullanılamıyor",
     } satisfies Record<SessionScope["reason"] & string, string>,
     error: {
@@ -95,22 +96,22 @@ const copy = {
     staleOpen: "Önce durumu yenileyin.",
   },
   en: {
-    title: "Sessions",
-    intro: "Chats observed in the current local profile. Other Desktop and account profiles are outside this scope.",
-    privacy: "Titles and message contents are not saved. Last traffic and chat savings are unknown; the request-to-chat link is unverified.",
+    title: "Chat status",
+    scopeDetails: "Scope and privacy",
+    scopeExplanation: "This list covers the current command-line profile. Other desktop and account profiles are outside its scope.",
+    privacy: "PennyPinch does not save chat titles or messages. Last traffic and chat savings are unknown. PennyPinch cannot yet match requests to chats.",
     refresh: "Refresh status",
     refreshing: "Refreshing session status…",
     opening: "Opening Codex chat center…",
     openCodex: "Open Codex chat center",
-    openUnavailable: "The Codex center is unavailable in this snapshot.",
-    openExplanation: "No specific session is resumed automatically; choose a session in the official Codex chat center.",
+    openUnavailable: "The Codex chat center is unavailable now.",
     observedAt: "Last observed",
-    scopeHeading: "Client scope",
+    scopeHeading: "Applications",
     sessionHeading: "Observed sessions",
     unknownHeading: "Records with unknown status",
     oldHeading: "Show stored or ended records",
     empty: "No active sessions are listed in this snapshot.",
-    emptyWithUnknown: "Some client scopes are unknown, so an empty list does not mean no sessions exist.",
+    emptyWithUnknown: "No open chats are visible in this scan.",
     noSnapshot: "Session information is not available yet. Refresh status.",
     waitForRefresh: "Wait for the refresh to finish before opening Codex.",
     stale: "This session snapshot is stale. Refresh to get a current snapshot.",
@@ -126,8 +127,12 @@ const copy = {
       unknown: "Status unknown",
     } satisfies Record<SessionRow["state"], string>,
     role: { main: "Main session", subagent: "Subagent", unknown: "Role unknown" } satisfies Record<SessionRow["role"], string>,
-    client: { codex: "Codex · current profile", claude_code: "Claude Code", opencode: "OpenCode" } satisfies Record<SessionClient, string>,
-    count: (count: number, partial: boolean) => partial ? `At least ${count} loaded` : `${count} loaded`,
+    client: { codex: "Codex", claude_code: "Claude Code", opencode: "OpenCode" } satisfies Record<SessionClient, string>,
+    count: (count: number, partial: boolean) => {
+      const unit = count === 1 ? "loaded chat" : "loaded chats";
+      return partial ? `At least ${count} ${unit}` : `${count} ${unit}`;
+    },
+    scopeObserved: "Current command-line profile",
     scopeUnknown: "Unknown",
     scopeReason: {
       scope_unavailable: "CLI scope unavailable",
@@ -138,7 +143,7 @@ const copy = {
       timeout: "Timed out",
       read_failed: "Session information could not be read",
       invalid_response: "Server response is invalid",
-      unsupported_metadata: "Session metadata format is unsupported",
+      unsupported_metadata: "PennyPinch does not yet support this chat list",
       unavailable: "Information unavailable",
     } satisfies Record<SessionScope["reason"] & string, string>,
     error: {
@@ -186,12 +191,11 @@ function compareRows(a: SessionRow, b: SessionRow): number {
 function ScopeRow({ clientKind, scope, language }: { clientKind: SessionClient; scope: SessionScope | undefined; language: PreferenceLanguage }) {
   const text = copy[language];
   const client = text.client[clientKind];
-  const summary = !scope || scope.state === "unknown" || scope.loaded_count === null
-    ? text.scopeUnknown
-    : text.count(scope.loaded_count, scope.partial);
+  const count = scope?.state === "observed" ? scope.loaded_count : null;
   return <li className={`sessions__scope-row${scope?.state === "unknown" ? " is-unknown" : ""}`}>
     <span className="sessions__scope-name">{client}</span>
-    <span className="sessions__scope-value">{summary}</span>
+    <span className="sessions__scope-value">{count !== null ? text.count(count, scope?.partial ?? false) : text.scopeUnknown}</span>
+    {count !== null && <span className="sessions__scope-profile">{text.scopeObserved}</span>}
     {scope?.state === "unknown" && scope.reason && <span className="sessions__scope-reason">{text.scopeReason[scope.reason]}</span>}
   </li>;
 }
@@ -246,10 +250,7 @@ export function SessionList({
 
   return <section className="sessions" aria-labelledby="sessions-title" aria-busy={pending || opening}>
     <header className="sessions__header">
-      <div className="sessions__heading">
-        <h2 id="sessions-title">{text.title}</h2>
-        <p className="sessions__intro">{text.intro}</p>
-      </div>
+      <h2 id="sessions-title">{text.title}</h2>
       <div className="sessions__actions">
         <button className="button" type="button" onClick={onRefresh} disabled={pending || opening}>
           {pending ? text.refreshing : text.refresh}
@@ -259,9 +260,6 @@ export function SessionList({
         </button>
       </div>
     </header>
-
-    <p className="sessions__privacy">{text.privacy}</p>
-    <p className="sessions__open-explanation">{text.openExplanation}</p>
 
     {error && <p className="sessions__notice sessions__notice--error" role="alert">{text.error[error]}</p>}
     {stale && <p className="sessions__notice sessions__notice--warning" role="status">{text.stale}</p>}
@@ -288,13 +286,17 @@ export function SessionList({
         <ul className="sessions__list">{unknownRows.map((row) => <SessionItem key={row.key} row={row} language={language} />)}</ul>
       </section>}
       {activeRows.length === 0 && unknownRows.length === 0 && <div className="sessions__empty">
-        <p>{text.empty}</p>
-        {unknownScope && <p>{text.emptyWithUnknown}</p>}
+        <p>{unknownScope ? text.emptyWithUnknown : text.empty}</p>
       </div>}
       {previousRows.length > 0 && <details className="sessions__previous">
         <summary>{text.oldHeading}</summary>
         <ul className="sessions__list">{previousRows.map((row) => <SessionItem key={row.key} row={row} language={language} />)}</ul>
       </details>}
     </div> : <p className="sessions__empty">{pending ? text.pending : text.noSnapshot}</p>}
+    <details className="sessions__details">
+      <summary>{text.scopeDetails}</summary>
+      <p>{text.scopeExplanation}</p>
+      <p className="sessions__privacy">{text.privacy}</p>
+    </details>
   </section>;
 }

@@ -30,7 +30,7 @@ const copy = {
     tokensIncreased: "token artışı",
     from: "önce",
     to: "sonra",
-    measuredScope: "Yüzde ve miktar aynı ölçüm kapsamından hesaplanır.",
+    measuredScope: "Yerel girdi tokenı ölçümü. Fatura bilgisi içermez.",
     noMeasurements: "Bu dönemde ölçülebilir kayıt yok.",
     noComparable: "İstekler kaydediliyor; tasarruf göstermek için yeterli karşılaştırılabilir ölçüm yok.",
     mixed: "Ölçümler farklı temellere dayanıyor. Ayrı gruplar tek toplama birleştirilmiyor.",
@@ -45,12 +45,11 @@ const copy = {
     retry: "Yeniden dene",
     refreshing: "Güncelleniyor…",
     refresh: "Yenile",
-    manage: "Yönet",
+    manage: "Ayrıntılar",
     connections: "Uygulama bağlantıları",
-    connectionSaved: "Yönlendirme kaydı var",
-    connectionMissing: "Yönlendirme kaydı yok",
-    connectionUnknown: "Kayıt durumu bilinmiyor",
-    installationFound: "Kurulum bulundu",
+    connectionSaved: "Bağlantı kaydedildi",
+    connectionMissing: "Bağlantı kurulmadı",
+    connectionUnknown: "Durum bilinmiyor",
     installationNotFound: "Bu taramada kurulum bulunmadı",
     installationUnknown: "Kurulum keşif durumu bilinmiyor",
     recordLoading: "Bağlantı kaydı okunuyor",
@@ -110,7 +109,7 @@ const copy = {
     tokensIncreased: "token increase",
     from: "before",
     to: "after",
-    measuredScope: "Percentage and amount use the same measurement scope.",
+    measuredScope: "Local input-token measurement. Billing figures are separate.",
     noMeasurements: "No measurable records in this period.",
     noComparable: "Requests are recorded; there is not enough comparable measurement to show savings.",
     mixed: "Measurements use different bases. Separate groups are not combined.",
@@ -125,12 +124,11 @@ const copy = {
     retry: "Try again",
     refreshing: "Updating…",
     refresh: "Refresh",
-    manage: "Manage",
+    manage: "Details",
     connections: "Application connections",
-    connectionSaved: "Routing setting saved",
-    connectionMissing: "No routing setting saved",
-    connectionUnknown: "Record status unknown",
-    installationFound: "Installation found",
+    connectionSaved: "Connection saved",
+    connectionMissing: "Not connected",
+    connectionUnknown: "Status unknown",
     installationNotFound: "No installation found in this scan",
     installationUnknown: "Installation discovery status unknown",
     recordLoading: "Reading connection record",
@@ -239,6 +237,7 @@ function connectionText(connection: OverviewConnection | undefined, loading: boo
   if (loading) return t.recordLoading;
   if (!connection || connection.state === "unknown") return t.connectionUnknown;
   if (connection.state === "saved") return t.connectionSaved;
+  if (connection.detected === false) return t.installationNotFound;
   if (connection.detected === null) return t.installationUnknown;
   return t.connectionMissing;
 }
@@ -256,12 +255,17 @@ export function Overview(props: OverviewProps) {
   const periodOptions: readonly MetricPeriod[] = ["session", "today", "seven_days"];
   const number = (value: number | null) => formatMetricNumber(value, props.language);
   const empty = measuredTotals === null;
+  const noRequests = snapshot?.data.coverage.events === 0;
+  const hasSavedConnection = props.connections.some(connection => connection.state === "saved");
+  const needsConnection = noRequests && !hasSavedConnection && !props.connectionsLoading;
   const emptyTitle = props.metrics.kind === "loading"
     ? (props.language === "tr" ? "Ölçümler yükleniyor" : "Loading measurements")
     : props.metrics.kind !== "ready"
       ? (props.language === "tr" ? "Ölçümler kullanılamıyor" : "Measurements unavailable")
       : snapshot!.data.coverage.events === 0
-        ? (props.language === "tr" ? "İlk ölçümünü bekliyor" : "Your first measurement awaits")
+        ? needsConnection
+          ? (props.language === "tr" ? "Bir uygulama bağla" : "Connect an application")
+          : (props.language === "tr" ? "İlk istek bekleniyor" : "Waiting for the first request")
         : (props.language === "tr" ? "Karşılaştırma bekleniyor" : "Awaiting a comparison");
 
   return (
@@ -287,7 +291,7 @@ export function Overview(props: OverviewProps) {
         </div>
       </div>
 
-      <div className={`overview__hero${empty ? " is-empty" : ""}`}>
+      <div className={`overview__hero${needsConnection ? " is-setup" : ""}`}>
         <section className="overview__metric" aria-labelledby="overview-metric-title">
           <div className="overview__metric-label" id="overview-metric-title"><Icon name="chart" />{t.saved}</div>
           <div className={`overview__percent${isIncrease ? " is-increase" : ""}${empty ? " is-empty" : ""}`}>
@@ -298,7 +302,11 @@ export function Overview(props: OverviewProps) {
             <strong>{number(saved === null ? null : Math.abs(saved))}</strong>
             <span>{saved !== null && saved < 0 ? t.tokensIncreased : t.tokensSaved}</span>
           </div>}
-          <p className="overview__metric-message">{metricMessage(props.metrics, props.language, t)}</p>
+          <p className="overview__metric-message">{needsConnection
+            ? (props.language === "tr" ? "Codex, Claude Code veya OpenCode’u seç." : "Choose Codex, Claude Code, or OpenCode.")
+            : noRequests && hasSavedConnection
+              ? (props.language === "tr" ? "Bağladığın uygulamayı yeniden aç ve bir istek gönder." : "Reopen the connected application and send a request.")
+              : metricMessage(props.metrics, props.language, t)}</p>
           {snapshot && snapshot.data.coverage.events > 0 && !snapshot.data.coverage.complete_traffic && (
             <p className="overview__scope-note"><span aria-hidden="true">i</span>{t.partial}</p>
           )}
@@ -313,16 +321,16 @@ export function Overview(props: OverviewProps) {
               {t.retry}
             </button>
           )}
-          {snapshot && snapshot.data.coverage.events === 0 && <button className="overview__empty-action" type="button" onClick={props.onOpenApplications}>
-            {props.language === "tr" ? "Uygulamalarına göz at" : "Explore your applications"}<Icon name="arrow" />
+          {needsConnection && <button className="overview__primary overview__setup-action" type="button" onClick={props.onOpenApplications}>
+            {props.language === "tr" ? "Uygulama seç" : "Choose an application"}<Icon name="arrow" />
           </button>}
         </section>
 
         <OptimizationControl language={props.language} view={control} onPrimary={controlAction} onStop={props.onStop}/>
       </div>
 
-      <div className="overview__content-grid">
-      <section className="overview__chart-panel" aria-labelledby="overview-chart-title">
+      <div className={`overview__content-grid${noRequests ? " is-empty" : ""}`}>
+      {!noRequests && <section className="overview__chart-panel" aria-labelledby="overview-chart-title">
         <div className="overview__section-heading">
           <div>
             <h3 id="overview-chart-title">{t.chart}</h3>
@@ -343,13 +351,12 @@ export function Overview(props: OverviewProps) {
             savedLabel={t.chartSaved}
             increaseLabel={t.chartIncrease}
         /> : <div className="overview__chart-empty"><Icon name="activity" /><strong>{props.language === "tr" ? "Trafik geldikçe şekillenecek" : "Your traffic will take shape here"}</strong><span>{props.language === "tr" ? "Kaydedilen ölçümler bu alanda görünecek." : "Recorded measurements will appear in this space."}</span></div>}
-      </section>
+      </section>}
 
       <section className="overview__connections" aria-labelledby="overview-connections-title">
         <div className="overview__section-heading">
           <div>
             <h3 id="overview-connections-title">{t.connections}</h3>
-            <p>{props.language === "tr" ? "Kayıtlı ayarlar canlı trafik anlamına gelmez." : "Saved settings do not confirm live traffic."}</p>
           </div>
         </div>
         <ul>
@@ -361,14 +368,11 @@ export function Overview(props: OverviewProps) {
                 <strong>{label}</strong>
                 <span className={`overview__connection-state is-${connection?.state ?? "unknown"}`}>
                   {connectionText(connection, props.connectionsLoading, t)}
-                  {connection && connection.state !== "unknown" && (
-                    <small>{connection.detected === null ? t.installationUnknown : connection.detected ? t.installationFound : t.installationNotFound}</small>
-                  )}
                 </span>
-                <button className="overview__connect-link" type="button" onClick={() => connection?.detected === false ? props.onOpenApplications() : props.onConnect(kind)}>
-                  {connection?.state === "saved" ? t.manage : connection?.detected === false ? (props.language === "tr" ? "Bul / ekle" : "Find / add") : t.connect}
+                {!needsConnection && <button className="overview__connect-link" type="button" onClick={() => connection?.detected === false ? props.onOpenApplications() : props.onConnect(kind)}>
+                  {connection?.state === "saved" ? t.manage : connection?.detected === false ? (props.language === "tr" ? "Dosyadan ekle" : "Add from file") : t.connect}
                   <Icon name="chevron" />
-                </button>
+                </button>}
               </li>
             );
           })}

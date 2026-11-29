@@ -25,22 +25,24 @@ const clientKinds: readonly ClientKind[] = ["codex", "claude_code", "opencode"];
 
 const copy = {
   tr: {
-    title: "Hesaplar",
-    intro: "Yalnız seçilen CLI profilindeki yerel giriş kaydı görüntülenir; sağlayıcıya bağlantı doğrulanmaz.",
-    environment: "Bu profil, PennyPinch'in açıldığı ortamın CLI kaydıdır. Desktop uygulamasındaki veya diğer açık sohbetlerdeki hesapları doğrulamaz.",
+    title: "Giriş durumu",
+    intro: "PennyPinch bu cihazdaki giriş kayıtlarını okur. Hesap erişimini sağlayıcıda doğrulamaz.",
+    details: "Kayıt ayrıntıları",
     refresh: "Durumu yenile",
     refreshing: "Yenileniyor…",
     installation: "Kurulum",
     chooseInstallation: "Kurulum seçin",
     versionUnknown: "sürüm bilinmiyor",
     noInstallations: "Tarama henüz tamamlanmadı.",
-    noClientInstallations: "Taramada bu istemci için kurulum bulunmadı. Bu, istemcinin desteklenmediği anlamına gelmez.",
-    noSelection: "Durum bilinmiyor; devam etmek için bir kurulum seçin.",
+    noClientInstallations: "Bu taramada kurulum bulunmadı.",
+    noSelection: "Durumu görmek için kurulum seç.",
     cli: "Komut satırı",
     desktop: "Masaüstü",
     statePresent: "Yerel giriş kaydı var",
     stateAbsent: "Yerel giriş kaydı yok",
-    stateUnknown: "Hesap durumu bilinmiyor",
+    scopeCli: "Geçerli komut satırı profili",
+    scopeDesktop: "Masaüstü kurulumu",
+    stateUnknown: "Giriş durumu bilinmiyor",
     loading: "Yerel kayıt okunuyor…",
     readError: "Yerel hesap kaydı okunamadı.",
     login: "Resmî girişi aç",
@@ -112,22 +114,24 @@ const copy = {
     sourceUnknown: "Kaynak bilinmiyor",
   },
   en: {
-    title: "Accounts",
-    intro: "Only the local sign-in record for the selected CLI profile is shown; no provider connection is verified.",
-    environment: "This profile belongs to the CLI environment where PennyPinch was opened. It does not verify accounts in the Desktop app or other open chats.",
+    title: "Sign-in status",
+    intro: "PennyPinch reads sign-in records on this device. It does not verify account access with the provider.",
+    details: "Record details",
     refresh: "Refresh status",
     refreshing: "Refreshing…",
     installation: "Installation",
     chooseInstallation: "Choose an installation",
     versionUnknown: "version unknown",
     noInstallations: "The scan has not completed yet.",
-    noClientInstallations: "No installation for this client appeared in the scan. This does not mean the client is unsupported.",
-    noSelection: "Status is unknown; choose an installation to continue.",
+    noClientInstallations: "This scan found no installation.",
+    noSelection: "Choose an installation to see its status.",
     cli: "Command line",
     desktop: "Desktop",
     statePresent: "Local sign-in record found",
     stateAbsent: "No local sign-in record",
-    stateUnknown: "Account status is unknown",
+    scopeCli: "Current command-line profile",
+    scopeDesktop: "Desktop installation",
+    stateUnknown: "Sign-in status unknown",
     loading: "Reading local record…",
     readError: "The local account record could not be read.",
     login: "Open official sign-in",
@@ -586,7 +590,6 @@ export function Accounts({
   return <section className="accounts" aria-labelledby="accounts-title">
     <header className="accounts__header">
       <div>
-        <p className="accounts__eyebrow">{language === "tr" ? "YEREL DURUM" : "LOCAL STATUS"}</p>
         <h2 id="accounts-title">{text.title}</h2>
         <p className="accounts__intro">{text.intro}</p>
       </div>
@@ -594,8 +597,6 @@ export function Accounts({
         {initializing || operationCount.current > 0 && flow?.state !== "pending" ? text.refreshing : text.refresh}
       </button>
     </header>
-
-    <p className="accounts__environment">{text.environment}</p>
 
     {issue && <p className="accounts__notice accounts__notice--error" role="alert">{text.error[issue]}</p>}
     {flowNotice && <p className="accounts__notice" role="status" aria-live="polite">{flowNoticeText(flowNotice, text)}</p>}
@@ -626,21 +627,24 @@ export function Accounts({
               <h3>{clientNames[kind][language]}</h3>
               <span className={`accounts__state accounts__state--${tone}`} aria-live="polite">{status}</span>
             </div>
-            {candidates.length > 1 || (!selectedId && candidates.length > 0) ? <label className="accounts__installation">
+            {candidate && <p className="accounts__scope">{candidate.surface === "cli" ? text.scopeCli : text.scopeDesktop}</p>}
+            {(candidates.length > 1 || (!selectedId && candidates.length > 0)) && <label className="accounts__installation">
               <span>{text.installation}</span>
               <select aria-label={`${text.installation}: ${clientNames[kind][language]}`} value={selectedId ?? ""} disabled={disabled || initializing || unresolved(flow) || operationCount.current > 0} onChange={(event) => handleSelect(kind, event.currentTarget.value)}>
                 <option value="">{text.chooseInstallation}</option>
                 {candidates.map((item) => <option key={item.installation_id} value={item.installation_id}>{installationLabel(item)}</option>)}
               </select>
-            </label> : candidate ? <p className="accounts__candidate" title={installationLabel(candidate)}>{installationLabel(candidate)}</p>
-              : <p className="accounts__candidate">{candidates.length ? text.noSelection : scanGeneration < 1 ? text.noInstallations : text.noClientInstallations}</p>}
-            {candidate && candidates.length > 1 && <p className="accounts__candidate" title={installationLabel(candidate)}>{installationLabel(candidate)}</p>}
-            {account && <div className="accounts__metadata">
-              {account.state === "present" && <span>{text.method}: {text.methodNames[account.method]}</span>}
-              {account.state === "unknown" && <span>{text.unknownReason[account.reason]}</span>}
-              {account.state !== "unknown" && <span>{account.source === "official_cli" ? text.officialCli : account.source === "local_store" ? text.localStore : text.sourceUnknown}</span>}
-              {account.providers.length > 0 && <span>{text.providers}: {account.providers.map((provider) => `${text.providerNames[provider.provider as keyof typeof text.providerNames] ?? text.providerNames.other} · ${text.providerMethods[provider.method]}`).join(", ")}</span>}
-            </div>}
+            </label>}
+            {account?.state === "unknown" && <p className="accounts__scope">{text.unknownReason[account.reason]}</p>}
+            {candidate && account && (account.state !== "unknown" || candidates.length === 1) && <details className="accounts__details">
+              <summary>{text.details}</summary>
+              <div className="accounts__metadata">
+                {candidates.length === 1 && <span>{installationLabel(candidate)}</span>}
+                {account.state === "present" && <span>{text.method}: {text.methodNames[account.method]}</span>}
+                {account.state !== "unknown" && <span>{account.source === "official_cli" ? text.officialCli : account.source === "local_store" ? text.localStore : text.sourceUnknown}</span>}
+                {account.providers.length > 0 && <span>{text.providers}: {account.providers.map((provider) => `${text.providerNames[provider.provider as keyof typeof text.providerNames] ?? text.providerNames.other} · ${text.providerMethods[provider.method]}`).join(", ")}</span>}
+              </div>
+            </details>}
           </div>
           <div className="accounts__row-action">
             {account?.login_supported && candidate?.surface === "cli" ? <button className="button button-primary accounts__login" type="button" disabled={!canLogin} onClick={() => { dialogClientKindRef.current = kind; openConfirmation(kind); }}>

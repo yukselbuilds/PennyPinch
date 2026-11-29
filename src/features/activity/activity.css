@@ -121,6 +121,13 @@
 .activity__row-main strong { color: var(--text); font-weight: 600; }
 .activity__row-main small { overflow-wrap: anywhere; }
 .activity__row-id { grid-column: 1 / -1; justify-self: end; color: var(--quiet); font-size: 12px; }
+.activity__change { display: grid; justify-items: start; gap: 3px; min-width: 0; color: var(--muted); }
+.activity__change .activity__change-label { padding: 2px 7px; border-radius: 5px; background: var(--surface-soft); color: inherit; font-size: 12px; font-weight: 600; line-height: 1.35; }
+.activity__change--reduced { color: var(--accent); }
+.activity__change--increased { color: var(--warning); }
+.activity__change--reduced .activity__change-label,
+.activity__change--increased .activity__change-label { background: color-mix(in srgb, currentColor 9%, var(--surface)); }
+.activity__change-value { color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 .activity__dialog {
   width: min(820px, calc(100vw - 32px));
@@ -152,6 +159,8 @@
 .activity__measurement dt { color: var(--quiet); font-size: 12px; }
 .activity__detail-grid dd,
 .activity__measurement dd { margin: 3px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.activity__input-counts { grid-template-columns: repeat(2, minmax(0, max-content)); }
+.activity__input-counts dd { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
 .activity__optimizers { margin: 0; color: var(--quiet); font-size: 13px; line-height: 1.45; }
 .activity__measurements { display: grid; gap: 9px; padding: 0; margin: 0; list-style: none; }
 .activity__measurement { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-soft); }

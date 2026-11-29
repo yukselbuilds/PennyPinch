@@ -4,7 +4,7 @@ import { updateClient, type UpdateAction, type UpdateChannel, type UpdateFailure
 
 const copy = {
   tr: {
-    title: "Uygulama güncellemeleri",
+    title: "Güncellemeler",
     installed: "Kurulu sürüm",
     channel: "Yayın kanalı",
     stable: "Kararlı",
@@ -52,7 +52,7 @@ const copy = {
     },
   },
   en: {
-    title: "App updates",
+    title: "Updates",
     installed: "Installed version",
     channel: "Release channel",
     stable: "Stable",
@@ -163,8 +163,8 @@ export function Updates({ language, runtimeKey }: { language: PreferenceLanguage
       : !snapshot && !readFailure ? text.loading
         : status && status !== "idle" ? text[status] : "";
 
-  return <section className="operating-settings" aria-labelledby="updates-title">
-    <div className="operating-settings__heading"><h3 id="updates-title">{text.title}</h3>
+  return <section className="settings-group" aria-labelledby="updates-title">
+    <div className="operating-settings__heading"><h2 id="updates-title">{text.title}</h2>
       {snapshot && <p>{text.installed} {snapshot.installed_version}</p>}
     </div>
     <div className="operating-settings__section operating-settings__section--status">

@@ -112,9 +112,9 @@ export function Sessions({ language, onBusyChange, onDiscoveryChange }: {
   return <div className="sessions-screen">
     <div className="sessions-tabs" role="group" aria-label={tr ? "Oturum görünümü" : "Session view"}>
       <button type="button" aria-pressed={tab === "chats"} disabled={accountsBusy || opening}
-        onClick={() => { if (tab !== "chats") { setTab("chats"); setSnapshot(null); } }}>{tr ? "Sohbetler" : "Chats"}</button>
+        onClick={() => { if (tab !== "chats") { setTab("chats"); setSnapshot(null); } }}>{tr ? "Yerel sohbetler" : "Local chats"}</button>
       <button type="button" aria-pressed={tab === "accounts"} disabled={accountsBusy || opening}
-        onClick={() => setTab("accounts")}>{tr ? "Hesaplar" : "Accounts"}</button>
+        onClick={() => setTab("accounts")}>{tr ? "Yerel girişler" : "Local sign-ins"}</button>
     </div>
     {tab === "chats" ? <>
       {opened && <p className="sessions__notice" role="status">{tr ? "Resmî Codex istemcisi açıldı. Sohbet seçimini orada yapabilirsin; PennyPinch kapanınca istemci açık kalır." : "The official Codex client opened. Choose a chat there; the client stays open when PennyPinch exits."}</p>}
@@ -124,7 +124,7 @@ export function Sessions({ language, onBusyChange, onDiscoveryChange }: {
     </> : <>
       {discoveryPending && <p role="status">{tr ? "Yerel kurulumlar okunuyor…" : "Reading local installations…"}</p>}
       {discoveryFailed && <div className="sessions__notice" role="alert">
-        <p>{tr ? "Hesaplar için kurulum bilgisi alınamadı." : "Installation information for accounts is unavailable."}</p>
+        <p>{tr ? "Yerel kurulumlar okunamadı." : "PennyPinch could not read local installations."}</p>
         <button className="button" onClick={() => setRevision(v => v + 1)}>{tr ? "Yeniden dene" : "Try again"}</button>
       </div>}
       {discovery && <Accounts language={language} installations={discovery.installations}

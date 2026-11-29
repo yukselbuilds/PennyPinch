@@ -43,13 +43,14 @@ type Screen = "overview" | "sessions" | "applications" | "activity" | "settings"
 type LifecycleAction = RuntimeAction;
 type WindowZoomView = { scale: WindowScale; pending: boolean; failed: boolean; change: (scale: WindowScale) => void };
 type PreferenceUiStatus = "loading" | "loaded" | "saving" | "saved" | "error" | "session_only";
+type PreferenceTarget = "appearance" | "tips" | "learn" | keyof OperatingPreferences;
 
 const copy = {
   tr: {
     nav: ["Genel bakış", "Oturumlar", "Uygulamalar", "Etkinlik", "Ayarlar"],
     eyebrow: "YEREL KONTROL ALANI",
     headline: ["Genel bakış", "Oturumlar", "Uygulamalar", "Etkinlik", "Ayarlar"],
-    subtitle: ["Yerel token kullanımı ve tasarruf.", "Hesapların ve yerel sohbetlerin tek yerde.", "Kodlama araçlarını PennyPinch’e bağla.", "İsteklerini ve ölçümlerini takip et.", "PennyPinch’i kendine göre ayarla."],
+    subtitle: ["Yerel token kullanımı ve tasarruf.", "", "Kodlama araçlarını PennyPinch’e bağla.", "", ""],
     engine: "Motor", connection: "Bağlantı", compression: "Sıkıştırma kontrolü",
     noConnection: "Doğrulanmadı", compressionOff: "Uygulanmadı",
     engineUnavailable: "Kullanılamıyor", engineUnknown: "Durum bilinmiyor", engineStopped: "Durduruldu",
@@ -63,9 +64,8 @@ const copy = {
     hintUnknown: "Motor durumu henüz doğrulanmadı.", hintUnavailableEngine: "Motor bu ortamda kullanılamıyor.",
     overviewTitle: "Henüz ölçüm yok", overviewBody: "PennyPinch yerel durumunu gösteriyor. Tasarruf değerleri, ölçüm kaynağı hazır olduğunda görünür.",
     clientsTitle: "Tarama yapılmadı", clientsBody: "Bu ekranda bulunan istemciler gösterilir. Henüz hiçbir kurulum incelenmedi.",
-    settingsTitle: "Görünüm", settingsBody: "Dil ve tema tercihleri.", theme: "Tema", language: "Dil", system: "Sistem", dark: "Koyu", light: "Açık", turkish: "Türkçe", english: "English",
-    sessionOnly: "Bu seçimler yalnızca bu masaüstü oturumunda geçerli.",
-    preferencesLoading: "Tercihler yükleniyor…", preferencesLoaded: "Tercihler yüklendi.", preferencesSaving: "Tercihler kaydediliyor…", preferencesSaved: "Tercihler kaydedildi.", preferencesSessionOnly: "Yalnızca bu oturumda geçerli; masaüstü bağlantısı kullanılamıyor.", preferencesError: "Tercih işlemi tamamlanamadı.", preferencesLoadFailed: "Tercihler doğrulanamadı. Kayıtlı ayarlar değiştirilmedi.", preferencesSaveFailed: "Tercihler kaydedilemedi; önceki kayıtlı seçimler korundu.", preferencesRetry: "Yeniden oku",
+    settingsTitle: "Görünüm", theme: "Tema", language: "Dil", system: "Sistem", dark: "Koyu", light: "Açık", turkish: "Türkçe", english: "English",
+    preferencesLoading: "Tercihler yükleniyor…", preferencesSaving: "Tercihler kaydediliyor…", preferencesSaved: "Tercihler kaydedildi.", preferencesSessionOnly: "Tercihler yalnızca bu oturum için geçerli.", preferencesLoadFailed: "Tercihler doğrulanamadı. Kayıtlı ayarlar değiştirilmedi.", preferencesSaveFailed: "Tercihler kaydedilemedi. Önceki seçimler korundu.", preferencesRetry: "Yeniden oku",
     preferenceErrors: {
       validation_failed: "Tercih isteği doğrulanamadı.", unsupported_schema: "Kayıtlı tercihler okunamıyor; dosya korunuyor.",
       environment_blocked: "Tercih deposu bu ortamda kullanılamıyor.", busy: "Tercih deposu meşgul. Yeniden okumayı dene.",
@@ -73,7 +73,7 @@ const copy = {
     },
     bridgeUnavailable: "Masaüstü bağlantısı kullanılamıyor", invalidSnapshot: "Yerel durum yanıtı doğrulanamadı", snapshotFailed: "Yerel durum okunamadı",
     nativeSnapshot: "Yerel veriler", refresh: "Durumu yenile", footer: "Yerel ölçümler",
-    loading: "Yerel durum okunuyor", systemTheme: "Sistem tercihini izle veya sabit görünüm seç.", interfaceLanguage: "Arayüz dili.",
+    loading: "Yerel durum okunuyor",
     commandErrors: {
       validation_failed: "Komut isteği doğrulanamadı.", unsupported_protocol: "Motor denetim protokolü desteklenmiyor.",
       environment_blocked: "PennyPinch'in temel paketini, disk alanını ve yazma izinlerini kontrol et. Ardından motoru başlatıp uygulamayı yeniden açmayı dene; bu ileti kesin nedeni belirtmez.", busy: "Motor başka bir işlem yürütüyor. Biraz sonra yeniden dene.",
@@ -86,8 +86,8 @@ const copy = {
   en: {
     nav: ["Overview", "Sessions", "Applications", "Activity", "Settings"],
     eyebrow: "LOCAL CONTROL SURFACE",
-    headline: ["Overview", "Sessions", "Applications", "Activity", "Preferences"],
-    subtitle: ["Local token usage and savings.", "Your accounts and local chats, together.", "Connect your coding tools to PennyPinch.", "Keep track of requests and measurements.", "Configure PennyPinch."],
+    headline: ["Overview", "Sessions", "Applications", "Activity", "Settings"],
+    subtitle: ["Local token usage and savings.", "", "Connect your coding tools to PennyPinch.", "", ""],
     engine: "Engine", connection: "Connection", compression: "Compression control",
     noConnection: "Not verified", compressionOff: "Not implemented",
     engineUnavailable: "Unavailable", engineUnknown: "Status unknown", engineStopped: "Stopped",
@@ -101,9 +101,8 @@ const copy = {
     hintUnknown: "The engine state has not been verified yet.", hintUnavailableEngine: "The engine is unavailable in this environment.",
     overviewTitle: "No measurements yet", overviewBody: "PennyPinch is showing local state. Savings will appear when a measurement source is ready.",
     clientsTitle: "No scan performed", clientsBody: "Detected clients will appear here. No installation has been inspected yet.",
-    settingsTitle: "Appearance", settingsBody: "Language and appearance preferences.", theme: "Theme", language: "Language", system: "System", dark: "Dark", light: "Light", turkish: "Türkçe", english: "English",
-    sessionOnly: "These choices apply only to this desktop session.",
-    preferencesLoading: "Loading preferences…", preferencesLoaded: "Preferences loaded.", preferencesSaving: "Saving preferences…", preferencesSaved: "Preferences saved.", preferencesSessionOnly: "Session only; the desktop bridge is unavailable.", preferencesError: "The preference operation could not be completed.", preferencesLoadFailed: "Preferences could not be validated. Saved settings were not changed.", preferencesSaveFailed: "Preferences could not be saved; the previous saved choices were kept.", preferencesRetry: "Read again",
+    settingsTitle: "Appearance", theme: "Theme", language: "Language", system: "System", dark: "Dark", light: "Light", turkish: "Türkçe", english: "English",
+    preferencesLoading: "Loading preferences…", preferencesSaving: "Saving preferences…", preferencesSaved: "Preferences saved.", preferencesSessionOnly: "Preferences apply to this session only.", preferencesLoadFailed: "PennyPinch could not verify preferences. Saved settings stay the same.", preferencesSaveFailed: "PennyPinch could not save preferences. The previous choices stay in effect.", preferencesRetry: "Read again",
     preferenceErrors: {
       validation_failed: "The preference request could not be validated.", unsupported_schema: "Saved preferences could not be read; the file is preserved.",
       environment_blocked: "The preferences store is unavailable in this environment.", busy: "The preferences store is busy. Read it again before retrying.",
@@ -111,7 +110,7 @@ const copy = {
     },
     bridgeUnavailable: "Desktop bridge unavailable", invalidSnapshot: "Local state response could not be validated", snapshotFailed: "Local state could not be read",
     nativeSnapshot: "Local data", refresh: "Refresh status", footer: "Local measurements",
-    loading: "Reading local state", systemTheme: "Follow system preference or choose an appearance.", interfaceLanguage: "Interface language.",
+    loading: "Reading local state",
     commandErrors: {
       validation_failed: "The engine command could not be validated.", unsupported_protocol: "The engine control protocol is unsupported.",
       environment_blocked: "Check PennyPinch's core package, available disk space, and write permission. Then try starting the engine or reopening the app; this message does not identify a specific cause.", busy: "The engine is handling another operation. Try again shortly.",
@@ -143,18 +142,6 @@ function preferenceIssueMessage(issue: PreferenceIssue | null, labels: Labels): 
     return issue.operation === "save" ? labels.preferencesSaveFailed : labels.preferencesLoadFailed;
   }
   return null;
-}
-
-function preferenceStatusLabel(status: PreferenceUiStatus, labels: Labels): string {
-  const values: Record<PreferenceUiStatus, string> = {
-    loading: labels.preferencesLoading,
-    loaded: labels.preferencesLoaded,
-    saving: labels.preferencesSaving,
-    saved: labels.preferencesSaved,
-    error: labels.preferencesError,
-    session_only: labels.preferencesSessionOnly,
-  };
-  return values[status];
 }
 
 function SnapshotNotice({
@@ -210,6 +197,7 @@ export default function App() {
   const [language, setLanguage] = useState<PreferenceLanguage>("en");
   const [preferencesStatus, setPreferencesStatus] = useState<PreferenceUiStatus>("loading");
   const [preferencesIssue, setPreferencesIssue] = useState<PreferenceIssue | null>(null);
+  const [preferenceTarget, setPreferenceTarget] = useState<PreferenceTarget | null>(null);
   const [snapshot, setSnapshot] = useState<RuntimeSnapshot | null>(null);
   const [readIssue, setReadIssue] = useState<SnapshotResult | null>(null);
   const [commandError, setCommandError] = useState<SnapshotErrorEnvelope | null>(null);
@@ -248,6 +236,7 @@ export default function App() {
 
   async function reloadPreferences() {
     const sequence = preferencesSequence.current.nextRead();
+    setPreferenceTarget(null);
     setPreferencesStatus("loading");
     setPreferencesIssue(null);
     const result = await readPreferences();
@@ -270,7 +259,7 @@ export default function App() {
     }
   }
 
-  async function changePreferences(change: Partial<UserPreferences>) {
+  async function changePreferences(change: Partial<UserPreferences>, target: PreferenceTarget) {
     const next: UserPreferences = {
       ...persistedPreferences.current,
       language: change.language ?? language,
@@ -290,6 +279,7 @@ export default function App() {
     preferencesWriteLocked.current = true;
     const sequence = preferencesSequence.current.nextWrite();
     const previous = persistedPreferences.current;
+    setPreferenceTarget(target);
     setPreferencesStatus("saving");
     setPreferencesIssue(null);
     setLanguage(next.language);
@@ -440,11 +430,11 @@ export default function App() {
     language,
     changePreferences,
     preferencesStatus,
+    preferenceTarget,
     preferenceIssueMessage(preferencesIssue, labels),
     reloadPreferences,
     { scale: windowScale, pending: zoomPending, failed: zoomFailed, change: changeWindowScale },
     persistedPreferences.current,
-    (operating) => changePreferences({ operating }),
     onApplicationsBusy,
     `${snapshot?.runtime_generation ?? "none"}:${snapshot?.engine.status ?? "unknown"}:${newVersion === undefined ? "checking" : "checked"}`,
   );
@@ -470,7 +460,7 @@ export default function App() {
 
     <main id="main-content" className="main-panel" tabIndex={-1}>
       <header className="page-header">
-        <div><h1>{headings[screenKey.indexOf(screen)]}</h1><p>{subtitles[screenKey.indexOf(screen)]}</p></div>
+        <div><h1>{headings[screenKey.indexOf(screen)]}</h1>{subtitles[screenKey.indexOf(screen)] && <p>{subtitles[screenKey.indexOf(screen)]}</p>}</div>
         <div className="header-status" aria-live="polite"><Icon name="shield" />{loading ? labels.loading : snapshot ? labels.nativeSnapshot : (language === "tr" ? "Yerel durum" : "Local state")}</div>
       </header>
       <SnapshotNotice readIssue={readIssue} commandError={commandError} engineError={snapshot?.engine.error_code ?? null} onRetry={retrySnapshot} labels={labels} />
@@ -480,12 +470,15 @@ export default function App() {
           onClick={() => navigate("settings")}>{language === "tr" ? "Ayarları aç" : "Open settings"}</button>
       </div>}
       {content}
-      {(screen === "overview" || screen === "applications") && <ProblemNotice
+      {(screen === "overview" || screen === "applications") && <details className="connection-help">
+        <summary>{language === "tr" ? "Bağlantı sorunları" : "Connection help"}</summary>
+        <ProblemNotice
         language={language} disabled={applicationsBusy || pending !== null}
         contextKey={`${recoveryRevision}:${recoveryScanGeneration ?? "none"}:${snapshot?.runtime_generation ?? "none"}:${snapshot?.engine.status ?? "unknown"}:${snapshot?.engine.error_code ?? "none"}`}
         onOpenApplications={() => navigate("applications")}
         onOpenOverview={() => navigate("overview")}
-      />}
+        />
+      </details>}
       <footer className="mobile-footer">{labels.footer}</footer>
     </main>
   </div>;
@@ -495,52 +488,74 @@ function renderSettings(
   labels: Labels,
   theme: PreferenceTheme,
   language: PreferenceLanguage,
-  onPreferencesChange: (change: Partial<UserPreferences>) => void,
+  onPreferencesChange: (change: Partial<UserPreferences>, target: PreferenceTarget) => Promise<void>,
   preferencesStatus: PreferenceUiStatus,
+  preferenceTarget: PreferenceTarget | null,
   preferencesErrorMessage: string | null,
   onPreferencesRetry: () => void,
   zoom: WindowZoomView,
   preferences: UserPreferences,
-  onOperatingSave: (preferences: OperatingPreferences) => Promise<void>,
   onOperatingBusy: (busy: boolean) => void,
   runtimeKey: string,
 ) {
   const preferencesBusy = preferencesStatus === "loading" || preferencesStatus === "saving";
   const preferencesUnavailable = preferencesBusy || preferencesStatus === "error";
   const tipsTitle = language === "tr" ? "Tasarruf ipuçları" : "Savings tips";
+  const zoomLabel = language === "tr" ? "Görünüm ölçeği" : "View scale";
+  function preferenceFeedback(target: PreferenceTarget) {
+    const ownsStatus = (preferenceTarget ?? "appearance") === target;
+    return <>
+      <div className="settings-note" role="status" aria-live="polite">{ownsStatus && (
+        preferencesStatus === "loading" ? labels.preferencesLoading
+          : preferencesStatus === "saving" ? labels.preferencesSaving
+            : preferencesStatus === "saved" ? labels.preferencesSaved
+              : preferencesStatus === "session_only" ? labels.preferencesSessionOnly
+                : null
+      )}</div>
+      {ownsStatus && preferencesStatus === "error" && <div className="notice preference-notice" role="alert">
+        <span>{preferencesErrorMessage ?? labels.preferencesLoadFailed}</span>
+        <button className="text-button" type="button" onClick={onPreferencesRetry}>{labels.preferencesRetry}</button>
+      </div>}
+    </>;
+  }
+
   return <section className="settings-card">
-    <div className="settings-intro"><span className="settings-icon"><Icon name="settings" /></span><div><h2>{labels.settingsTitle}</h2><p>{labels.settingsBody}</p></div></div>
-    <label className="setting-row"><span><strong>{labels.theme}</strong><small>{labels.systemTheme}</small></span>
-      <select aria-label={labels.theme} disabled={preferencesUnavailable} value={theme} onChange={(event) => onPreferencesChange({ theme: event.target.value as PreferenceTheme })}><option value="system">{labels.system}</option><option value="dark">{labels.dark}</option><option value="light">{labels.light}</option></select>
-    </label>
-    <label className="setting-row"><span><strong>{labels.language}</strong><small>{labels.interfaceLanguage}</small></span>
-      <select aria-label={labels.language} disabled={preferencesUnavailable} value={language} onChange={(event) => onPreferencesChange({ language: event.target.value as PreferenceLanguage })}><option value="tr">{labels.turkish}</option><option value="en">{labels.english}</option></select>
-    </label>
-    <label className="setting-row"><span><strong>{language === "tr" ? "Görünüm ölçeği" : "View scale"}</strong><small>{language === "tr" ? "Bu pencere için. Sistem ekran ölçeğini değiştirmez." : "For this window. System display scaling stays the same."}</small></span>
-      <select aria-label={language === "tr" ? "Görünüm ölçeği" : "View scale"} value={zoom.scale} disabled={zoom.pending || !windowZoomClient.available()}
-        onChange={event => zoom.change(Number(event.target.value) as WindowScale)}>
-        <option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option>
-      </select>
-    </label>
-    <label className="setting-row">
-      <span><strong>{tipsTitle}</strong>
-        <small id="savings-tips-help">{language === "tr"
-          ? "Girdiler arttığında veya sıkıştırma yavaşladığında Genel bakış’ta yerel ölçümlere dayalı ipuçları gösterir. Ayar değişikliklerini sen yaparsın."
-          : "Show tips in Overview when local measurements flag things like more input tokens or slower compression. You choose what to change."}</small></span>
-      <input type="checkbox" aria-label={tipsTitle} aria-describedby="savings-tips-help"
-        checked={preferences.show_recommendations} disabled={preferencesUnavailable || preferencesStatus === "session_only"}
-        onChange={event => onPreferencesChange({ show_recommendations: event.target.checked })} />
-    </label>
-    {zoom.failed && <p className="settings-note" role="alert">{language === "tr" ? "Pencere ölçeği değiştirilemedi. Yeniden deneyebilirsin." : "The window scale could not be changed. Try again."}</p>}
-    <div className="settings-note" role="status" aria-live="polite">{preferenceStatusLabel(preferencesStatus, labels)}</div>
-    {preferencesStatus === "error" && <div className="notice preference-notice" role="alert">
-      <span>{preferencesErrorMessage ?? labels.preferencesLoadFailed}</span>
-      <button className="text-button" disabled={preferencesBusy} onClick={onPreferencesRetry}>{labels.preferencesRetry}</button>
-    </div>}
-    <Learn language={language} experimental={preferences.experimental_rules}
-      preferencesReady={preferencesStatus === "loaded" || preferencesStatus === "saved"}
-      onExperimentalChange={enabled => onPreferencesChange({ experimental_rules: enabled })} />
-    <Settings language={language} preferences={preferences.operating} status={preferencesStatus} onSave={onOperatingSave} onBusyChange={onOperatingBusy} />
-    <Updates language={language} runtimeKey={runtimeKey} />
+    <section className="settings-group" aria-labelledby="appearance-title">
+      <h2 id="appearance-title">{labels.settingsTitle}</h2>
+      <label className="setting-row"><strong>{labels.theme}</strong>
+        <select disabled={preferencesUnavailable} value={theme} onChange={(event) => void onPreferencesChange({ theme: event.target.value as PreferenceTheme }, "appearance")}><option value="system">{labels.system}</option><option value="dark">{labels.dark}</option><option value="light">{labels.light}</option></select>
+      </label>
+      <label className="setting-row"><strong>{labels.language}</strong>
+        <select disabled={preferencesUnavailable} value={language} onChange={(event) => void onPreferencesChange({ language: event.target.value as PreferenceLanguage }, "appearance")}><option value="tr">{labels.turkish}</option><option value="en">{labels.english}</option></select>
+      </label>
+      <label className="setting-row"><strong>{zoomLabel}</strong>
+        <select aria-describedby={zoom.failed ? "view-scale-error" : undefined} value={zoom.scale} disabled={zoom.pending || !windowZoomClient.available()}
+          onChange={event => zoom.change(Number(event.target.value) as WindowScale)}>
+          <option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option>
+        </select>
+      </label>
+      {zoom.failed && <p id="view-scale-error" className="settings-note" role="alert">{language === "tr" ? "Pencere ölçeği değiştirilemedi. Yeniden dene." : "PennyPinch could not change the view scale. Try again."}</p>}
+      {preferenceFeedback("appearance")}
+    </section>
+    <Settings language={language} preferences={preferences.operating} status={preferencesStatus}
+      onSave={(operating, field) => onPreferencesChange({ operating }, field)}
+      feedback={preferenceFeedback} onBusyChange={onOperatingBusy}
+      data={<>
+        <label className="setting-row">
+          <span><strong>{tipsTitle}</strong>
+            <small id="savings-tips-help">{language === "tr"
+              ? "Genel bakış’ta yerel ölçümlere dayalı ipuçları gösterir."
+              : "Show tips in Overview based on local measurements."}</small></span>
+          <input type="checkbox" aria-label={tipsTitle} aria-describedby="savings-tips-help"
+            checked={preferences.show_recommendations} disabled={preferencesUnavailable || preferencesStatus === "session_only"}
+            onChange={event => void onPreferencesChange({ show_recommendations: event.target.checked }, "tips")} />
+        </label>
+        {preferenceFeedback("tips")}
+      </>}
+      updates={<Updates language={language} runtimeKey={runtimeKey} />}
+      advanced={<Learn language={language} experimental={preferences.experimental_rules}
+        preferencesReady={preferencesStatus === "loaded" || preferencesStatus === "saved"}
+        feedback={preferenceFeedback("learn")}
+        onExperimentalChange={enabled => void onPreferencesChange({ experimental_rules: enabled }, "learn")} />} />
   </section>;
 }

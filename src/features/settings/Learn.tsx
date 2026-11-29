@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PreferenceLanguage } from "../../lib/preferences";
 
 const copy = {
@@ -212,14 +212,15 @@ function Preview({ language, experimental = false, enabled = true }: {
     </div>;
 }
 
-export function Learn({ language, experimental, preferencesReady, onExperimentalChange }: {
+export function Learn({ language, experimental, preferencesReady, feedback, onExperimentalChange }: {
   language: PreferenceLanguage;
   experimental: boolean;
   preferencesReady: boolean;
+  feedback: ReactNode;
   onExperimentalChange: (enabled: boolean) => void;
 }) {
   const text = copy[language];
-  return <details className="operating-settings__advanced learn-settings">
+  return <><details className="operating-settings__advanced learn-settings">
     <summary>{text.title}</summary>
     <div className="learn-settings__intro">
       <p className="operating-settings__help">{text.body}</p>
@@ -235,5 +236,5 @@ export function Learn({ language, experimental, preferencesReady, onExperimental
       </label>
       {experimental && <Preview language={language} experimental enabled={preferencesReady} />}
     </section>
-  </details>;
+  </details>{feedback}</>;
 }

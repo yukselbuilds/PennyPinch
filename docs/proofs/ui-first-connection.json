@@ -1,0 +1,111 @@
+{
+  "browser": {
+    "accessibility_audits": 106,
+    "languages": [
+      "tr",
+      "en"
+    ],
+    "open_code": [
+      "start engine",
+      "review provider routes",
+      "approve",
+      "saved connection",
+      "wait for request"
+    ],
+    "playwright_cases": 15,
+    "scope": "Real frontend with isolated desktop IPC",
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "violations": 0
+  },
+  "limits": {
+    "development_token_savings": "unmeasured",
+    "model_requests": 0,
+    "native_apply": "not_tested",
+    "production_release": "not_tested"
+  },
+  "local_gate": {
+    "checks": {
+      "app-tests": {
+        "exit": 0,
+        "seconds": 2.467,
+        "summary": [
+          "\u2139 tests 228",
+          "\u2139 pass 228",
+          "\u2139 fail 0"
+        ]
+      },
+      "frontend-build": {
+        "exit": 0,
+        "seconds": 3.303,
+        "summary": []
+      },
+      "native-build": {
+        "exit": 0,
+        "seconds": 17.094,
+        "summary": []
+      },
+      "rust-format": {
+        "exit": 0,
+        "seconds": 2.597,
+        "summary": []
+      },
+      "rust-tests": {
+        "exit": 0,
+        "seconds": 26.21,
+        "summary": [
+          "test result: ok. 484 passed; 0 failed; 25 ignored; 0 measured; 0 filtered out; finished in 24.38s"
+        ]
+      }
+    },
+    "environment": {
+      "cargo": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "node": "v25.2.1",
+      "pnpm": "11.25.0",
+      "rust": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    },
+    "source_test_config_inputs": 453
+  },
+  "native": {
+    "checks": [
+      {
+        "css_width": 1280,
+        "dialog_and_actions_within_viewport": true,
+        "escape_closed": true,
+        "scale": 1
+      },
+      {
+        "css_width": 853,
+        "dialog_and_actions_within_viewport": true,
+        "escape_closed": true,
+        "scale": 1.5
+      }
+    ],
+    "normal_exit": true,
+    "original_development_state_restored": true,
+    "os": "Windows 10 22H2 x64",
+    "scope": "Embedded development app"
+  },
+  "source_sha256": {
+    "src/App.tsx": "3f1f678679048c4d817c28ca76fc8447348aa0f78fd50cfc971b6bdeea093101",
+    "src/features/integrations/Applications.tsx": "5e26bb8e111857f3d4c1d6f5e66d2eab8ba36d754e30abb96ac71ea9bb882fd4",
+    "src/features/integrations/ClaudeScopeSection.tsx": "71c89799537ffe4629809c970970a7e0e05b60f65bbbe89578851d69a19259e2",
+    "src/features/integrations/ConnectDialog.tsx": "4d726cff3e83856d7c44b2ce7ea0cab28ac2d30702eac52207ecbb475c98f9ee",
+    "src/features/overview/Overview.tsx": "467395f3065f80e3df56b68f28524ccf1bfec6115f69ce2ccccaa2f5921fdb63",
+    "src/features/overview/overview.css": "55db31705fbeff0bb700dbec1b5be9adeba28b1d751f7a5ba64ad3c56b8fe9db",
+    "src/styles.css": "55542b6d20ecd94e12161ba6d0e24c13464710b54887a1427a49d79212a65335",
+    "tests/e2e/accessibility.spec.ts": "4ab4764f22f9093a780ce54de57e49bc61026dad859164ce50408478f72937fb",
+    "tests/fixtures/desktop.tsx": "f942305e392b126267d831635eb4d916acb11e0731b8674ce2fbfe12871f25e1",
+    "tests/fixtures/desktopTransport.ts": "7cefaac47b2f1261d8831307c720fccff079b6fd45cc0fd8778294343fa850e1"
+  },
+  "status": "pass",
+  "task": "UX004 first connection",
+  "verification_record_sha256": {
+    "browser": "fa4d9b2011bc90b9257296bd54bcac1adcd0eb0f51798ce08ea8ba120777b0cb",
+    "local_gate": "8f5e3abb1bb8bdcde7c21efb52efc54a8aa3c25d372929ed3c475067622ef6c3",
+    "native": "d01268c49bd1a896f67adf8308b32bc1e0fa388e455027bb3fc55639df29111a"
+  },
+  "verified_on": "2026-11-29"
+}

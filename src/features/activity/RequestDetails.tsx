@@ -5,9 +5,10 @@ import type {
   ActivityMeasurementDetail,
   ActivityState,
 } from "../../lib/activity";
-import { formatMetricNumber, formatMetricPercent } from "../../lib/metrics";
+import { formatMetricNumber } from "../../lib/metrics";
 import type { MetricPeriod } from "../../lib/metrics";
 import type { PreferenceLanguage } from "../../lib/preferences";
+import { InputChange, requestComparison } from "./InputChange";
 
 interface RequestDetailsProps {
   language: PreferenceLanguage;
@@ -35,7 +36,7 @@ const copy = {
     conflict: "Atıf çakışması", metadataConflict:"İstek bilgileri çakıştı", sourceScope:"Cache bildirimi sağlayıcı indirimi kanıtı değildir. Hata bildirilmemesi başarı anlamına gelmez.", metadata: "İstek bilgileri", total: "Toplam süre", optimization: "İyileştirme süresi",
     firstToken: "İlk token süresi", cache: "Kaynak cache bildirimi", transforms: "Dönüşüm sayısı", hit: "Vuruş bildirildi",
     noHit: "Vuruş bildirilmedi", unknown: "Bilinmiyor", optimizers: "Kayıtlı optimizer etiketleri; tüm ayarların etkin olduğunu göstermez.",
-    reduction: "azalma", increase: "artış", unchanged: "değişim yok",
+    inputSummary: "Girdi tokenları", tokenChange: "Token değişimi",
     measurements: "Ölçüm ayrıntıları", via: "Gözlem kaynağı", status: "Durum", before: "Önce", after: "Sonra",
     basis: "Temel", local: "Yerel tahmin", tokenizer: "Sağlayıcı tokenizer’ı", component: "Bileşen",
     eligible: "Ana metriğe uygun", yes: "Evet", no: "Hayır", providerUsage: "Sağlayıcı bildirimi", input: "Toplam girdi",
@@ -65,7 +66,7 @@ const copy = {
     conflict: "Attribution conflict", metadataConflict:"Request metadata conflict", sourceScope:"A cache report does not prove a provider discount. No error reported does not establish success.", metadata: "Request metadata", total: "Total time", optimization: "Optimization time",
     firstToken: "First-token time", cache: "Source cache report", transforms: "Transform count", hit: "Hit reported",
     noHit: "No hit reported", unknown: "Unknown", optimizers: "Recorded optimizer labels; this does not show that all settings are active.",
-    reduction: "reduction", increase: "increase", unchanged: "no change",
+    inputSummary: "Input tokens", tokenChange: "Token change",
     measurements: "Measurement details", via: "Observed via", status: "Status", before: "Before", after: "After",
     basis: "Basis", local: "Local estimate", tokenizer: "Provider tokenizer", component: "Component",
     eligible: "Eligible for main metric", yes: "Yes", no: "No", providerUsage: "Provider report", input: "Total input",
@@ -112,9 +113,6 @@ function DetailMeasurement({ row, language, text }: { row: ActivityMeasurementDe
     const basis = value.basis_kind === "local_estimate" ? text.local : value.basis_kind === "provider_tokenizer" ? text.tokenizer : text.unknown;
     return `${formatMetricNumber(value.tokens, language)} · ${basis}${value.basis_id ? ` · ${value.basis_id.slice(0, 8)}` : ""} · ${text.components[value.component]}`;
   };
-  const saved = row.saved_tokens === null ? "—" : `${formatMetricNumber(Math.abs(row.saved_tokens), language)} ${row.saved_tokens > 0 ? text.reduction : row.saved_tokens < 0 ? text.increase : text.unchanged}`;
-  const percent = formatMetricPercent(row.saved_percent === null ? null : Math.abs(row.saved_percent), language);
-
   return (
     <li className="activity__measurement">
       <div className="activity__measurement-heading">
@@ -126,7 +124,8 @@ function DetailMeasurement({ row, language, text }: { row: ActivityMeasurementDe
         <div><dt>{text.before}</dt><dd>{reading(row.before)}</dd></div>
         <div><dt>{text.after}</dt><dd>{reading(row.after)}</dd></div>
         <div><dt>{text.eligible}</dt><dd>{row.main_metric_eligible ? text.yes : text.no}</dd></div>
-        <div><dt>{text.input}</dt><dd>{saved} · {percent}</dd></div>
+        <div><dt>{text.tokenChange}</dt><dd><InputChange language={language}
+          comparison={row.status === "measured" ? row : null} conflict={row.status === "conflict"} /></dd></div>
         <div>
           <dt>{text.providerUsage}</dt>
           <dd>
@@ -151,6 +150,7 @@ export function RequestDetails({ language, period, selectedId, detail, onClose }
   const current = detail.kind === "ready" && detail.snapshot.data.row.origin_id === selectedId
     && detail.snapshot.data.period === period ? detail.snapshot : null;
   const row = current?.data.row;
+  const comparison = row ? requestComparison(row) : null;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -188,6 +188,15 @@ export function RequestDetails({ language, period, selectedId, detail, onClose }
           {row.identity.conflicted && <span className="activity__field-error">{text.conflict}</span>}
           {row.metadata.conflicted && <span className="activity__field-error">{text.metadataConflict}</span>}
           <span>{text.time}: {timeText(row.timestamp_utc, language)}</span>
+        </section>
+
+        <section className="activity__detail-section" aria-labelledby="activity-input-summary">
+          <h3 id="activity-input-summary">{text.inputSummary}</h3>
+          <InputChange language={language} comparison={comparison} conflict={row.measurement === "conflict"} />
+          {comparison && <dl className="activity__detail-grid activity__input-counts">
+            <div><dt>{text.before}</dt><dd>{formatMetricNumber(comparison.before_tokens, language)}</dd></div>
+            <div><dt>{text.after}</dt><dd>{formatMetricNumber(comparison.after_tokens, language)}</dd></div>
+          </dl>}
         </section>
 
         <section className="activity__detail-section">

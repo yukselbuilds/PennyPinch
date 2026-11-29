@@ -17,11 +17,9 @@
 }
 
 .accounts__header > div { min-width: 0; }
-.accounts__eyebrow { margin: 0 0 5px; color: var(--accent); font-size: 11px; font-weight: 650; letter-spacing: 1.1px; }
 .accounts__header h2 { margin: 0; font-size: 18px; font-weight: 570; letter-spacing: -.3px; }
 .accounts__intro { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .accounts__refresh { flex: 0 0 auto; }
-.accounts__environment { margin: 12px 0 0; color: var(--quiet); font-size: 12px; line-height: 1.5; }
 
 .accounts__notice,
 .accounts__flow {
@@ -52,7 +50,9 @@
 .accounts__state--unknown { color: var(--warning); }
 .accounts__installation { display: grid; grid-template-columns: auto minmax(180px, 1fr); align-items: center; gap: 9px; max-width: 540px; margin-top: 8px; color: var(--quiet); font-size: 12px; }
 .accounts__installation select { min-width: 0; min-height: 36px; padding: 6px 30px 6px 9px; color: var(--text); background: var(--surface-soft); border: 1px solid var(--border); border-radius: 7px; font: inherit; }
-.accounts__candidate { margin: 7px 0 0; color: var(--quiet); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.accounts__scope { margin: 4px 0 0; color: var(--quiet); font-size: 12px; line-height: 1.45; }
+.accounts__details { margin-top: 7px; }
+.accounts__details summary { width: fit-content; color: var(--muted); font-size: 12px; cursor: pointer; }
 .accounts__metadata { display: grid; gap: 3px; margin-top: 7px; color: var(--quiet); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 .accounts__row-error { margin: 7px 0 0; color: var(--warning); font-size: 12px; line-height: 1.45; }
 .accounts__row-action { display: flex; justify-content: flex-end; min-width: 128px; }

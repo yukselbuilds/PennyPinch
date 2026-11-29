@@ -41,11 +41,16 @@ test('sessions and accounts stay distinct; unknown scope is not zero',async({pag
   await expect(visibleRecords.nth(1)).toContainText(language==='tr'?'Alt ajan':'Subagent');
   await expect(screen.locator('.sessions__scope-row.is-unknown')).toHaveCount(2);
   await expect(screen.locator('.sessions__scope-row.is-unknown .sessions__scope-value')).toHaveText(Array(2).fill(language==='tr'?'Bilinmiyor':'Unknown'));
+  await expect(screen.locator('.sessions__scope-profile')).toHaveText(language==='tr'?'Geçerli komut satırı profili':'Current command-line profile');
+  await expect(screen.locator('.sessions__scope-row.is-unknown .sessions__scope-reason')).toHaveCount(2);
   const history=await fixture(page,'history');expect(history.filter((c:any)=>c.operation==='read')).toHaveLength(1);
   expect(await screen.locator('.sessions__previous').getAttribute('open')).toBeNull();
   const storedRecord=screen.locator('.sessions__previous .sessions__record');await expect(storedRecord).toHaveCount(1);await expect(storedRecord).toBeHidden();
   await screen.locator('.sessions__previous summary').click();await expect(storedRecord).toBeVisible();await expect(visibleRecords).toHaveCount(3);
-  await expect(screen).toContainText(language==='tr'?'Son trafik ve sohbet tasarrufu bilinmiyor':'Last traffic and chat savings are unknown');
+  const privacy=screen.locator('.sessions__privacy');await expect(privacy).toBeHidden();
+  await screen.getByText(language==='tr'?'Kapsam ve gizlilik':'Scope and privacy',{exact:true}).click();
+  await expect(privacy).toBeVisible();
+  await expect(privacy).toContainText(language==='tr'?'Son trafik ve sohbet tasarrufu bilinmiyor':'Last traffic and chat savings are unknown');
   await expect(screen).not.toContainText(/(?:\d+(?:[.,]\d+)?\s*%|[$€£]\s*\d)/);
   await expect(screen.locator('.overview__percent')).toHaveCount(0);await audit(page,`${language}-${theme}-sessions-stored`);
   for(const width of [683,512]){
@@ -55,9 +60,9 @@ test('sessions and accounts stay distinct; unknown scope is not zero',async({pag
    }
   }
   const shell=page.locator('.sessions-screen');
-  await shell.getByRole('button',{name:language==='tr'?'Hesaplar':'Accounts',exact:true}).click();
+  await shell.getByRole('button',{name:language==='tr'?'Yerel girişler':'Local sign-ins',exact:true}).click();
   await expect(page.locator('.accounts')).toBeVisible();await expect(page.locator('.sessions')).toHaveCount(0);await audit(page,`${language}-${theme}-accounts-tab`);
-  await shell.getByRole('button',{name:language==='tr'?'Sohbetler':'Chats',exact:true}).click();await expect(page.locator('.sessions__record:visible')).toHaveCount(2);
+  await shell.getByRole('button',{name:language==='tr'?'Yerel sohbetler':'Local chats',exact:true}).click();await expect(page.locator('.sessions__record:visible')).toHaveCount(2);
  }
 });
 
@@ -67,7 +72,7 @@ test('empty snapshot separates observed zero from unknown clients',async({page})
  await expect(screen.locator('.sessions__scope-row').first()).toContainText('0 loaded');
  const unknownScopeText=(await screen.locator('.sessions__scope-row.is-unknown').allTextContents()).join(' ');
  expect(unknownScopeText).not.toMatch(/0 loaded/);
- await expect(screen.locator('.sessions__empty')).toContainText('does not mean no sessions exist');await audit(page,'empty-unknown');
+ await expect(screen.locator('.sessions__empty')).toContainText('No open chats are visible in this scan.');await audit(page,'empty-unknown');
 });
 
 test('opening Codex needs confirmation and sends one fixed open operation',async({page})=>{
@@ -106,7 +111,7 @@ test('a failed refresh clears the previous live session claims',async({page})=>{
  await screen.getByRole('button',{name:'Durumu yenile',exact:true}).click();
  await expect(screen.getByRole('alert')).toContainText('Oturum bilgisi alınamadı');
  await expect(screen.locator('.sessions__notice--warning')).toBeVisible();await expect(screen.locator('.sessions__record')).toHaveCount(0);
- await expect(screen.locator('.sessions__scope-name')).toHaveText(['Codex · geçerli profil','Claude Code','OpenCode']);
+ await expect(screen.locator('.sessions__scope-name')).toHaveText(['Codex','Claude Code','OpenCode']);
  await expect(screen.getByRole('button',{name:'Codex sohbet merkezini aç',exact:true})).toBeDisabled();
 });
 

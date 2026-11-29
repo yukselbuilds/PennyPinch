@@ -43,8 +43,6 @@ type Copy = {
   noResult: string;
   detected: string;
   notFound: string;
-  found: string;
-  installationSummary: string;
   unknownVersion: string;
   recordLabel: string;
   trafficUnknown: string;
@@ -57,6 +55,7 @@ type Copy = {
   source: string;
   fileNames: string;
   connect: string;
+  details: string;
   addFile: string;
   selectingFile: string;
   actionUnavailable: string;
@@ -67,7 +66,7 @@ type Copy = {
 
 const copy: Record<PreferenceLanguage, Copy> = {
   tr: {
-    intro: "PennyPinch yalnızca sınırlı yerel konumları tarar. Bulunmaması, istemcinin desteklenmediği anlamına gelmez.",
+    intro: "Kullandığın uygulamayı seç.",
     scan: "Taramayı başlat", scanning: "Taranıyor…", scanAgain: "Yeniden tara", loading: "Yerel kurulumlar kontrol ediliyor…",
     desktopRequired: "İstemci keşfi masaüstü uygulamasında kullanılabilir.",
     unavailableTitle: "Masaüstü bağlantısı gerekli", unavailableBody: "Bu önizleme yerel kurulumları taramaz ve istemci sonucu göstermez.",
@@ -83,13 +82,13 @@ const copy: Record<PreferenceLanguage, Copy> = {
     pickerInvalid: "Yanıt doğrulanamadı. İstemciye ait komut dosyasını yerel sabit diskten seç.",
     fileGuide: "Kabul edilen dosya adları: {files}. Yerel sabit diskten bir dosya seç.",
     notScanned: "Tarama henüz tamamlanmadı.", noResult: "Sonuç alınamadı", detected: "Kurulum bulundu",
-    notFound: "Bilinen konumlarda bulunamadı", found: "Bulunan kurulumlar", installationSummary: "{count} kurulum", unknownVersion: "Sürüm bilinmiyor",
+    notFound: "Bu taramada bulunamadı", unknownVersion: "Sürüm bilinmiyor",
     recordLabel: "PennyPinch ayar kaydı",
     trafficUnknown: "Kayıt, çalışan ayarın kullanıldığını göstermez; trafik doğrulanmadı.",
-    recordStates: { loading: "Okunuyor…", active: "Etkin kayıt", released: "Geri alınmış", none: "Etkin kayıt yok", unknown: "Durum bilinmiyor" },
+    recordStates: { loading: "Kontrol ediliyor…", active: "Bağlantı kaydedildi", released: "Bağlantı kaldırıldı", none: "Bağlantı kurulmadı", unknown: "Durum bilinmiyor" },
     refreshRecords: "Kayıtları yenile", refreshingRecords: "Kayıtlar okunuyor…", advanced: "Gelişmiş ayrıntılar",
     installationDetails: "Kurulum ayrıntıları", version: "Sürüm", source: "Kaynak", fileNames: "Kabul edilen dosya adları",
-    connect: "Bağlantıyı yönet", addFile: "Dosyadan ekle",
+    connect: "Bağla", details: "Bağlantı ayrıntıları", addFile: "Dosyadan ekle",
     selectingFile: "Dosya seçiliyor…", actionUnavailable: "Bu işlem henüz kullanılamıyor.",
     trCli: "Komut satırı", trDesktop: "Masaüstü",
     sources: {
@@ -98,7 +97,7 @@ const copy: Record<PreferenceLanguage, Copy> = {
     },
   },
   en: {
-    intro: "PennyPinch scans a limited set of local locations. An installation not found here does not mean the client is unsupported.",
+    intro: "Choose the application you use.",
     scan: "Scan for clients", scanning: "Scanning…", scanAgain: "Scan again", loading: "Checking local installations…",
     desktopRequired: "Client discovery is available in the desktop app.",
     unavailableTitle: "Desktop app required", unavailableBody: "This preview does not scan local installations or show client results.",
@@ -114,13 +113,13 @@ const copy: Record<PreferenceLanguage, Copy> = {
     pickerInvalid: "The response could not be validated. Choose the client command file from a local fixed drive.",
     fileGuide: "Accepted file names: {files}. Choose a file on a local fixed drive.",
     notScanned: "The scan has not completed yet.", noResult: "No result available", detected: "Installation found",
-    notFound: "Not found in known locations", found: "Detected installations", installationSummary: "{count} installations", unknownVersion: "Version unknown",
+    notFound: "Not found in this scan", unknownVersion: "Version unknown",
     recordLabel: "PennyPinch settings record",
     trafficUnknown: "The record does not show that a running setting is in use; traffic is not verified.",
-    recordStates: { loading: "Reading…", active: "Active record", released: "Undone", none: "No active record", unknown: "Status unknown" },
+    recordStates: { loading: "Checking…", active: "Connection saved", released: "Connection removed", none: "Not connected", unknown: "Status unknown" },
     refreshRecords: "Refresh records", refreshingRecords: "Reading records…", advanced: "Advanced details",
     installationDetails: "Installation details", version: "Version", source: "Source", fileNames: "Accepted file names",
-    connect: "Manage connection", addFile: "Add from file",
+    connect: "Connect", details: "Connection details", addFile: "Add from file",
     selectingFile: "Selecting file…", actionUnavailable: "This action is not available yet.",
     trCli: "Command line", trDesktop: "Desktop",
     sources: {
@@ -331,19 +330,12 @@ export function Applications({ language, requestedClient, onBusyChange, onDiscov
 
   return <section className="applications" aria-label={language === "tr" ? "İstemci keşfi" : "Client discovery"}>
     <div className="applications-toolbar">
-      <div>
-        <div className="panel-kicker">{language === "tr" ? "YEREL KEŞİF" : "LOCAL DISCOVERY"}</div>
-        <p className="applications-intro">{text.intro}</p>
-      </div>
+      <p className="applications-intro">{text.intro}</p>
       <div className="applications-toolbar__actions">
         <button className="button applications-scan" type="button" onClick={() => void scanAgain()}
           disabled={!isDiscoveryAvailable() || surfaceBusy}
           aria-label={scanning ? (refreshing ? text.scanning : text.loading) : snapshot ? text.scanAgain : text.scan}>
           <span aria-hidden="true">⌕</span>{scanning ? (refreshing ? text.scanning : text.loading) : snapshot ? text.scanAgain : text.scan}
-        </button>
-        <button className="button" type="button" disabled={!isDiscoveryAvailable() || surfaceBusy}
-          onClick={() => void refreshOwnershipRecords()}>
-          {ownershipRefreshing ? text.refreshingRecords : text.refreshRecords}
         </button>
       </div>
     </div>
@@ -372,9 +364,6 @@ export function Applications({ language, requestedClient, onBusyChange, onDiscov
       </div>
     </div>}
 
-    {snapshot?.status === "partial" && <div className="applications-scope" role="note">
-      <span className="applications-scope__mark" aria-hidden="true">i</span>{text.partialScope}
-    </div>}
 
     {snapshot?.status === "not_scanned" && <div className="applications-notice" role="status">{text.notScanned}</div>}
 
@@ -398,14 +387,19 @@ export function Applications({ language, requestedClient, onBusyChange, onDiscov
       })}
     </div>
 
-    {snapshot?.status === "partial" && snapshot.installations.some((item) => item.client_kind === "codex") && <details
+    {snapshot?.status === "partial" && <details
       className="applications-advanced" onToggle={(event) => {
         const open = event.currentTarget.open;
         if (open) setAdvancedVisited(true);
         setAdvancedOpen(open);
       }}>
       <summary>{text.advanced}</summary>
-      {advancedVisited && <ConnectionStatus
+      <p>{text.partialScope}</p>
+      <button className="button" type="button" disabled={!isDiscoveryAvailable() || surfaceBusy}
+        onClick={() => void refreshOwnershipRecords()}>
+        {ownershipRefreshing ? text.refreshingRecords : text.refreshRecords}
+      </button>
+      {advancedVisited && snapshot.installations.some((item) => item.client_kind === "codex") && <ConnectionStatus
         key={`${snapshot.scan_generation}:${snapshot.installations.filter((item) => item.client_kind === "codex").map((item) => `${item.installation_id}-${item.surface}-${item.version ?? "unknown"}`).join(",")}`}
         language={language}
         installations={snapshot.installations.filter((item) => item.client_kind === "codex")}
@@ -426,11 +420,6 @@ export function Applications({ language, requestedClient, onBusyChange, onDiscov
       onClose={closeConnectionPreview}
     />}
 
-    <div className="applications-footer" role="status" aria-live="polite">
-      <span className={`applications-status-dot ${snapshot ? "is-scanned" : ""}`} aria-hidden="true" />
-      {state.kind === "unavailable" ? text.desktopRequired : snapshot ? `${text.found}: ${snapshot.installations.length}` :
-        state.kind === "error" ? text.readFailed : selectingClient ? text.selectingFile : text.loading}
-    </div>
   </section>;
 }
 
@@ -455,31 +444,28 @@ function ClientCard({
   onAddFile: (clientKind: ClientKind) => void;
   onConnect: (clientKind: ClientKind) => void;
 }) {
-  const status = state === "detected" ? text.detected : state === "not_found" ? text.notFound :
+  const saved = ownershipState === "active";
+  const status = state === "detected" ? (saved ? text.recordStates.active : text.detected) : state === "not_found" ? text.notFound :
     state === "unavailable" ? text.desktopRequired : state === "unknown" ? text.noResult : text.loading;
   const fileGuide = text.fileGuide.replace("{files}", commandFileNames[client.kind]);
   const connectDisabled = mutationPending || !isDiscoveryAvailable();
+  const addFile = <button className="button" type="button" disabled={connectDisabled}
+    aria-label={`${text.addFile}: ${client.title}`} onClick={() => onAddFile(client.kind)}>
+    {selectingFile ? text.selectingFile : text.addFile}
+  </button>;
   return <article role="listitem" className={`application-card ${state === "detected" ? "is-detected" : ""}`}>
     <header className="application-card__header">
       <span className={`application-mark application-mark--${client.kind}`} aria-hidden="true"><Icon name={client.kind === "codex" ? "terminal" : client.kind === "claude_code" ? "asterisk" : "code"}/></span>
-      <div className="application-card__heading"><h2>{client.title}</h2><span className={`application-card__status ${state === "detected" ? "is-detected" : ""}`}>{status}</span></div>
+      <div className="application-card__heading"><h2>{client.title}</h2><span className={`application-card__status ${saved ? "is-detected" : ""}`} role="status">{status}</span></div>
+      <div className="application-card__actions">
+        {state === "detected" || saved
+          ? <button className={`button ${saved ? "" : "button-primary"}`} type="button" disabled={connectDisabled}
+            title={connectDisabled ? text.actionUnavailable : undefined} onClick={() => onConnect(client.kind)}>
+            {saved ? text.details : text.connect}
+          </button>
+          : !["pending", "unavailable"].includes(state) && addFile}
+      </div>
     </header>
-    {state === "detected" ? <ul className="application-installations">
-      <li>
-        <div className="application-installation__top">
-          <span>{text.installationSummary.replace("{count}", String(found.length))}</span>
-          <span className="application-version">{Array.from(new Set(found.map((installation) => installation.surface)))
-            .map((surface) => surface === "desktop" ? text.trDesktop : text.trCli).join(", ")}</span>
-        </div>
-      </li>
-    </ul> : <p className="application-card__empty">
-      {state === "not_found" ? text.notFound : state === "unavailable" ? text.unavailableBody :
-        state === "unknown" ? text.noResult : text.loading}
-    </p>}
-    <div className="application-record" role="status">
-      <span>{text.recordLabel}: {text.recordStates[ownershipState]}</span>
-      <small>{text.trafficUnknown}</small>
-    </div>
     <details className="application-card__details">
       <summary>{text.installationDetails}</summary>
       {found.length > 0 && <ul className="application-card__metadata">{found.map((installation) => <li key={installation.installation_id}>
@@ -487,20 +473,11 @@ function ClientCard({
         <span>{text.version}: {installation.version ?? text.unknownVersion}</span>
         <span>{text.source}: {text.sources[installation.source]}</span>
       </li>)}</ul>}
+      <p>{text.recordLabel}: {text.recordStates[ownershipState]}. {text.trafficUnknown}</p>
       <p>{text.sessionOnly}</p>
       <p>{text.fileNames}: {fileGuide}</p>
+      {(state === "detected" || saved) && addFile}
     </details>
-    <div className="application-card__actions">
-      <button className="button button-primary" type="button" disabled={connectDisabled} title={connectDisabled ? text.actionUnavailable : undefined} onClick={() => onConnect(client.kind)}>{text.connect}</button>
-      <button
-        className="button"
-        type="button"
-        disabled={!isDiscoveryAvailable() || mutationPending}
-        title={text.addFile}
-        aria-label={`${text.addFile}: ${client.title}`}
-        onClick={() => onAddFile(client.kind)}
-      >{selectingFile ? text.selectingFile : text.addFile}</button>
-    </div>
   </article>;
 }
 

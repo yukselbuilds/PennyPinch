@@ -1,0 +1,148 @@
+{
+  "browser": {
+    "accessibility_audits": 22,
+    "languages": [
+      "en",
+      "tr"
+    ],
+    "playwright_cases": 9,
+    "scenarios": [
+      "Observed zero and unknown client scope",
+      "Local profile and desktop installation labels",
+      "Collapsed privacy and record details",
+      "Keyboard focus and sign-in consent",
+      "Refresh failure and stale data"
+    ],
+    "scope": "Frontend with isolated IPC and account fixtures",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "violations": 0
+  },
+  "limits": {
+    "development_token_savings": "unmeasured",
+    "live_provider_access": "not_tested",
+    "model_requests": 0,
+    "production_release": "not_tested"
+  },
+  "local_gate": {
+    "checks": [
+      {
+        "command": [
+          "pnpm.cmd",
+          "test:app"
+        ],
+        "exit_code": 0,
+        "seconds": 1.59,
+        "summary": [
+          "\u2139 tests 228",
+          "\u2139 pass 228",
+          "\u2139 fail 0"
+        ]
+      },
+      {
+        "command": [
+          "pnpm.cmd",
+          "build"
+        ],
+        "exit_code": 0,
+        "seconds": 2.35,
+        "summary": []
+      },
+      {
+        "command": [
+          "cargo",
+          "fmt",
+          "--manifest-path",
+          "src-tauri/Cargo.toml",
+          "--",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 2.13,
+        "summary": []
+      },
+      {
+        "command": [
+          "cargo",
+          "build",
+          "--offline",
+          "--manifest-path",
+          "src-tauri/Cargo.toml",
+          "--features",
+          "custom-protocol"
+        ],
+        "exit_code": 0,
+        "seconds": 10.03,
+        "summary": []
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--offline",
+          "--manifest-path",
+          "src-tauri/Cargo.toml",
+          "--",
+          "--test-threads=1"
+        ],
+        "exit_code": 0,
+        "seconds": 21.53,
+        "summary": [
+          "test result: ok. 484 passed; 0 failed; 25 ignored; 0 measured; 0 filtered out; finished in 19.74s"
+        ]
+      }
+    ],
+    "environment": {
+      "cargo": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "node": "v25.2.1",
+      "pnpm": "11.25.0",
+      "rust": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+      "windows": "sys.getwindowsversion(major=10, minor=0, build=19045, platform=2, service_pack='')"
+    },
+    "initial_test_note": "An existing Learn test uses a 15-minute Instant subtraction. It overflowed on earlier runs before 15 minutes of system uptime.",
+    "source_test_config_inputs": 453
+  },
+  "native": {
+    "checks": [
+      {
+        "both_tabs": true,
+        "css_width": 1280,
+        "privacy_disclosure_keyboard": true,
+        "scale": 1,
+        "unknown_cli_fixture": true
+      },
+      {
+        "both_tabs": true,
+        "css_width": 853,
+        "privacy_disclosure_keyboard": true,
+        "scale": 1.5,
+        "unknown_cli_fixture": true
+      }
+    ],
+    "clean_exit": true,
+    "original_development_state_restored": true,
+    "os": "Windows 10 22H2 x64",
+    "scope": "Embedded development app with isolated state"
+  },
+  "source_sha256": {
+    "src/App.tsx": "c2ce7b5e9d4ad5b13bbecd7ea732d4dfe2ab164dbee66c955bd3070cd6c65a5a",
+    "src/features/integrations/Accounts.tsx": "8664ba0356cdd38c1eb43756dfe1aae6341b91d38e837d82a4a2a86e69d5eab2",
+    "src/features/integrations/SessionList.tsx": "849ab34cbab5ed1b49767deba8ac94158be092ae1dfea8311a59b88e7b4a7831",
+    "src/features/integrations/Sessions.tsx": "2efb1a63ee4709ab74ac057c77fc0eba6042949c2fe692d1a811297472534e6f",
+    "src/features/integrations/accounts.css": "d227a11466396a1d6da1978124163a07ca754104034fdc1351cc93f8e336068b",
+    "src/features/integrations/sessions.css": "675bbfc5dc1e792768afd18da478e052ea8ff51680ba953920b52d192701ccba",
+    "tests/e2e/accounts.spec.ts": "9b11369d93d9210cc7305f90163ea20d782b8dbd55586cd57bb631c38af80ef8",
+    "tests/e2e/sessions.spec.ts": "7280f50a5ce407b7b4cb409e30bdc7b25302fcd62f996b7187167a22d4a7e251"
+  },
+  "status": "pass",
+  "task": "UX004 Sessions",
+  "verification_record_sha256": {
+    "accounts_browser": "10fe073a830c5763ca9c85ba992de8a5ef5a17616d16948f21db4102bb4c21b2",
+    "local_gate": "15e00e5bbda60eab1657b2f97553ebb60f5c334b58fcde55463d5c20b513b8aa",
+    "native": "231d4f3d05504d4e274d7f5b7fbd5878982f80b6468c3ee68bb88e39d365d0a8",
+    "sessions_browser": "759125866e4f2396925e72341e8c45e824779a4c85612b9e94b43cbfe2be09a7"
+  },
+  "verified_on": "2026-11-29"
+}

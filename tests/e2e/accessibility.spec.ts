@@ -83,7 +83,7 @@ test('keyboard navigation and modal focus stay usable',async({page})=>{
   await expect(page.locator('[name="model-value"]')).toBeFocused();await expect(page.locator('#activity-model-error')).toHaveAttribute('role','alert');
   await page.locator('.activity__filters summary').click();await page.locator('.activity__rows button').first().click();
   const detail=page.locator('dialog[open]');await expect(detail).toBeVisible();await audit(page,`${language}-${theme}-detail`);await page.keyboard.press('Escape');await expect(page.locator('.activity__rows button').first()).toBeFocused();
-  await page.locator('.primary-nav [data-screen="applications"]').click();await page.locator('.applications-grid button').filter({hasText:/Bağlantıyı yönet|Manage connection/}).first().click();
+  await page.locator('.primary-nav [data-screen="applications"]').click();await page.getByRole('listitem').filter({has:page.getByRole('heading',{name:'Codex',exact:true})}).getByRole('button',{name:language==='tr'?'Bağla':'Connect',exact:true}).click();
   const connection=page.locator('.connection-dialog[open]');await expect(connection).toBeVisible();
   await expect(connection.locator('.connection-dialog__actions .button-primary')).toBeEnabled();
   await audit(page,`${language}-${theme}-connect`);
@@ -96,11 +96,94 @@ test('keyboard navigation and modal focus stay usable',async({page})=>{
  }
  expect(violations.filter(v=>['critical','serious'].includes(v.impact)).map(v=>({label:v.label,id:v.id,targets:v.nodes.map((n:any)=>n.target)}))).toEqual([]);
 });
+test('compact navigation exposes all five destinations at narrow widths', async ({page})=>{
+ const screens=['overview','sessions','applications','activity','settings'];
+ for(const language of ['tr','en'])for(const theme of ['dark','light']){
+  await setup(page,language,theme);
+  const tr=language==='tr';
+  const names=tr?['Genel bakış','Oturumlar','Uygulamalar','Etkinlik','Ayarlar']:['Overview','Sessions','Applications','Activity','Settings'];
+  const navigation=page.getByRole('navigation',{name:tr?'Ana gezinme':'Primary navigation'});
+  const destinations=navigation.getByRole('button');
+  await expect(destinations).toHaveText(names);
+  for(const width of [640,421,420,320]){
+   await page.setViewportSize({width,height:720});
+   const geometry=await destinations.evaluateAll(nodes=>nodes.map(node=>{
+    const box=node.getBoundingClientRect();
+    return {left:box.left,right:box.right,top:box.top,height:box.height};
+   }));
+   expect(new Set(geometry.map(box=>box.top)).size).toBe(width<=420?2:1);
+   expect(geometry.every(box=>box.left>=0&&box.right<=width+1&&box.height>=48)).toBe(true);
+   expect(await navigation.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
+  }
+  await page.locator('.brand').focus();
+  for(let index=0;index<screens.length;index++){
+   const button=destinations.nth(index);
+   await page.keyboard.press('Tab');await expect(button).toBeFocused();
+   await page.keyboard.press('Enter');await expect(button).toHaveAttribute('aria-current','page');
+   await expect(button).toHaveAttribute('data-screen',screens[index]);
+   await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
+   await expect(page.locator('main h1')).toHaveText(names[index]);
+   const controls=await page.locator('main button:visible,main select:visible,main summary:visible').evaluateAll(nodes=>nodes.map(node=>{
+    const box=node.getBoundingClientRect();
+    return [box.left,box.right];
+   }));
+   expect(controls.every(([left,right])=>left>=-1&&right<=321)).toBe(true);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+   await audit(page,`${language}-${theme}-compact-${screens[index]}`);
+   await expect(button).toBeFocused();
+   if(index===0&&tr&&theme==='dark')await page.screenshot({path:path.join(run,'compact-320-tr-dark.png')});
+  }
+  await expect(page.locator('.desktop-lifecycle__exit')).toBeVisible();
+ }
+ expect(violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
+});
+
+test('activity separates comparable input changes from unknown and conflicting measurements', async ({page})=>{
+ for(const language of ['tr','en'])for(const theme of ['dark','light']){
+  const tr=language==='tr';
+  await setup(page,language,theme,'activity-comparisons');
+  await page.setViewportSize({width:683,height:720});
+  await page.locator('.primary-nav [data-screen="activity"]').click();
+  const rows=page.locator('.activity__row');
+  const cases=[
+   {id:'aaaaaaaa',label:tr?'Azaldı':'Reduced',value:tr?'−50 token · %50':'−50 tokens · 50%',counts:['100','50']},
+   {id:'bbbbbbbb',label:tr?'Arttı':'Increased',value:tr?'+25 token · %25':'+25 tokens · 25%',counts:['100','125']},
+   {id:'11111111',label:tr?'Değişmedi':'Unchanged',value:tr?'0 token · %0':'0 tokens · 0%',counts:['100','100']},
+   {id:'22222222',label:tr?'Arttı':'Increased',value:tr?'+10 token':'+10 tokens',counts:['0','10']},
+   {id:'33333333',label:tr?'Ölçülemedi':'Unmeasurable',value:null,counts:[]},
+   {id:'44444444',label:tr?'Ölçüm çakışması':'Measurement conflict',value:null,counts:[]},
+   {id:'cccccccc',label:tr?'Ölçülemedi':'Unmeasurable',value:null,counts:[]},
+  ];
+  await expect(rows).toHaveCount(cases.length);
+  for(const {id,label,value,counts} of cases){
+   const record=rows.filter({has:page.locator('.activity__row-id').filter({hasText:id})});
+   await expect(record.locator('.activity__change-label')).toHaveText(label);
+   if(value===null)await expect(record.locator('.activity__change-value')).toHaveCount(0);
+   else await expect(record.locator('.activity__change-value')).toHaveText(value);
+   await record.press('Enter');
+   const dialog=page.locator('.activity__dialog[open]');
+   const summary=dialog.getByRole('region',{name:tr?'Girdi tokenları':'Input tokens',exact:true});
+   await expect(summary.locator('.activity__change-label')).toHaveText(label);
+   await expect(summary.locator('.activity__input-counts dd')).toHaveText(counts);
+   if(value===null)await expect(summary.locator('.activity__change-value')).toHaveCount(0);
+   else await expect(summary.locator('.activity__change-value')).toHaveText(value);
+   if(id==='33333333')await expect(dialog.locator('.activity__measurement .activity__change-value')).toHaveCount(2);
+   await page.keyboard.press('Escape');
+   await expect(record).toBeFocused();
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+  await audit(page,`${language}-${theme}-input-changes`);
+  if(tr&&theme==='dark')await page.screenshot({path:path.join(run,'activity-comparisons-tr-dark.png'),fullPage:true});
+ }
+ expect(violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
+});
+
 test('compatibility: scoped records, responsive details, stale replies and context changes',async({page})=>{
  for(const language of ['tr','en'])for(const theme of ['dark','light']){
   for(const scenario of ['data','empty','error']){
    await setup(page,language,theme,scenario);await page.setViewportSize({width:1024,height:720});
-   await page.locator('.primary-nav [data-screen="applications"]').click();await expect(page.locator('.applications-footer')).not.toContainText(/Checking local|kontrol ediliyor/);
+   await page.locator('.primary-nav [data-screen="applications"]').click();
+   await expect(page.getByRole('button',{name:language==='tr'?'Yeniden tara':'Scan again',exact:true})).toBeEnabled();
    const panel=page.locator('.compatibility');
    await expect(panel.locator('.compatibility__records')).toHaveCount(0);
    const summary=panel.locator(':scope > summary');
@@ -213,6 +296,7 @@ test('settings guidance keeps optional tools collapsed and separates local trial
   await choose.click();
   await expect(learn).toContainText(tr?'3 başarısız çağrı':'3 failed calls');
   await trials.check();
+  await expect(page.getByRole('region',{name:tr?'Gelişmiş':'Advanced',exact:true}).getByRole('status').filter({hasText:tr?'Tercihler kaydedildi.':'Preferences saved.'})).toBeVisible();
   await chooseTrial.click();
   await expect(learn).toContainText(tr?'Oturum hazır.':'The session is ready.');
   await expect(learn).not.toContainText(tr?'art arda en az üç kez başarısız':'failed at least three times in a row');
@@ -242,8 +326,103 @@ test('settings guidance keeps optional tools collapsed and separates local trial
  expect(violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
 });
 
+test('settings groups save only their own changes and keep feedback local', async ({page})=>{
+ await setup(page,'en','light','settings-guidance');
+ const nav=(screen:string)=>page.locator(`.primary-nav [data-screen="${screen}"]`);
+ await nav('settings').click();
+ const groups=page.locator('.settings-card > section > h2,.settings-card > section > div > h2');
+ await expect(groups).toHaveText(['Appearance','Window','Data and privacy','Updates','Advanced','About PennyPinch']);
+ const group=(name:string)=>page.getByRole('region',{name,exact:true});
+ const appearance=group('Appearance'), window=group('Window'), data=group('Data and privacy'), advanced=group('Advanced');
+ const saved=(region:ReturnType<typeof group>)=>region.getByRole('status').filter({hasText:'Preferences saved.'});
+ const retention=data.getByRole('combobox',{name:'Local measurement retention',exact:true});
+ const saveRetention=data.getByRole('button',{name:'Save retention period',exact:true});
+ const confirm=data.getByRole('checkbox',{name:'I understand this permanent cleanup warning',exact:true});
+ const tray=window.getByRole('checkbox',{name:'Keep running in the tray',exact:true});
+ await retention.selectOption('7');
+ await expect(saveRetention).toBeDisabled();
+ await expect(confirm).toBeVisible();
+ await tray.uncheck();
+ await window.getByRole('button',{name:'Save window setting',exact:true}).press('Enter');
+ await expect(saved(window)).toBeVisible();
+ await expect(saved(data)).toHaveCount(0);
+ await expect(retention).toHaveValue('7');
+ await expect(confirm).not.toBeChecked();
+ await expect(saveRetention).toBeDisabled();
+ await appearance.getByRole('combobox',{name:'Theme',exact:true}).selectOption('dark');
+ await expect(saved(appearance)).toBeVisible();
+ await expect(retention).toHaveValue('7');
+ await confirm.check();
+ await saveRetention.press('Enter');
+ await expect(saved(data)).toBeVisible();
+ await expect(saved(appearance)).toHaveCount(0);
+ await expect(confirm).toHaveCount(0);
+
+ const protection=advanced.getByText('Tool output protection',{exact:true});
+ const tools=advanced.getByRole('textbox',{name:'Tool names to protect',exact:true});
+ await protection.press('Enter');
+ const saveTools=advanced.getByRole('button',{name:'Save tool list',exact:true});
+ await tools.fill('invalid name');
+ await expect(saveTools).toBeDisabled();
+ await tools.fill('fixture_tool');
+ await page.evaluate(()=>(window as any).DesktopFixture.failNextPreferenceSave());
+ await saveTools.press('Enter');
+ await protection.press('Enter');
+ await expect(advanced.getByRole('alert')).toContainText('PennyPinch could not save preferences.');
+ await expect(appearance.getByRole('alert')).toHaveCount(0);
+ await advanced.getByRole('button',{name:'Read again',exact:true}).click();
+ await protection.press('Enter');
+ await expect(tools).toHaveValue('fixture_tool');
+ await saveTools.press('Enter');
+ await expect(saved(advanced)).toBeVisible();
+ await nav('overview').click();
+ await nav('settings').click();
+ await expect(tray).not.toBeChecked();
+ await expect(retention).toHaveValue('7');
+ await protection.press('Enter');
+ await expect(tools).toHaveValue('fixture_tool');
+ await audit(page,'en-dark-settings-saved');
+});
+
+test('first use: one entry, OpenCode review before Apply, and a saved connection', async ({page})=>{
+ for (const [language, theme] of [['tr','dark'],['en','light']]) {
+  await setup(page,language,theme,'first-connection');
+  const tr=language==='tr';
+  await page.setViewportSize(tr?{width:1180,height:770}:{width:682,height:540});
+  const history=()=>page.evaluate(()=>(window as any).DesktopFixture.connectionHistory());
+  const choose=page.getByRole('button',{name:tr?'Uygulama seç':'Choose an application',exact:true});
+  await expect(choose).toBeVisible();
+  await expect(page.locator('.problem-notice')).toBeHidden();
+  await page.screenshot({path:path.join(run,`first-overview-${language}.png`)});
+  await choose.click();
+  const card=page.getByRole('listitem').filter({has:page.getByRole('heading',{name:'OpenCode',exact:true})});
+  const connect=card.getByRole('button',{name:tr?'Bağla':'Connect',exact:true});
+  await expect(connect).toBeEnabled();
+  await page.screenshot({path:path.join(run,`first-applications-${language}.png`)});
+  expect(await history()).toEqual([]);
+  await connect.click();
+  const dialog=page.getByRole('dialog',{name:/OpenCode/});
+  await dialog.getByRole('button',{name:tr?'Bağlantıyı incele':'Review connection',exact:true}).click();
+  await expect(dialog).toContainText(tr?'1 sağlayıcı rotası':'1 provider route');
+  await page.screenshot({path:path.join(run,`first-review-${language}.png`)});
+  expect(await history()).toEqual(['start','preview']);
+  await audit(page,`${language}-${theme}-first-review`);
+  await dialog.getByRole('button',{name:tr?'Bağlan':'Connect',exact:true}).click();
+  await expect(dialog.getByText(tr?'Bağlantı kaydedildi':'Connection saved',{exact:true})).toBeVisible();
+  expect(await history()).toEqual(['start','preview','remember','apply']);
+  await dialog.getByRole('button',{name:tr?'Bitti':'Done',exact:true}).click();
+  await expect(card.getByRole('status')).toHaveText(tr?'Bağlantı kaydedildi':'Connection saved');
+  await page.locator('.connection-help > summary').press('Enter');
+  await expect(page.locator('.problem-notice__check')).toBeVisible();
+  await page.locator('.primary-nav [data-screen="overview"]').click();
+  await expect(page.getByText(tr?'İlk istek bekleniyor':'Waiting for the first request',{exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:tr?'Uygulama seç':'Choose an application',exact:true})).toHaveCount(0);
+ }
+ expect(violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
+});
+
 test.afterAll(async()=>{
  const after=fingerprint();const sorted=[...timings].sort((a,b)=>a-b),p95=sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??null;
- fs.writeFileSync(path.join(run,'result.json'),JSON.stringify({passed:outcomes.length===5&&checks.length===104&&outcomes.every(v=>v.status===v.expected)&&violations.every(v=>!['critical','serious'].includes(v.impact))&&JSON.stringify(before)===JSON.stringify(after),outcomes,checks,violations,timing:{samples:timings.length,p95_ms:p95,threshold_ms:250,scope:'browser click event to second animation frame; excludes test-driver waiting'},before,after,environment:{node:process.version,platform:process.platform,scope:'real App, isolated transport; viewport equivalents are not real OS DPI'}},null,2)+'\n');
+ fs.writeFileSync(path.join(run,'result.json'),JSON.stringify({passed:outcomes.length===9&&checks.length===131&&outcomes.every(v=>v.status===v.expected)&&violations.every(v=>!['critical','serious'].includes(v.impact))&&JSON.stringify(before)===JSON.stringify(after),outcomes,checks,violations,timing:{samples:timings.length,p95_ms:p95,threshold_ms:250,scope:'browser click event to second animation frame; excludes test-driver waiting'},before,after,environment:{node:process.version,platform:process.platform,scope:'real App, isolated transport; viewport equivalents are not real OS DPI'}},null,2)+'\n');
  console.log(JSON.stringify({run:path.relative(root,run),audits:checks.length,violations:violations.length,navigation_p95_ms:p95}));
 });

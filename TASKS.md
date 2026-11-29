@@ -48,6 +48,15 @@ These development tasks fall outside the product task count. DEV001, DEV002, H02
 - **Acceptance.** Use the correct asset for each surface, retain the original About artwork and verify the new icons in the Windows executable.
 - **Result.** Windows 10 build, 227 frontend tests, 480 Rust tests and 104 browser accessibility audits passed. [Evidence](docs/proofs/pennypinch-brand-kit.json)
 
+### UX004 — First connection and daily use
+
+- [x] **First connection.** Use one entry from the empty Overview. Show one main action per application. Explain the setting change before approval. Start the engine within setup. Keep OpenCode provider review before Apply. After setup, tell the user to reopen the client and check Activity. The browser and native Windows checks passed on 29 November. [Evidence](docs/proofs/ui-first-connection.json)
+- [x] **Sessions.** Local chats and local sign-ins have separate tabs. Each row shows the available scope or the reason for an unknown status. Browser and native Windows checks passed on 29 November. [Evidence](docs/proofs/ui-sessions-scope.json)
+- [x] **Settings.** Group appearance, window behavior, data, updates, and advanced options. Show save feedback next to the changed preference. The native Windows test confirmed that separate saves preserve drafts and the retention warning. [Evidence](docs/proofs/ui-settings-groups.json)
+- [x] **Activity.** Label reduced, increased, unchanged, and unknown input counts. Show before and after counts in request details when the counters are comparable. Browser and native Windows checks passed. [Evidence](docs/proofs/ui-activity-input-change.json)
+- [x] **Compact navigation and final review.** Keep all five destinations visible in narrow windows. Verify both languages and themes, keyboard use, and native view scale. All five screens passed the browser and Windows review. [Evidence](docs/proofs/ui-compact-navigation.json)
+- **Scope.** Apply these changes in order. Keep the Graphite and mint palette. Reuse the existing configuration, engine, and measurement contracts. Separate saved settings from observed traffic. This work is outside the 54 product tasks.
+
 <a name="dev001--codegraph-ponytail-ve-açık-kabul-sözleşmesi"></a>
 
 ### DEV001 — CodeGraph, Ponytail and task acceptance

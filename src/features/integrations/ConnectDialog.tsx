@@ -36,7 +36,6 @@ type Copy = {
   title: string;
   close: string;
   scope: string;
-  scopeNote: string;
   codexTarget: string;
   opencodeTarget: string;
   effectNote: string;
@@ -52,7 +51,6 @@ type Copy = {
   runtimeNotReady: string;
   connect: string;
   connecting: string;
-  connectUnavailable: string;
   claudeContextUnavailable: string;
   versionUnknown: string;
   cli: string;
@@ -60,7 +58,6 @@ type Copy = {
   preview: string;
   refresh: string;
   refreshing: string;
-  idle: string;
   previewAvailable: string;
   blocked: string;
   expired: string;
@@ -93,12 +90,7 @@ type Copy = {
   sessionEffects: string;
   sessionRestart: string;
   routeBoundary: string;
-  apply: string;
   applyUnavailable: string;
-  ownershipTitle: string;
-  ownershipLoading: string;
-  ownershipNone: string;
-  ownershipReleased: string;
   ownershipActive: string;
   ownershipNotVerified: string;
   ownershipLimits: string;
@@ -118,7 +110,6 @@ type Copy = {
   actionFailure: string;
   actionUncertain: string;
   actionErrors: Record<ConnectionActionErrorCode, string>;
-  loading: string;
   desktopUnavailable: string;
   invalidRequest: string;
   invalidResponse: string;
@@ -148,27 +139,25 @@ type Copy = {
   targetAuth: string;
   claudeUserScope: string;
   claudeProjectScope: string;
-  claudeScopeUnknown: string;
   refreshClaude: string;
 };
 
 const copy: Record<PreferenceLanguage, Copy> = {
   tr: {
     title: "Bağlantı", close: "Kapat", scope: "Kapsam: kullanıcı yapılandırması",
-    scopeNote: "Yalnız kullanıcı yapılandırması incelenir; diğer kapsamlar ve açık oturumlar bilinmiyor.",
     codexTarget: "Hedef: Codex kullanıcı ayar dosyası. Açık oturumların etkin ayarı bilinmiyor.",
     opencodeTarget: "Uygun OpenCode sağlayıcıları PennyPinch’e yönlendirilir.",
-    effectNote: "Bağlan, bu kapsamdaki desteklenen model isteklerini PennyPinch'e yönlendirir. Ana ve alt ajan istekleri aynı rotayı kullanıyorsa onlar da bu değişikliği izleyebilir; bu ekranda çalışma zamanı benimsenmesi doğrulanmaz. Model ve giriş yöntemi korunur.",
+    effectNote: "PennyPinch, desteklenen model istekleri için bu uygulamanın yerel bağlantı ayarını değiştirir. Gerekirse motoru başlatır.",
     installation: "Kurulum", chooseInstallation: "Bir kurulum seç", noInstallations: "Bu istemci için seçilebilir kurulum kalmadı.",
     choiceLoading: "Kaydedilmiş kurulum doğrulanıyor…", choiceUnavailable: "Kaydedilmiş kurulum doğrulanamadı; listeden açıkça seç.",
     choiceNotScanned: "Kurulum tercihi taramayla eşleşmedi; bir kurulum seç.", choiceSaved: "Kurulum tercihi kaydedildi.",
     choiceSaveFailed: "Kurulum tercihi kaydedilemedi. Bağlanırken yeniden doğrulanacak.",
     selectionChanged: "Kurulum veya kapsam değişti. Yeniden seçip tekrar dene; ayar uygulanmadı.",
     runtimeNotReady: "Yerel motor hazır duruma gelmedi. İstemci ayarı uygulanmadı. Genel Bakış'tan motoru başlatıp yeniden dene.",
-    connect: "Bağlan", connecting: "Bağlanıyor…", connectUnavailable: "Bağlanmak için kapsamı ve geçerli bir kurulumu seçin; sahiplik kaydı okunmuş olmalı.",
+    connect: "Bağlan", connecting: "Bağlanıyor…",
     claudeContextUnavailable: "Claude kapsamı veya ayar dosyası doğrulanamadı. Kapsamı ya da proje klasörünü yeniden seçip yenileyin.",
     versionUnknown: "Sürüm bilinmiyor", cli: "Komut satırı", desktop: "Masaüstü",
-    preview: "Önizle", refresh: "Önizlemeyi yenile", refreshing: "Önizleme hazırlanıyor…", idle: "Henüz önizleme oluşturulmadı.",
+    preview: "Önizle", refresh: "Önizlemeyi yenile", refreshing: "Bağlantı hazırlanıyor…",
     previewAvailable: "Önizleme hazır; bağlantı kurulmadı.", blocked: "Önizleme engellendi", expired: "Önizleme süresi doldu. Devam etmeden önce yenile.",
     expires: "Geçerlilik sonu", endpoint: "Gerekli endpoint alanı", current: "Mevcut durum", proposed: "Önerilen değer",
     source: "Yapılandırma türü", presence: "Dosya durumu", present: "Mevcut", missing: "Eksik", newFile: "Yeni kullanıcı yapılandırma dosyası gerekir.",
@@ -178,10 +167,8 @@ const copy: Record<PreferenceLanguage, Copy> = {
     runtimeEffective: "Çalışma anında etkin değer", hookShell: "Hook / shell etkisi", hookAbsent: "Yok", hookPresent: "Var; değiştirilmeden kalır",
     sessionEffects: "Oturum etkisi", sessionRestart: "Yeni bir istemci süreci gerekir; mevcut oturumun bu ayarı kullandığı doğrulanmadı.",
     routeBoundary: "Canlı bağlantı doğrulanmadı; ana/alt ajanların veya diğer oturumların aynı rotayı kullandığı bilinmiyor.",
-    apply: "Uygula", applyUnavailable: "Güncel sahiplik kontrolü ve geçerli önizleme gerekir.",
-    ownershipTitle: "Yönlendirme kaydı", ownershipLoading: "Sahiplik kaydı okunuyor…",
-    ownershipNone: "Bu istemci için etkin bir PennyPinch sahiplik kaydı yok.",
-    ownershipReleased: "Yönlendirme kaydı geri alınmış.", ownershipActive: "Yönlendirme kaydı etkin.",
+    applyUnavailable: "Bağlantı değişti. Kaydı yenile ve tekrar dene.",
+    ownershipActive: "Bağlantı zaten kaydedilmiş.",
     ownershipNotVerified: "Bu kayıt trafik kullanıldığını doğrulamaz.", ownershipSource: "Kaynak", ownershipPort: "Yerel port",
     ownershipLimits: "PennyPinch ve motor açık kalmalı. Uygulama kapanınca kayıt otomatik geri alınmaz.",
     ownershipReadError: "Sahiplik kaydı okunamadı. Önizleme salt okunur olarak kullanılabilir.",
@@ -200,7 +187,7 @@ const copy: Record<PreferenceLanguage, Copy> = {
       commit_unknown: "Yazım sonucu belirsiz. Kaydı yeniden oku.",
       retained_versions_limit: "Saklanan işlem sınırına ulaşıldı. Korunan sürümleri incele.",
     },
-    loading: "Kullanıcı yapılandırması inceleniyor…", desktopUnavailable: "Bu önizleme için PennyPinch masaüstü bağlantısı gerekir.",
+    desktopUnavailable: "Bu önizleme için PennyPinch masaüstü bağlantısı gerekir.",
     invalidRequest: "Önizleme isteği doğrulanamadı.", invalidResponse: "Önizleme yanıtı doğrulanamadı.", requestFailed: "Önizleme tamamlanamadı. Yenileyip tekrar deneyebilirsin.",
     errors: {
       validation_failed: "Önizleme isteği doğrulanamadı.", unsupported_scope: "Bu yapılandırma kapsamı desteklenmiyor.",
@@ -237,24 +224,23 @@ const copy: Record<PreferenceLanguage, Copy> = {
     routeRuntimeUnknown: "Dosya gözlemi, mevcut sürecin etkin rotasını doğrulamaz.",
     targetModel: "Hedef dosyadaki model bildirimi", targetReasoning: "Hedef dosyadaki reasoning bildirimi", targetAuth: "Hedef dosyadaki kimlik doğrulama bildirimi",
     claudeUserScope: "Kapsam: kullanıcı ayarları", claudeProjectScope: "Kapsam: proje ayarları",
-    claudeScopeUnknown: "Kapsam bilinmiyor; yeniden seçin.", refreshClaude: "Bağlamı ve kayıtları yenile",
+    refreshClaude: "Bağlamı ve kayıtları yenile",
   },
   en: {
     title: "Connection", close: "Close", scope: "Scope: user configuration",
-    scopeNote: "Only user configuration is inspected. Other scopes and effective settings in open sessions are unknown.",
     codexTarget: "Target: Codex user settings file. Settings already loaded by open sessions are unknown.",
     opencodeTarget: "Eligible OpenCode providers will be routed through PennyPinch.",
-    effectNote: "Connect routes supported model requests in this scope through PennyPinch. Main and subagent requests may follow when they use the same route; runtime adoption is not verified here. The model and sign-in method stay unchanged.",
+    effectNote: "PennyPinch updates this application's local connection for supported model requests. It starts the engine if needed.",
     installation: "Installation", chooseInstallation: "Choose an installation", noInstallations: "No selectable installation remains for this client.",
     choiceLoading: "Checking the saved installation…", choiceUnavailable: "The saved installation could not be verified; choose one explicitly.",
     choiceNotScanned: "The saved choice did not match this scan; choose an installation.", choiceSaved: "Installation choice saved.",
     choiceSaveFailed: "The installation choice could not be saved. It will be checked again when you connect.",
     selectionChanged: "The installation or scope changed. Select again and retry; no setting was applied.",
     runtimeNotReady: "PennyPinch could not be confirmed Ready. The client setting was not applied; start the engine from Overview and try again.",
-    connect: "Connect", connecting: "Connecting…", connectUnavailable: "Select a scope and valid installation; the ownership record must be readable to connect.",
+    connect: "Connect", connecting: "Connecting…",
     claudeContextUnavailable: "The Claude scope or settings file could not be verified. Select the scope or project folder again, then refresh.",
     versionUnknown: "Version unknown", cli: "Command line", desktop: "Desktop",
-    preview: "Preview", refresh: "Refresh preview", refreshing: "Preparing preview…", idle: "No preview has been created.",
+    preview: "Preview", refresh: "Refresh preview", refreshing: "Preparing connection…",
     previewAvailable: "Preview available; no connection was made.", blocked: "Preview blocked", expired: "This preview expired. Refresh before continuing.",
     expires: "Expires", endpoint: "Required endpoint field", current: "Current state", proposed: "Proposed value",
     source: "Configuration type", presence: "File state", present: "Present", missing: "Missing", newFile: "A new user configuration file will be needed.",
@@ -264,10 +250,8 @@ const copy: Record<PreferenceLanguage, Copy> = {
     runtimeEffective: "Effective at runtime", hookShell: "Hook / shell effect", hookAbsent: "Absent", hookPresent: "Present; unchanged",
     sessionEffects: "Session effect", sessionRestart: "A new client process is required; adoption by the current session is unknown.",
     routeBoundary: "A live connection was not verified; use of the same route by main/subagents or other sessions is unknown.",
-    apply: "Apply", applyUnavailable: "A fresh ownership check and valid preview are required.",
-    ownershipTitle: "Routing record", ownershipLoading: "Reading ownership record…",
-    ownershipNone: "There is no active PennyPinch ownership record for this client.",
-    ownershipReleased: "The routing record has been released.", ownershipActive: "The routing record is active.",
+    applyUnavailable: "The connection changed. Reload the record and try again.",
+    ownershipActive: "The connection is already saved.",
     ownershipNotVerified: "This record does not confirm that traffic uses it.", ownershipSource: "Source", ownershipPort: "Local port",
     ownershipLimits: "Keep PennyPinch and its engine running. The record is not automatically undone when the app closes.",
     ownershipReadError: "The ownership record could not be read. Read-only preview remains available.",
@@ -286,7 +270,7 @@ const copy: Record<PreferenceLanguage, Copy> = {
       commit_unknown: "The write outcome is uncertain. Reload the record.",
       retained_versions_limit: "Saved operation capacity was reached. Review retained versions.",
     },
-    loading: "Inspecting user configuration…", desktopUnavailable: "The PennyPinch desktop bridge is required for this preview.",
+    desktopUnavailable: "The PennyPinch desktop bridge is required for this preview.",
     invalidRequest: "The preview request could not be validated.", invalidResponse: "The preview response could not be validated.", requestFailed: "The preview could not be completed. Refresh and try again.",
     errors: {
       validation_failed: "The preview request could not be validated.", unsupported_scope: "This configuration scope is unsupported.",
@@ -323,7 +307,7 @@ const copy: Record<PreferenceLanguage, Copy> = {
     routeRuntimeUnknown: "File observations do not verify the route used by a running process.",
     targetModel: "Target-file model declaration", targetReasoning: "Target-file reasoning declaration", targetAuth: "Target-file authentication declaration",
     claudeUserScope: "Scope: user settings", claudeProjectScope: "Scope: project settings",
-    claudeScopeUnknown: "Scope is unknown; select it again.", refreshClaude: "Refresh context and records",
+    refreshClaude: "Refresh context and records",
   },
 };
 
@@ -724,7 +708,7 @@ export function ConnectDialog({
     else void readOwnership();
   }, [scanGeneration, idsKey, clientKind]);
 
-  async function createPreview() {
+  async function createPreview(prepareEngine = false) {
     if (bridgeLock.current || mutationLock.current || busy || !selected || selected.client_kind !== clientKind
       || currentScope === null || (isClaude && (!claudeContextRef.current || claudeError !== null))) return;
     bridgeLock.current = true;
@@ -733,8 +717,23 @@ export function ConnectDialog({
     const context = { scanGeneration, installationIdsKey: idsKey, scope: currentScope };
     setBusyContext(context);
     setPreviewState(null);
-    let next: ConnectionPlanResult;
+    setActionFeedback(null);
+    let next: ConnectionPlanResult | null = null;
     try {
+      if (prepareEngine) {
+        let runtime = await readRuntimeSnapshot();
+        if (mounted.current && requestSequence.current === sequence && !runtimeIsReady(runtime)
+          && runtime.kind === "snapshot" && runtime.snapshot.capabilities.start) {
+          runtime = await startEngine();
+        }
+        if (!runtimeIsReady(runtime)) {
+          if (mounted.current && requestSequence.current === sequence) {
+            setActionFeedback({ kind: "error", message: text.runtimeNotReady });
+          }
+          return;
+        }
+      }
+      if (!mounted.current || requestSequence.current !== sequence) return;
       next = await connectionPlanClient.preview({
         installationId: selected.installation_id,
         scanGeneration,
@@ -743,15 +742,17 @@ export function ConnectDialog({
       });
     } catch {
       next = { kind: "request_failed" };
+    } finally {
+      bridgeLock.current = false;
+      if (mounted.current) {
+        setBridgePending(false);
+        if (requestSequence.current === sequence) {
+          setBusyContext(null);
+          if (next) setPreviewState({ context, result: next });
+        }
+      }
+      flushQueuedContextRefresh();
     }
-    if (mounted.current && requestSequence.current === sequence) {
-      setPreviewState({ context, result: next });
-      setBusyContext(null);
-      setActionFeedback(null);
-    }
-    bridgeLock.current = false;
-    if (mounted.current) setBridgePending(false);
-    flushQueuedContextRefresh();
   }
 
   async function readOwnershipUnlocked(sequence: number, clearFeedback = true) {
@@ -1167,9 +1168,6 @@ export function ConnectDialog({
     <div className="connection-dialog__frame">
       <header className="connection-dialog__header">
         <div>
-          <div className="panel-kicker">{isClaude
-            ? currentScope === "project_local_config" ? text.claudeProjectScope : currentScope === "user_config" ? text.claudeUserScope : text.claudeScopeUnknown
-            : text.scope}</div>
           <h2 id="connection-dialog-title">{text.title} · {clientTitles[clientKind]}</h2>
         </div>
         <button ref={closeRef} className="connection-dialog__close" type="button" disabled={retainedPending || mutationPending || disconnectOpen || claudePickerPending || scopePickerLock.current} onClick={close} aria-label={text.close}>×</button>
@@ -1186,51 +1184,44 @@ export function ConnectDialog({
             error={claudeError}
             onSelectScope={(scope) => void selectClaudeScope(scope)}
           />
-          : <>
-            <p className="connection-dialog__scope-note">{text.scopeNote}</p>
-            <p className="connection-dialog__scope-note">{isOpenCode ? text.opencodeTarget : text.codexTarget}</p>
-          </>}
-        <p className="connection-dialog__scope-note">{text.effectNote}</p>
-        <section className="connection-dialog__ownership" aria-labelledby="connection-ownership-title">
-          <div className="connection-dialog__ownership-head">
-            <h3 id="connection-ownership-title">{text.ownershipTitle}</h3>
-            <button className="button" type="button" disabled={!nativeAvailable || ownershipLoading || mutationPending || bridgePending} onClick={() => void readOwnership()}>
-              {ownershipLoading ? text.reloadingOwnership : isClaude ? text.refreshClaude : text.reloadOwnership}
-            </button>
-          </div>
-          {ownershipView.kind === "loading" && <p className="connection-dialog__notice" role="status"><span className="applications-spinner" aria-hidden="true" />{text.ownershipLoading}</p>}
+          : null}
+        {!activeOwnership && <>
+          <p className="connection-dialog__scope-note">{text.effectNote}</p>
+          {!isClaude && <p className="connection-dialog__target">{language === "tr" ? "Kullanıcı ayarları" : "User settings"}
+            {selected && !equivalentSelection && ` · ${selected.surface === "desktop" ? text.desktop : text.cli}`}</p>}
+        </>}
+        <div className="connection-dialog__feedback">
           {ownershipView.kind === "error" && <p className="connection-dialog__notice connection-dialog__notice--error" role="alert">{ownershipView.message}</p>}
           {ownershipView.kind === "refresh_required" && <p className="connection-dialog__notice connection-dialog__notice--error" role="alert">{text.ownershipRefreshRequired}</p>}
-          {ownershipView.kind === "ready" && !ownership && <p className="connection-dialog__notice" role="status">{text.ownershipNone}</p>}
-          {ownershipView.kind === "ready" && ownership?.state === "released" && <p className="connection-dialog__notice" role="status">{text.ownershipReleased}</p>}
           {ownershipView.kind === "ready" && activeOwnership && <>
-            <p className="connection-dialog__notice" role="status">{text.ownershipActive}{isClaude && activeOwnership.scope === "project_local_config" ? ` ${language === "tr" ? "Bu kayıt başka bir proje klasörüne ait olabilir; geri almak için ilk seçilen klasörü yeniden seçin." : "This record may belong to another project folder; reselect the original folder before undoing."}` : ""}</p>
+            <p className="connection-dialog__saved-note" role="status">
+              <strong>{language === "tr" ? "Bağlantı kaydedildi" : "Connection saved"}</strong>
+              {language === "tr" ? "Uygulamayı yeniden aç ve bir istek gönder. İsteği Etkinlik’te görebilirsin."
+                : "Reopen the application and send a request. Check for it in Activity."}
+            </p>
+            {isClaude && activeOwnership.scope === "project_local_config" && <p className="connection-dialog__scope-note">{language === "tr"
+              ? "Bağlantıyı kaldırmak için ilk seçtiğin proje klasörünü aç."
+              : "Select the original project folder to remove its connection."}</p>}
             <button className="button connection-dialog__undo" type="button" aria-haspopup="dialog" aria-controls="disconnect-dialog" disabled={mutationPending || bridgePending || !nativeAvailable || (isClaude && (!claudeContext || activeOwnership.scope !== currentScope))} onClick={requestUndoConfirmation}>
               {mutationPending ? (pendingAction.current === "undo" ? text.undoing : pendingAction.current === "connect" ? text.connecting : text.applying) : text.undo}
             </button>
           </>}
-          <p className="connection-dialog__ownership-note">{text.ownershipNotVerified} {activeOwnership && text.ownershipLimits}</p>
-          {!plan && <p className="connection-dialog__ownership-note">{text.sessionRestart} {text.routeBoundary}</p>}
-          {actionFeedback && <p className={"connection-dialog__action-feedback is-" + actionFeedback.kind} role={actionFeedback.kind === "success" ? "status" : "alert"} aria-live="polite">{mutationPending ? (pendingAction.current === "undo" ? text.undoing : pendingAction.current === "connect" ? text.connecting : text.applying) : actionFeedback.message}</p>}
+          {actionFeedback && !(activeOwnership && actionFeedback.message === text.applySuccess) && <p className={"connection-dialog__action-feedback is-" + actionFeedback.kind} role={actionFeedback.kind === "success" ? "status" : "alert"} aria-live="polite">{mutationPending ? (pendingAction.current === "undo" ? text.undoing : pendingAction.current === "connect" ? text.connecting : text.applying) : actionFeedback.message}</p>}
           {mutationPending && !actionFeedback && <p className="connection-dialog__action-feedback" role="status" aria-live="polite">{pendingAction.current === "undo" ? text.undoing : pendingAction.current === "connect" ? text.connecting : text.applying}</p>}
-        </section>
+        </div>
         {retainedVisible && currentScope && nativeAvailable && <RetainedVersions
           key={`${clientKind}:${currentScope}:${claudeContext?.project_directory ?? ""}:${scanGeneration}`}
           clientKind={actionClientKind(clientKind)} scope={currentScope} language={language}
           disabled={bridgePending && !retainedPending}
           onArchived={retainedArchived} onBusyChange={retainedBusyChange}
         />}
-        {selectedId && choiceView.kind === "ready" && <p className="connection-dialog__notice" role="status">
-          {equivalentSelection
-            ? language === "tr" ? "Codex kurulumları aynı kullanıcı ayarını ve desteklenen rotayı paylaşıyor. Tek bağlantı yeterli." : "Codex installations share the same user setting and supported route. One connection is enough."
-            : language === "tr" ? "Bağlantı hedefi hazır. Teknik kurulum ayrıntılarını Gelişmiş bölümünde görebilirsin." : "The connection target is ready. Installation details are available under Advanced."}
-        </p>}
-        <details className="connection-dialog__installation-choice" open={!selectedId && choiceView.kind !== "loading"}>
-        <summary>{selectedId ? (language === "tr" ? "Gelişmiş: kurulum hedefi" : "Advanced: installation target") : text.installation}</summary>
-        <label className="connection-dialog__field" htmlFor="connection-installation">{text.installation}
+        {previewAvailable && <details className="connection-dialog__installation-choice" open={!selectedId && choiceView.kind !== "loading"}>
+        <summary>{selectedId ? (language === "tr" ? "Kurulumu değiştir" : "Change installation") : text.installation}</summary>
+        <div className="connection-dialog__field">
             <select
             ref={selectRef}
             id="connection-installation"
+            aria-label={text.installation}
             value={selectedId}
             disabled={busy || bridgePending || mutationPending || !nativeAvailable || choiceView.kind === "loading" || !previewAvailable}
             onChange={(event) => void chooseInstallation(event.currentTarget.value)}
@@ -1240,18 +1231,19 @@ export function ConnectDialog({
               {item.surface === "desktop" ? text.desktop : text.cli} · {item.version ?? text.versionUnknown} · {text.installationSources[item.source]}
             </option>)}
           </select>
-        </label>
-        </details>
-        {choiceView.kind === "loading" && <p className="connection-dialog__notice" role="status"><span className="applications-spinner" aria-hidden="true" />{text.choiceLoading}</p>}
-        {choiceView.message && <p className={`connection-dialog__notice${choiceView.kind === "error" ? " connection-dialog__notice--error" : ""}`} role={choiceView.kind === "error" ? "alert" : "status"}>{choiceView.message}</p>}
+        </div>
+        </details>}
+        {choiceView.kind === "loading" && !mutationPending && <p className="connection-dialog__notice" role="status"><span className="applications-spinner" aria-hidden="true" />{choiceView.message ?? text.choiceLoading}</p>}
+        {choiceView.kind === "error" && choiceView.message && <p className="connection-dialog__notice connection-dialog__notice--error" role="alert">{choiceView.message}</p>}
         {!previewAvailable && <p className="connection-dialog__notice" role="status">{text.noInstallations}</p>}
-        {!busy && !result && previewAvailable && <p className="connection-dialog__notice" role="status">{text.idle}</p>}
-        {busy && <p className="connection-dialog__notice" role="status"><span className="applications-spinner" aria-hidden="true" />{text.loading}</p>}
+        {busy && !mutationPending && <p className="connection-dialog__notice" role="status"><span className="applications-spinner" aria-hidden="true" />{text.refreshing}</p>}
         {isOpenCode && openCodeCoverage && <div className="connection-dialog__coverage-summary" role="status">
+          {reviewedOpenCodePlan && <p className="connection-dialog__scope-note">{language === "tr"
+            ? `${openCodeCoverage.eligible_count} sağlayıcı rotası PennyPinch’e bağlanacak.`
+            : `${openCodeCoverage.eligible_count} provider ${openCodeCoverage.eligible_count === 1 ? "route" : "routes"} will connect to PennyPinch.`}</p>}
           {plan?.status === "preview" && plan.opencode_retrieval === "install_local_bridge" && <p className="connection-dialog__coverage-note">{text.retrievalNote}</p>}
           {openCodeCoverage.configured_default_route === "excluded" && <p className="connection-dialog__coverage-note connection-dialog__coverage-note--warning">{text.routeDefaultExcludedNote}</p>}
           {(openCodeCoverage.partial || openCodeCoverage.excluded_count > 0) && <p className="connection-dialog__coverage-note">{text.routePartialNote}</p>}
-          <p className="connection-dialog__coverage-note">{text.routeRuntimeUnknown}</p>
         </div>}
         {isOpenCode && result && !reviewedOpenCodePlan && !actionFeedback && <p className="connection-dialog__notice" role="alert">
           {expired ? text.expired : plan?.status === "blocked" && plan.blockers.length
@@ -1260,6 +1252,17 @@ export function ConnectDialog({
         <details className="connection-dialog__advanced">
           <summary>{text.advancedDetails}</summary>
           <div className="connection-dialog__advanced-body">
+            {!isClaude && <p className="connection-dialog__scope-note">{isOpenCode ? text.opencodeTarget : text.codexTarget}</p>}
+            {equivalentSelection && <p className="connection-dialog__scope-note">{language === "tr"
+              ? "Codex kurulumları aynı ayarları kullanıyor."
+              : "These Codex installations use the same settings."}</p>}
+            <p className="connection-dialog__scope-note">{text.ownershipNotVerified} {activeOwnership && text.ownershipLimits}</p>
+            <button className="button" type="button" disabled={!nativeAvailable || ownershipLoading || mutationPending || bridgePending} onClick={() => void readOwnership()}>
+              {ownershipLoading ? text.reloadingOwnership : isClaude ? text.refreshClaude : text.reloadOwnership}
+            </button>
+            {!isOpenCode && activeOwnership && <button className="button" type="button" disabled={!canConnect} onClick={() => void connectSelected()}>
+              {language === "tr" ? "Bağlantıyı onar" : "Repair connection"}
+            </button>}
             {isOpenCode && openCodeCoverage && <section className="connection-dialog__coverage" aria-labelledby="connection-dialog-coverage-title">
               <h3 id="connection-dialog-coverage-title">{text.routeCoverageTitle}</h3>
               <dl className="connection-dialog__coverage-grid">
@@ -1281,9 +1284,9 @@ export function ConnectDialog({
               {isClaude && <div><dt>{text.scope}</dt><dd>{activeOwnership.scope === "project_local_config" ? text.claudeProjectScope : text.claudeUserScope}</dd></div>}
               <div><dt>{text.ownershipPort}</dt><dd>127.0.0.1:{activeOwnership.endpoint_port}</dd></div>
             </dl>}
-            <button className="button" type="button" disabled={busy || bridgePending || mutationPending || !selected || !previewAvailable || !nativeAvailable || (isClaude && (!claudeContext || claudeError !== null))} onClick={() => void createPreview()}>
+            {!isOpenCode && <button className="button" type="button" disabled={busy || bridgePending || mutationPending || !selected || !previewAvailable || !nativeAvailable || (isClaude && (!claudeContext || claudeError !== null))} onClick={() => void createPreview()}>
               {busy ? text.refreshing : plan ? text.refresh : text.preview}
-            </button>
+            </button>}
             {result && <div className={`connection-dialog__result ${result.kind === "preview" && result.plan.status === "preview" ? "is-preview" : "is-blocked"}`} role={result.kind === "preview" && result.plan.status === "preview" ? "status" : "alert"}>
               <strong>{planResultMessage(result, text)}</strong>
               {result.kind === "preview" && result.plan.status === "blocked" && <ul className="connection-dialog__blockers">
@@ -1305,14 +1308,13 @@ export function ConnectDialog({
         </details>
       </div>
       <footer className="connection-dialog__footer">
-        <div className="connection-dialog__apply-note"><span>{canConnect ? text.sessionRestart : isOpenCode && activeOwnership ? "" : text.connectUnavailable}</span></div>
         <div className="connection-dialog__actions">
-          <button className="button" type="button" disabled={mutationPending || claudePickerPending} onClick={close}>{text.close}</button>
-          {(!isOpenCode || !activeOwnership) && <button className="button button-primary" type="button" disabled={!canConnect} onClick={() => {
-            if (isOpenCode && !reviewedOpenCodePlan) void createPreview();
+          <button className={`button ${activeOwnership ? "button-primary" : ""}`} type="button" disabled={mutationPending || claudePickerPending} onClick={close}>{activeOwnership ? (language === "tr" ? "Bitti" : "Done") : text.close}</button>
+          {!activeOwnership && <button className="button button-primary" type="button" disabled={!canConnect} onClick={() => {
+            if (isOpenCode && !reviewedOpenCodePlan) void createPreview(true);
             else void connectSelected(reviewedOpenCodePlan);
           }}>{mutationPending && pendingAction.current === "connect" ? text.connecting
-            : isOpenCode ? busy ? text.refreshing : reviewedOpenCodePlan ? text.apply : result ? text.refresh : text.preview
+            : isOpenCode && !reviewedOpenCodePlan ? busy ? text.refreshing : (language === "tr" ? "Bağlantıyı incele" : "Review connection")
             : text.connect}</button>}
         </div>
       </footer>

@@ -6,18 +6,19 @@ import {
   type ActivityProps,
   type ActivityRow,
 } from "../../lib/activity";
-import { formatMetricNumber, formatMetricPercent, isMetricLabel } from "../../lib/metrics";
+import { formatMetricNumber, isMetricLabel } from "../../lib/metrics";
 import type { ClientKind } from "../../lib/integrations";
 import { RequestDetails } from "./RequestDetails";
+import { InputChange, requestComparison } from "./InputChange";
 import "./activity.css";
 
 const copy = {
   tr: {
-    title: "Etkinlik",
+    title: "İstek kayıtları",
     period: "Dönem",
     periods: { session: "Oturum", today: "Bugün", seven_days: "7 gün" },
     requests: "İstek kayıtları",
-    description: "İstek kaydı fiziksel bir API çağrısının bire bir kanıtı değildir; istemci ve ajan atfı bilinmiyor olabilir.",
+    description: "Bir kayıt birden fazla API çağrısını kapsayabilir. Uygulama veya ajan bilgisi eksik olabilir.",
     shown: "gösterilen",
     matched: "eşleşen",
     capped: "Liste 100 kayıtla sınırlı; daha fazla eşleşme var.",
@@ -47,18 +48,11 @@ const copy = {
     mainAgent: "Ana ajan",
     subagent: "Alt ajan",
     roleUnknown: "Rol bilinmiyor",
-    conflict: "Ölçüm çakışması",
     attributionConflict: "Atıf çakışması",
     metadataConflict: "İstek bilgileri çakıştı",
     noError: "Hata bildirilmedi",
     errorReported: "Hata bildirildi",
     outcomeUnknown: "Bilinmiyor",
-    measured: "Ölçüldü",
-    unmeasurable: "Ölçülemedi",
-    unmeasurableReason: "Ölçüm karşılaştırılabilir değil.",
-    changeReduction: "azalma",
-    changeIncrease: "artış",
-    noChange: "değişim yok",
     unknown: "—",
     loading: "İstek kayıtları okunuyor…",
     empty: "Bu dönemde eşleşen kayıt yok.",
@@ -82,11 +76,11 @@ const copy = {
     requestId: "Kayıt",
   },
   en: {
-    title: "Activity",
+    title: "Request records",
     period: "Period",
     periods: { session: "Session", today: "Today", seven_days: "7 days" },
     requests: "Request records",
-    description: "A request record is not necessarily one physical API call; client or agent attribution can be unknown.",
+    description: "One record can cover multiple API calls. The application or agent can be unknown.",
     shown: "shown",
     matched: "matched",
     capped: "The list is capped at 100 records; more matches exist.",
@@ -116,18 +110,11 @@ const copy = {
     mainAgent: "Main agent",
     subagent: "Subagent",
     roleUnknown: "Role unknown",
-    conflict: "Measurement conflict",
     attributionConflict: "Attribution conflict",
     metadataConflict: "Request metadata conflict",
     noError: "No error reported",
     errorReported: "Error reported",
     outcomeUnknown: "Unknown",
-    measured: "Measured",
-    unmeasurable: "Unmeasurable",
-    unmeasurableReason: "The measurement is not comparable.",
-    changeReduction: "reduction",
-    changeIncrease: "increase",
-    noChange: "no change",
     unknown: "—",
     loading: "Reading request records…",
     empty: "No matching records in this period.",
@@ -177,17 +164,6 @@ function agentName(row: ActivityRow, text: Copy): string {
   if (!agent) return text.agentUnknown;
   const role = agent.role === "main" ? text.mainAgent : agent.role === "subagent" ? text.subagent : text.roleUnknown;
   return `${role} · ${agent.id.slice(0, 8)}`;
-}
-
-function changeText(row: ActivityRow, language: ActivityProps["language"], text: Copy): string {
-  if (row.measurement === "conflict") return text.conflict;
-  if (row.measurement === "unmeasurable" || row.totals.status !== "measured") return text.unmeasurableReason;
-  if (row.totals.saved_tokens === null) return text.unknown;
-  const saved = row.totals.saved_tokens;
-  const amount = formatMetricNumber(Math.abs(saved), language);
-  const change = saved > 0 ? text.changeReduction : saved < 0 ? text.changeIncrease : text.noChange;
-  const percent = formatMetricPercent(row.totals.saved_percent === null ? null : Math.abs(row.totals.saved_percent), language);
-  return `${amount} ${change} · ${percent}`;
 }
 
 function errorText(error: ActivityError, text: Copy): string {
@@ -341,7 +317,8 @@ export function Activity(props: ActivityProps) {
                   <span><small>{text.time}</small><strong>{formatTime(row.timestamp_utc, props.language)}</strong></span>
                   <span><small>{text.duration}</small><strong>{row.metadata.total_ms === null ? text.unknown : `${formatMetricNumber(row.metadata.total_ms, props.language)} ms`}</strong></span>
                   <span><small>{text.result}</small><strong>{row.metadata.outcome === "error_reported" ? text.errorReported : row.metadata.outcome === "no_error_reported" ? text.noError : text.outcomeUnknown}</strong></span>
-                  <span><small>{text.input}</small><strong>{changeText(row, props.language, text)}</strong></span>
+                  <span><small>{text.input}</small><InputChange language={props.language}
+                    comparison={requestComparison(row)} conflict={row.measurement === "conflict"} /></span>
                   <span className="activity__row-id">{text.requestId} · {row.origin_id.slice(0, 8)}</span>
                 </button>
               </li>

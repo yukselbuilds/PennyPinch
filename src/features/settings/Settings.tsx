@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import pennyPinchLogo from "../../assets/pennypinch-logo.png";
 import { operatingClient, type OperatingError, type OperatingSnapshot, type OperatingResult } from "../../lib/operatingSettings";
 import type { OperatingPreferences, PreferenceLanguage } from "../../lib/preferences";
@@ -6,20 +6,20 @@ import type { OperatingPreferences, PreferenceLanguage } from "../../lib/prefere
 type PreferenceStatus = "loading" | "loaded" | "saving" | "saved" | "error" | "session_only";
 type ReadState = "loading" | "ready" | "error";
 type ReadFailure = OperatingError | "invalid_response" | "request_failed" | "unavailable";
+type OperatingField = keyof OperatingPreferences;
 
 const copy = {
   tr: {
-    title: "Çalışma tercihleri",
-    intro: "Uygulama ve Windows davranışı",
+    window: "Pencere",
+    data: "Veri ve gizlilik",
+    advancedTitle: "Gelişmiş",
     aboutTitle: "PennyPinch hakkında",
     aboutEngine: "PennyPinch, bağlam sıkıştırması için Apache-2.0 lisanslı Headroom motorunu kullanır. Headroom katkıcılarına teşekkür ederiz.",
-    closeTitle: "Pencereyi kapatınca",
     closeTray: "Tepside çalışmayı sürdür",
-    closeTrayHelp: "Kapatma düğmesi pencereyi gizler; motor çalışmaya devam eder.",
-    confirmExit: "Pencereyi kapatınca onay isteyip çıkış seçeneği sunar.",
-    confirmExitHelp: "Pencereyi kapatmak motoru sessizce durdurmaz.",
+    closeTrayHelp: "Pencereyi kapatınca PennyPinch tepside çalışır.",
+    confirmExit: "Pencereyi kapatınca uygulamadan çıkmadan önce onay ister.",
     retentionTitle: "Yerel ölçüm saklama süresi",
-    retentionHelp: "Bu süre uygulamanın yerel ölçüm kayıtları içindir; CCR süresini değiştirmez.",
+    retentionHelp: "İstek ölçümlerini bu cihazda kaç gün saklayacağını seç.",
     days: "gün",
     retentionWarning: "Daha kısa süre kaydedildiğinde sonraki ölçüm okuması eski kayıtları kalıcı olarak temizleyebilir. Süreyi uzatmak silinen kayıtları geri getirmez.",
     retentionConfirm: "Bu kalıcı temizleme uyarısını anladım",
@@ -29,13 +29,8 @@ const copy = {
     toolsPlaceholder: "exec_command\nread_file",
     toolsInvalid: "En fazla 32 benzersiz araç adı gir. Adlar 1–96 ASCII harf, rakam, nokta, alt çizgi, iki nokta, eğik çizgi veya tire içerebilir.",
     advanced: "Araç çıktısı koruması",
-    save: "Tercihleri kaydet",
-    saving: "Kaydediliyor…",
-    saved: "Tercihler kaydedildi.",
+    save: { close_to_tray: "Pencere ayarını kaydet", retention_days: "Saklama süresini kaydet", protected_tools: "Araç listesini kaydet" },
     changed: "Kaydedilmemiş değişiklikler var.",
-    sessionOnly: "Masaüstü kaydı kullanılamıyor; bu tercihler kaydedilemez.",
-    preferencesLoading: "Tercihler yükleniyor…",
-    preferencesError: "Önce kayıtlı tercihleri yeniden oku.",
     startupTitle: "Windows başlangıcı",
     startupHelp: "Oturum açınca PennyPinch penceresi açılır. Motoru sen başlatırsın; Windows’un başlangıç tercihleri geçerlidir.",
     startupRegistered: "Başlangıç kaydı etkin.",
@@ -49,7 +44,6 @@ const copy = {
     refresh: "Durumu yeniden oku",
     runtimeTitle: "Çalışan motor ayarları",
     runtimeLoading: "Motor ayarları okunuyor…",
-    runtimeUnavailable: "Motor ayarları doğrulanamadı.",
     runtimeVerified: "Motor başlatılırken bu ayarlar doğrulandı.",
     runtimeInactive: "Motor çalışmıyor; etkin ayarlar doğrulanamıyor.",
     runtimeUnknown: "Etkin motor ayarları bilinmiyor.",
@@ -77,17 +71,16 @@ const copy = {
     },
   },
   en: {
-    title: "Operating preferences",
+    window: "Window",
+    data: "Data and privacy",
+    advancedTitle: "Advanced",
     aboutTitle: "About PennyPinch",
     aboutEngine: "PennyPinch uses the Apache-2.0 licensed Headroom engine for context compression. Thanks to the Headroom contributors.",
-    intro: "Application and Windows behavior",
-    closeTitle: "When closing the window",
     closeTray: "Keep running in the tray",
-    closeTrayHelp: "The close button hides the window while the engine keeps running.",
-    confirmExit: "Closing the window asks before offering to exit.",
-    confirmExitHelp: "Closing the window does not silently stop the engine.",
+    closeTrayHelp: "PennyPinch stays in the tray when you close the window.",
+    confirmExit: "PennyPinch asks before it exits when you close the window.",
     retentionTitle: "Local measurement retention",
-    retentionHelp: "This applies to local measurement records; it does not change CCR retention.",
+    retentionHelp: "Choose how many days to keep request measurements on this device.",
     days: "days",
     retentionWarning: "After saving a shorter period, a later measurement read may permanently remove older records. Extending retention cannot restore deleted records.",
     retentionConfirm: "I understand this permanent cleanup warning",
@@ -97,13 +90,8 @@ const copy = {
     toolsPlaceholder: "exec_command\nread_file",
     toolsInvalid: "Enter up to 32 unique tool names. Names may contain 1–96 ASCII letters, digits, periods, underscores, colons, slashes, or hyphens.",
     advanced: "Tool output protection",
-    save: "Save preferences",
-    saving: "Saving…",
-    saved: "Preferences saved.",
+    save: { close_to_tray: "Save window setting", retention_days: "Save retention period", protected_tools: "Save tool list" },
     changed: "You have unsaved changes.",
-    sessionOnly: "Desktop storage is unavailable; these preferences cannot be saved.",
-    preferencesLoading: "Loading preferences…",
-    preferencesError: "Reload the saved preferences before editing.",
     startupTitle: "Windows startup",
     startupHelp: "Opens PennyPinch when you sign in. Start the engine when you need it. Windows startup preferences still apply.",
     startupRegistered: "Startup entry is enabled.",
@@ -117,7 +105,6 @@ const copy = {
     refresh: "Refresh status",
     runtimeTitle: "Running engine settings",
     runtimeLoading: "Reading engine settings…",
-    runtimeUnavailable: "Engine settings could not be verified.",
     runtimeVerified: "These settings were verified when the engine started.",
     runtimeInactive: "The engine is not running; active settings cannot be verified.",
     runtimeUnknown: "Active engine settings are unknown.",
@@ -167,18 +154,23 @@ function readFailureOf(result: OperatingResult): ReadFailure | null {
   return result.kind === "snapshot" ? null : "request_failed";
 }
 
-export function Settings({ language, preferences, status, onSave, onBusyChange }: {
+export function Settings({ language, preferences, status, onSave, feedback, onBusyChange, data, updates, advanced }: {
   language: PreferenceLanguage;
   preferences: OperatingPreferences;
   status: PreferenceStatus;
-  onSave: (value: OperatingPreferences) => Promise<void>;
+  onSave: (value: OperatingPreferences, field: OperatingField) => Promise<void>;
+  feedback: (field: OperatingField) => ReactNode;
   onBusyChange: (busy: boolean) => void;
+  data: ReactNode;
+  updates: ReactNode;
+  advanced: ReactNode;
 }) {
   const text = copy[language] as Copy;
   const native = operatingClient.available();
   const savedToolsKey = preferences.protected_tools.join("\n");
-  const [draft, setDraft] = useState<OperatingPreferences>(preferences);
-  const [toolText, setToolText] = useState(preferences.protected_tools.join("\n"));
+  const [closeToTray, setCloseToTray] = useState(preferences.close_to_tray);
+  const [retentionDays, setRetentionDays] = useState(preferences.retention_days);
+  const [toolText, setToolText] = useState(savedToolsKey);
   const [retentionConfirmed, setRetentionConfirmed] = useState(false);
   const [savePending, setSavePending] = useState(false);
   const [startupPending, setStartupPending] = useState(false);
@@ -191,13 +183,11 @@ export function Settings({ language, preferences, status, onSave, onBusyChange }
   const mounted = useRef(false);
   const refreshRef = useRef<() => void>(() => {});
   const parsedTools = useMemo(() => parseToolNames(toolText), [toolText]);
-  const hasChanges = draft.close_to_tray !== preferences.close_to_tray
-    || draft.retention_days !== preferences.retention_days
-    || !sameTools(draft.protected_tools, preferences.protected_tools);
+  const toolsDirty = !parsedTools.value || !sameTools(parsedTools.value, preferences.protected_tools);
   const preferenceReady = status === "loaded" || status === "saved";
-  const retentionShortened = draft.retention_days < preferences.retention_days;
-  const canSave = native && preferenceReady && hasChanges && !savePending && !startupPending
-    && !mutationLock.current && parsedTools.value !== null && (!retentionShortened || retentionConfirmed);
+  const retentionShortened = retentionDays < preferences.retention_days;
+  const editDisabled = !preferenceReady || savePending || startupPending;
+  const canSave = native && !editDisabled && !mutationLock.current;
   const autostart = readState === "ready" && snapshot ? snapshot.autostart : null;
   const runtime = readState === "ready" && snapshot ? snapshot.runtime : null;
   const canSetStartup = native && autostart !== null && autostart.status !== "conflict"
@@ -205,11 +195,12 @@ export function Settings({ language, preferences, status, onSave, onBusyChange }
     && status !== "loading" && status !== "saving"
     && !mutationLock.current;
 
+  useEffect(() => setCloseToTray(preferences.close_to_tray), [preferences.close_to_tray]);
   useEffect(() => {
-    setDraft(preferences);
-    setToolText(savedToolsKey);
+    setRetentionDays(preferences.retention_days);
     setRetentionConfirmed(false);
-  }, [preferences.close_to_tray, preferences.retention_days, savedToolsKey]);
+  }, [preferences.retention_days]);
+  useEffect(() => setToolText(savedToolsKey), [savedToolsKey]);
 
   useEffect(() => {
     mounted.current = true;
@@ -248,19 +239,13 @@ export function Settings({ language, preferences, status, onSave, onBusyChange }
     };
   }, [native, onBusyChange]);
 
-  function updateToolText(value: string) {
-    setToolText(value);
-    const parsed = parseToolNames(value);
-    setDraft(current => ({ ...current, protected_tools: parsed.value ?? current.protected_tools }));
-  }
-
-  async function savePreferences() {
-    if (!canSave || !parsedTools.value || mutationLock.current) return;
+  async function savePreference<K extends OperatingField>(field: K, value: OperatingPreferences[K]) {
+    if (!canSave || mutationLock.current) return;
     mutationLock.current = true;
     setSavePending(true);
     onBusyChange(true);
     try {
-      await onSave({ ...draft, protected_tools: parsedTools.value });
+      await onSave({ ...preferences, [field]: value }, field);
     } catch {
       // Parent reports the fixed persistence status and owns the saved value.
     } finally {
@@ -271,6 +256,19 @@ export function Settings({ language, preferences, status, onSave, onBusyChange }
       }
       onBusyChange(false);
     }
+  }
+
+  function saveControls<K extends OperatingField>(field: K, value: OperatingPreferences[K] | null, dirty: boolean, confirmed = true) {
+    return <>
+      {dirty && <div className="operating-settings__save-row">
+        <span className="operating-settings__status">{text.changed}</span>
+        <button className="button button-primary" type="button" disabled={!canSave || !confirmed || value === null}
+          onClick={() => { if (value !== null) void savePreference(field, value); }}>
+          {text.save[field]}
+        </button>
+      </div>}
+      {field !== "protected_tools" && (!dirty || status !== "saved") && feedback(field)}
+    </>;
   }
 
   function refreshFromUser() {
@@ -318,104 +316,101 @@ export function Settings({ language, preferences, status, onSave, onBusyChange }
       : autostart.status === "disabled" ? text.startupDisabled
         : autostart.status === "conflict" ? text.startupConflict : text.startupUnavailable;
 
-  return <section className="operating-settings" aria-labelledby="operating-settings-title">
-    <header className="operating-settings__heading">
-      <div><h3 id="operating-settings-title">{text.title}</h3><p>{text.intro}</p></div>
-    </header>
-
-    <div className="operating-settings__section">
-      <h4>{text.closeTitle}</h4>
-      <label className="operating-settings__toggle">
-        <span><strong>{text.closeTray}</strong>
-          <small>{draft.close_to_tray ? text.closeTrayHelp : text.confirmExit}</small></span>
-        <input type="checkbox" checked={draft.close_to_tray} disabled={!preferenceReady || savePending || startupPending}
-          onChange={event => setDraft(current => ({ ...current, close_to_tray: event.target.checked }))} />
-      </label>
-    </div>
-
-    <div className="operating-settings__section">
-      <label className="operating-settings__retention" htmlFor="operating-retention">
-        <span><strong>{text.retentionTitle}</strong><small>{text.retentionHelp}</small></span>
-        <select id="operating-retention" value={draft.retention_days} disabled={!preferenceReady || savePending || startupPending}
-          onChange={event => { const value = Number(event.target.value) as 7 | 30 | 90; setDraft(current => ({ ...current, retention_days: value })); setRetentionConfirmed(false); }}>
-          {[7, 30, 90].map(days => <option key={days} value={days}>{days} {text.days}</option>)}
-        </select>
-      </label>
-      {retentionShortened && <div className="operating-settings__warning">
-        <p>{text.retentionWarning}</p>
-        <label><input type="checkbox" checked={retentionConfirmed} disabled={savePending}
-          onChange={event => setRetentionConfirmed(event.target.checked)} />{text.retentionConfirm}</label>
-      </div>}
-    </div>
-
-    <details className="operating-settings__advanced">
-      <summary>{text.advanced}</summary>
-      <div className="operating-settings__advanced-body">
-        <div className="operating-settings__tools">
-          <label htmlFor="protected-tools"><strong>{text.toolsTitle}</strong></label>
-          <p id="protected-tools-help" className="operating-settings__help">{text.toolsHelp}</p>
-          <p id="protected-tools-apply" className="operating-settings__help">{text.toolsApply}</p>
-          <textarea id="protected-tools" rows={4} maxLength={4096} value={toolText} disabled={!preferenceReady || savePending || startupPending}
-            placeholder={text.toolsPlaceholder} aria-invalid={parsedTools.error}
-            aria-describedby="protected-tools-help protected-tools-apply"
-            onChange={event => updateToolText(event.target.value)} />
+  return <>
+    <section className="settings-group" aria-labelledby="window-settings-title">
+      <h2 id="window-settings-title">{text.window}</h2>
+      <div className="operating-settings__section">
+        <label className="operating-settings__toggle">
+          <span><strong>{text.closeTray}</strong>
+            <small id="tray-setting-help">{closeToTray ? text.closeTrayHelp : text.confirmExit}</small></span>
+          <input type="checkbox" aria-label={text.closeTray} aria-describedby="tray-setting-help"
+            checked={closeToTray} disabled={editDisabled} onChange={event => setCloseToTray(event.target.checked)} />
+        </label>
+        {saveControls("close_to_tray", closeToTray, closeToTray !== preferences.close_to_tray)}
+      </div>
+      <div className="operating-settings__section operating-settings__section--status">
+        <div className="operating-settings__section-heading"><h3>{text.startupTitle}</h3>
+          {retryStartup && <button className="text-button" type="button" disabled={startupPending} onClick={refreshFromUser}>{text.refresh}</button>}
         </div>
-        {parsedTools.error && <p className="operating-settings__field-error" role="alert">{text.toolsInvalid}</p>}
+        <p className="operating-settings__help">{text.startupHelp}</p>
+        <div className="operating-settings__status-line" role="status" aria-live="polite">
+          {startupPending ? text.startupPending : readFailure ? text.readErrors[readFailure] : startupFailure ? text.startupErrors[startupFailure] : startupLine}
+        </div>
+        <button className="button" type="button" disabled={!canSetStartup || startupPending}
+          onClick={() => void toggleAutostart()}>
+          {startupPending ? text.startupPending : autostart?.status === "registered" ? text.startupDisable : text.startupEnable}
+        </button>
       </div>
-    </details>
+    </section>
 
-    <div className="operating-settings__save-row">
-      <div className="operating-settings__status" role="status" aria-live="polite">
-        {status === "saving" || savePending ? text.saving
-          : hasChanges ? text.changed
-            : status === "saved" ? text.saved
-            : status === "session_only" ? text.sessionOnly
-              : status === "loading" ? text.preferencesLoading
-                : status === "error" ? text.preferencesError
-                  : ""}
+    <section className="settings-group" aria-labelledby="data-settings-title">
+      <h2 id="data-settings-title">{text.data}</h2>
+      {data}
+      <div className="operating-settings__section">
+        <label className="operating-settings__retention" htmlFor="operating-retention">
+          <span><strong>{text.retentionTitle}</strong><small id="retention-setting-help">{text.retentionHelp}</small></span>
+          <select id="operating-retention" aria-label={text.retentionTitle} aria-describedby="retention-setting-help"
+            value={retentionDays} disabled={editDisabled}
+            onChange={event => { setRetentionDays(Number(event.target.value) as OperatingPreferences["retention_days"]); setRetentionConfirmed(false); }}>
+            {[7, 30, 90].map(days => <option key={days} value={days}>{days} {text.days}</option>)}
+          </select>
+        </label>
+        {retentionShortened && <div className="operating-settings__warning">
+          <p>{text.retentionWarning}</p>
+          <label><input type="checkbox" checked={retentionConfirmed} disabled={editDisabled}
+            onChange={event => setRetentionConfirmed(event.target.checked)} />{text.retentionConfirm}</label>
+        </div>}
+        {saveControls("retention_days", retentionDays, retentionDays !== preferences.retention_days, !retentionShortened || retentionConfirmed)}
       </div>
-      <button className="button button-primary" type="button" disabled={!canSave} onClick={() => void savePreferences()}>
-        {savePending ? text.saving : text.save}
-      </button>
-    </div>
+    </section>
 
-    <div className="operating-settings__section operating-settings__section--status">
-      <div className="operating-settings__section-heading"><h4>{text.startupTitle}</h4>
-        {retryStartup && <button className="text-button" type="button" disabled={startupPending} onClick={refreshFromUser}>{text.refresh}</button>}
-      </div>
-      <p className="operating-settings__help">{text.startupHelp}</p>
-      <div className="operating-settings__status-line" role="status" aria-live="polite">
-        {startupPending ? text.startupPending : readFailure ? text.readErrors[readFailure] : startupFailure ? text.startupErrors[startupFailure] : startupLine}
-      </div>
-      <button className="button" type="button" disabled={!canSetStartup || startupPending}
-        onClick={() => void toggleAutostart()}>
-        {startupPending ? text.startupPending : autostart?.status === "registered" ? text.startupDisable : text.startupEnable}
-      </button>
-    </div>
+    {updates}
+    <section className="settings-group" aria-labelledby="advanced-settings-title">
+      <h2 id="advanced-settings-title">{text.advancedTitle}</h2>
+      {advanced}
+      <details className="operating-settings__advanced">
+        <summary>{text.advanced}</summary>
+        <div className="operating-settings__advanced-body">
+          <div className="operating-settings__tools">
+            <label htmlFor="protected-tools"><strong>{text.toolsTitle}</strong></label>
+            <p id="protected-tools-help" className="operating-settings__help">{text.toolsHelp}</p>
+            <p id="protected-tools-apply" className="operating-settings__help">{text.toolsApply}</p>
+            <textarea id="protected-tools" rows={4} maxLength={4096} value={toolText} disabled={editDisabled}
+              placeholder={text.toolsPlaceholder} aria-invalid={parsedTools.error}
+              aria-describedby="protected-tools-help protected-tools-apply"
+              onChange={event => setToolText(event.target.value)} />
+          </div>
+          {parsedTools.error && <p className="operating-settings__field-error" role="alert">{text.toolsInvalid}</p>}
+          {saveControls("protected_tools", parsedTools.value, toolsDirty)}
+        </div>
+      </details>
+      {(!toolsDirty || status !== "saved") && feedback("protected_tools")}
 
-    <div className="operating-settings__section operating-settings__section--runtime">
-      <div className="operating-settings__section-heading"><h4>{text.runtimeTitle}</h4>
-        {readFailure && <button className="text-button" type="button" disabled={startupPending} onClick={refreshFromUser}>{text.refresh}</button>}
-      </div>
-      <p className="operating-settings__status-line" role="status" aria-live="polite">
-        {readState === "loading" ? text.runtimeLoading
-          : readFailure ? text.readErrors[readFailure]
-            : runtime?.status === "verified" ? text.runtimeVerified
-              : runtime?.status === "inactive" ? text.runtimeInactive : text.runtimeUnknown}
-      </p>
-      {runtime?.status === "verified" && <>
-        <p className="operating-settings__pins">{text.statsOn} · {text.beaconOff} · {text.pinned}</p>
-        <p className="operating-settings__tools-applied">{text.toolsApplied}: {runtime.protected_tools?.length ? runtime.protected_tools.join(", ") : text.noTools}</p>
-        {toolMismatch && <p className="operating-settings__warning-note" role="status">{text.runtimeMismatch}</p>}
-        {!toolMismatch && <p className="operating-settings__help">{text.runtimeMatch}</p>}
-      </>}
-    </div>
-    <div className="operating-settings__section operating-settings__about">
+      {toolMismatch && <p className="operating-settings__warning-note" role="status">{text.runtimeMismatch}</p>}
+      <details className="operating-settings__advanced">
+        <summary>{text.runtimeTitle}</summary>
+        <div className="operating-settings__advanced-body">
+          <p className="operating-settings__status-line" role="status" aria-live="polite">
+            {readState === "loading" ? text.runtimeLoading
+              : readFailure ? text.readErrors[readFailure]
+                : runtime?.status === "verified" ? text.runtimeVerified
+                  : runtime?.status === "inactive" ? text.runtimeInactive : text.runtimeUnknown}
+          </p>
+          {runtime?.status === "verified" && <>
+            <p className="operating-settings__pins">{text.statsOn} · {text.beaconOff} · {text.pinned}</p>
+            <p className="operating-settings__tools-applied">{text.toolsApplied}: {runtime.protected_tools?.length ? runtime.protected_tools.join(", ") : text.noTools}</p>
+            {!toolMismatch && <p className="operating-settings__help">{text.runtimeMatch}</p>}
+          </>}
+          {readFailure && <button className="text-button" type="button" disabled={startupPending} onClick={refreshFromUser}>{text.refresh}</button>}
+        </div>
+      </details>
+    </section>
+    <section className="settings-group operating-settings__about" aria-labelledby="about-settings-title">
       <img src={pennyPinchLogo} width={88} height={88} loading="lazy" alt="" />
       <div>
-        <h4>{text.aboutTitle}</h4>
+        <h2 id="about-settings-title">{text.aboutTitle}</h2>
         <p className="operating-settings__help">{text.aboutEngine}</p>
       </div>
-    </div>
-  </section>;
+    </section>
+  </>;
 }
