@@ -5,29 +5,48 @@
   </picture>
 </h1>
 
-<p align="center"><strong>Local context compression and token tracking for AI coding tools.</strong></p>
+<p align="center"><strong>Local context compression and input-token measurement for AI coding clients.</strong></p>
+
+<p align="center">OpenAI Codex CLI · Codex Desktop · Claude Code · OpenCode</p>
+<p align="center"><a href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2"><strong>Download PennyPinch v0.1.2 for Windows x64</strong></a></p>
+<p align="center">Windows 10 22H2 x64 verified · ZIP 121 MiB · unsigned installer</p>
 
 <p align="center">
-  <a href="https://yukselbuilds.github.io/PennyPinch/"><img src="docs/branding/readme-site.png" width="126" height="38" alt="Project site"></a>
-  <a href="https://yukselbuilds.github.io/PennyPinch/#benchmarks"><img src="docs/branding/readme-benchmarks.png" width="130" height="38" alt="Measured input-token results"></a>
-  <a href="https://github.com/yukselbuilds/PennyPinch/releases"><img src="docs/branding/readme-releases.png" width="147" height="38" alt="GitHub Releases"></a>
+  <a href="https://yukselbuilds.github.io/PennyPinch/">Project site</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#measured-input-token-results">Measured input</a> ·
+  <a href="#client-coverage">Client coverage</a> ·
+  <a href="#platform-validation">Platform validation</a> ·
+  <a href="#local-data-and-security">Local data and security</a> ·
+  <a href="#license-and-credits">License and credits</a>
 </p>
-
-<p align="center">Windows x64 stable release · <a href="#platform-validation">Platform validation</a> · Apache License 2.0</p>
 
 <p align="center">
-  <a href="https://yukselbuilds.github.io/PennyPinch/#benchmarks"><img src="docs/branding/pennypinch-benchmarks.png" alt="Windows 10 local proxy test. Six synthetic requests fell from 122,944 to 69,350 input tokens, a reduction of 43.59%." width="100%"></a>
+  <img src="docs/branding/pennypinch-overview.png" alt="PennyPinch Overview shows input counts, engine controls, and client connections with sample data." width="100%">
 </p>
+<p align="center"><small>Development build · sample data</small></p>
 
-PennyPinch is an open-source desktop app for local context compression with Codex, Claude Code, and OpenCode. Connect a supported route to Headroom and see the input token change in Activity. Your client keeps control of its model, reasoning level, and sign-in.
+PennyPinch is an open-source desktop app for local context compression with OpenAI Codex CLI and Codex Desktop, Claude Code, and OpenCode. It connects a selected client route to the Headroom engine and records local input counts. Your client keeps control of its model, reasoning, provider, and sign-in.
 
-## Download PennyPinch
+Only requests that use the configured local route can appear in Activity. A saved connection does not prove that a later chat used that route.
 
-PennyPinch v0.1.2 includes the simpler interface and Headroom 0.45.0. Use the Windows x64 installer for a fresh installation. Use Settings for a signed update from v0.1.1. Windows 10 22H2 x64 passed the upgrade and restore checks. The Windows 11 24H2 validation used v0.1.1. The installer has no Authenticode signature.
+## PennyPinch v0.1.2 release
 
-Each version has one release tag. macOS and Linux will have separate downloads under the release for their version after their packages pass release checks.
+PennyPinch v0.1.2 is the stable Windows x64 release and includes Headroom 0.45.0. Windows 10 22H2 x64 passed installation, signed in-app update, and restore checks. Use Settings to update from v0.1.1. The installer is unsigned and may show a SmartScreen warning.
 
-[**Download for Windows x64**](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.2) · [Update status](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform validation](docs/validation/desktop-platforms.md)
+The release ZIP is about 121 MiB. The bundled runtime uses about 482 MiB on disk. Use the separate `SHA256SUMS.txt` to check the ZIP. [Update status](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform validation](docs/validation/desktop-platforms.md)
+
+Windows 11 24H2 validation covers v0.1.1. The macOS ARM64 and Ubuntu 24.04 x64 packages are test candidates.
+
+## Quick start
+
+1. Download and verify the Windows x64 ZIP. Extract it and run the setup file.
+2. Open **Applications**. Review the detected client and select **Connect**. Use **Add from file** if your client is missing.
+3. Start the engine from **Overview** if it is stopped. Start a new CLI process or reopen the desktop client. Send a request. Check **Activity**.
+
+For OpenCode, select **Connect**, then **Preview**. Review the proposed routes before you select **Apply**.
+
+See the [user guide](docs/USER_GUIDE.md) for the full setup and update steps.
 
 ## What PennyPinch does
 
@@ -40,7 +59,7 @@ See how to connect and review traffic in the [user guide](docs/USER_GUIDE.md).
 
 ## Measured input-token results
 
-On Windows 10, Headroom 0.45.0 and PennyPinch forwarded the same request JSON in all eight test cases. Both proxies reduced the count by 43.59% in the six headline cases. The SDK estimates tokens in messages. The proxy test counts the full request JSON with `o200k_base`. [Matched comparison](docs/proofs/upstream-benchmarks-045.json)
+On Windows 10, Headroom 0.45.0 and PennyPinch forwarded the same request JSON in eight matched cases. Both proxies reduced the count by 43.59% in the six headline cases. The SDK estimates message tokens. The proxy test counts the full request JSON with `o200k_base`. Check your provider for billed usage. [Matched comparison](docs/proofs/upstream-benchmarks-045.json) · [Benchmark graphic](docs/branding/pennypinch-benchmarks.png)
 
 | Test scope | Before → after input count | Result | Counter and limit |
 | --- | ---: | ---: | --- |
@@ -86,16 +105,16 @@ See the [versioned compatibility records](compatibility/clients.json) for status
 | **Windows 10 22H2 x64** | v0.1.2 opened the new interface. The installed v0.1.1 app applied the signed update and restored the earlier version. [Release evidence](docs/proofs/pennypinch-windows-v012-release.json) | Live Anthropic and OpenAI API-key validation have separate requirements. |
 | **macOS ARM64** | On macOS 26.7.2, the test package started Headroom 0.45.0. A controlled Codex Desktop turn returned a response and stored local usage. The package exited normally. [Package evidence](docs/proofs/headroom-045-managed-packages.json) | Production signing, notarization, live provider traffic, and release delivery require separate checks. |
 | **Ubuntu 24.04 x64** | The v0.1.1 Debian candidate installed. The app started, stopped, and restarted Headroom 0.45.0 under Xvfb. Package purge kept the separate user state. The Actions download matched the tested package. [Linux validation](docs/validation/linux.md) | Live provider use and public release delivery require separate checks. |
-| **Windows 11 24H2 x64** | Clean install, engine controls, OpenCode routing, native tray, and a live Codex turn passed. Signed update and rollback passed from a test predecessor. [Update evidence](docs/proofs/pennypinch-windows11-stable-install.json) | The test guest already had WebView2. [OpenCode and tray](docs/proofs/pennypinch-windows11-client-tray.json) · [Live Codex](docs/proofs/pennypinch-windows11-live-codex.json) |
+| **Windows 11 24H2 x64** | v0.1.1 passed clean install, engine controls, OpenCode routing, native tray, and one live Codex turn. Signed update and rollback passed from a test predecessor. [Update evidence](docs/proofs/pennypinch-windows11-stable-install.json) | v0.1.2 has no Windows 11 test result. The v0.1.1 test guest had WebView2. [OpenCode and tray](docs/proofs/pennypinch-windows11-client-tray.json) · [Live Codex](docs/proofs/pennypinch-windows11-live-codex.json) |
 
 The current source pins Headroom 0.45.0. The upgrade record covers the Windows 10 package and the direct engine checks.
 [Engine verification](docs/proofs/headroom-045-upgrade.json) · [Full platform status](docs/validation/desktop-platforms.md)
 
-## Local data and reports
+## Local data and security
 
 PennyPinch keeps measurements on the device. Activity and usage exports contain allow-listed request metadata, such as client, model, and token counts. Diagnostic exports omit credentials and raw request content. You start each export. The Headroom usage beacon starts off.
 
-The engine can temporarily keep original compressed content in its local retrieval store so the client can recover it. Your connected client still uses its selected model provider. [Application data boundaries](docs/SECURITY_BOUNDARIES.md)
+The retrieval cache can keep original tool outputs on disk. Its default retrieval window is two hours. SQLite remnants can stay on disk until cleanup. The Windows source after v0.1.2 restricts cache access to the current Windows account before the engine starts. [Application data boundaries](docs/SECURITY_BOUNDARIES.md) · [Security policy and private reporting](SECURITY.md)
 
 ## License and credits
 

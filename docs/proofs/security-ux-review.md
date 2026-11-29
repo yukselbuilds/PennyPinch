@@ -21,6 +21,8 @@ The two-hour retrieval window continues to apply. Expiration controls access to 
 
 The Windows 10 development app displayed and checked all three updated interface messages. The README and Pages use one download action, a quick start, and measured results with a scope for each test. Ten website layouts passed checks in light and dark themes. [Project site](https://yukselbuilds.github.io/PennyPinch/)
 
+The public Pages files match the tested local files. Seven signed update files kept their SHA-256 digests. The README screenshot comes from the native app with synthetic measurements. [Pages commit](https://github.com/yukselbuilds/PennyPinch/commit/260f755f2865c2414f16ca0d0a3f737724dabc17)
+
 ## Release and security status
 
 GitHub private vulnerability reporting is enabled. The security policy identifies the supported release and private report route. [Security policy](../SECURITY.md)
