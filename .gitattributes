@@ -1,0 +1,2 @@
+# Runtime inputs are hashed and must retain their line endings on Windows.
+runtime/** text=auto eol=lf
