@@ -380,6 +380,7 @@ mod tests {
             secret: String,
             directory: PathBuf,
             local_input: Option<ProofPair>,
+            provider_input: Option<u64>,
         }
         #[derive(Deserialize)]
         struct ProofPair {
@@ -405,12 +406,13 @@ mod tests {
             || true,
         )
         .expect("owned fixture metrics");
+        let provider_input = input.provider_input.unwrap_or(2400);
         let matched: Vec<_> = snapshot
             .projection
             .batch
             .events
             .iter()
-            .filter(|event| event.provider_usage.input == Some(2400))
+            .filter(|event| event.provider_usage.input == Some(provider_input))
             .collect();
         assert_eq!(matched.len(), 1);
         let store = MetricsStore::new(Some(directory));
@@ -422,7 +424,7 @@ mod tests {
             .unwrap();
         assert_eq!(detail.measurements.len(), 1);
         let row = &detail.measurements[0];
-        assert_eq!(row.provider_usage.input, Some(2400));
+        assert_eq!(row.provider_usage.input, Some(provider_input));
         assert_eq!(row.provider_usage.output, Some(29));
         assert_eq!(row.provider_usage.cached_input, Some(2000));
         assert_eq!(row.provider_usage.cache_write_input, Some(100));

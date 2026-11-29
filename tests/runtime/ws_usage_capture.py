@@ -118,6 +118,8 @@ class Fixture(surface["SurfaceHandler"]):
                     self.emit(request, identity, (400, 300, 0, 4))
                 elif self.case == "warm_turn":
                     self.emit(request, identity, (2, 0, 0, 0) if index == 1 else (1600, 1200, 0, 16))
+                elif self.case == "continued_turns":
+                    self.emit(request, identity, (2400 + index, 2000, 100, 29))
                 elif self.case == "cut":
                     surface["ws_write"](self.wfile, 1, {"type": "response.created", "response": {
                         **http["response"](request, None), "id": identity, "status": "in_progress"}})
@@ -198,6 +200,16 @@ def check_one(rows, expected, *, surface=WS_SURFACE):
     return row
 
 
+def check_native_projection(engine, binary, run, row, provider_input):
+    frame = {"port": engine.port, "pid": engine.pids[-1], "generation": engine.generation,
+             "secret": engine.control_token, "directory": str(run),
+             "local_input": row.get("local_input"), "provider_input": provider_input}
+    observed = subprocess.run([str(binary), "--exact", "runtime::metrics_read::tests::owned_websocket_usage_reaches_activity_detail",
+                               "--ignored", "--test-threads=1"], input=replay.encoded(frame), capture_output=True, cwd=ROOT, timeout=30,
+                              creationflags=subprocess.CREATE_NO_WINDOW)
+    require(observed.returncode == 0 and b"1 passed" in observed.stdout, "ws_native_projection_failed")
+
+
 def exercise(engine, server, binary, run, result):
     with ws(engine, "sequence") as connection:
         for index, request in enumerate((body(), body("gpt-6-luna", "high"), body()), 1):
@@ -208,13 +220,7 @@ def exercise(engine, server, binary, run, result):
             observed_row = check_one(rows, (2400, 700, 0)[index - 1])
             result[f"sequence_{index}"] = summary(rows)
             if index == 1:
-                frame = {"port": engine.port, "pid": engine.pids[-1], "generation": engine.generation,
-                         "secret": engine.control_token, "directory": str(run),
-                         "local_input": observed_row.get("local_input")}
-                observed = subprocess.run([str(binary), "--exact", "runtime::metrics_read::tests::owned_websocket_usage_reaches_activity_detail",
-                    "--ignored", "--test-threads=1"], input=replay.encoded(frame), capture_output=True, cwd=ROOT, timeout=30,
-                    creationflags=subprocess.CREATE_NO_WINDOW)
-                require(observed.returncode == 0 and b"1 passed" in observed.stdout, "ws_native_projection_failed")
+                check_native_projection(engine, binary, run, observed_row, 2400)
                 result["native_projection"] = "pass"
     require([(item["model"], item["reasoning"]) for item in server.calls["sequence"]] == [
         ("gpt-6.1-sol", {"effort": "xhigh"}), ("gpt-6-luna", {"effort": "high"}), ("gpt-6.1-sol", {"effort": "xhigh"})],
@@ -323,6 +329,35 @@ def exercise(engine, server, binary, run, result):
             "before": before, "after": after, "counter": "headroom_estimator"},
             "ws_warm_turn_local_pair")
         result["warm_turn"] = {"verified_local_pair": row["local_input"], "fixture_provider_input": 1600}
+    with ws(engine, "continued_turns") as connection:
+        previous = None
+        observed = set(probe["request_logs"](engine))
+        continuation_pairs = []
+        for index, (model, effort) in enumerate((("gpt-6.2-sol", "high"), ("gpt-6-luna", "xhigh"),
+                                                ("gpt-6.2-astra", "low")), 1):
+            request = replay.fixtures.conversation("repetitive_logs", model, effort, index)[-1]
+            request.pop("stream")
+            request["type"] = "response.create"
+            if previous:
+                request["previous_response_id"] = previous
+            connection.send(replay.encoded(request).decode())
+            event = terminal(connection)
+            require(event["type"] == "response.completed", "ws_sequential_client_complete")
+            rows = new_rows(engine, observed)
+            observed.update(rows)
+            row = check_one(rows, 2400 + index)
+            sent = server.calls["continued_turns"][index - 1]
+            require(sent.get("previous_response_id") == previous and sent["model"] == model
+                    and sent["reasoning"] == {"effort": effort}, "ws_sequential_reference_or_model_changed")
+            before, after = (counter.count_text(replay.encoded(frame).decode()) for frame in (request, sent))
+            require(before > after and row.get("local_input") == {
+                "before": before, "after": after, "counter": "headroom_estimator"}, "ws_sequential_local_pair")
+            if previous:
+                check_native_projection(engine, binary, run, row, 2400 + index)
+            continuation_pairs.append(row["local_input"])
+            previous = event["response"]["id"]
+        result["continued_turns"] = {"verified_local_pairs": continuation_pairs, "model_and_reference_preserved": True,
+                                     "native_activity_measurements": 2}
     seen = set(capture["records"](engine))
     with ws(engine, "cut") as connection:
         connection.send(replay.encoded(body()).decode())

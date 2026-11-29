@@ -420,9 +420,10 @@ class WebSocketUsage:
         self.input_ambiguous = False
         self.local_input = None
         self.empty_warmup = False
-        self.empty_warmup_id = None
+        self.can_reference = False
+        self.completed_response_id = None
 
-    def forwarded(self, pair, empty_warmup):
+    def forwarded(self, pair, empty_warmup, can_reference):
         # The transport can pipeline requests. Usage can still join by response ID,
         # but overlapping sends cannot attest which compression pair reached which ID.
         if self.awaiting_created or self.active:
@@ -430,7 +431,8 @@ class WebSocketUsage:
         self.awaiting_created = True
         self.local_input = pair
         self.empty_warmup = empty_warmup
-        self.empty_warmup_id = None
+        self.can_reference = can_reference
+        self.completed_response_id = None
 
     def observe(self, event):
         kind = event.get("type") if isinstance(event, dict) else None
@@ -467,11 +469,12 @@ class WebSocketUsage:
             trace.attempts = (self.pending_failed + ([attempt] if attempt is not None else []))[:MAX_USAGE_ATTEMPTS]
             if attempt is not None and not self.input_ambiguous and not trace.truncated and not trace.failed:
                 trace.local_input = self.local_input
-                if (self.empty_warmup and response.get("output") == []
-                        and (attempt["usage"] or {}).get("output_tokens") == 0):
-                    self.empty_warmup_id = identity
+                if self.can_reference or (self.empty_warmup and response.get("output") == []
+                                          and (attempt["usage"] or {}).get("output_tokens") == 0):
+                    self.completed_response_id = identity
             self.local_input = None
             self.empty_warmup = False
+            self.can_reference = False
             self.pending_failed = []
             self.failed = False
             if len(self.ready) >= MAX_USAGE_ATTEMPTS:
@@ -528,6 +531,7 @@ def _ws_payload_fingerprint(payload):
 def _observe_ws_forward(ledger, raw, candidate):
     pair = None
     empty_warmup = False
+    can_reference = False
     if len(raw) <= MAX_PAYLOAD:
         try:
             frame = json.loads(raw)
@@ -541,13 +545,14 @@ def _observe_ws_forward(ledger, raw, candidate):
                                         and payload.get("instructions") in (None, "")
                                         and payload.get("tools") in (None, [])
                                         and payload.get("prompt") is None)
-                    elif (generate is True and candidate is not None
-                          and previous in (None, ledger.empty_warmup_id)
-                          and _ws_payload_fingerprint(payload) == candidate[0]):
-                        pair = candidate[1]
+                    elif generate is True and previous in (None, ledger.completed_response_id):
+                        # Compare the current request body. Provider-side history is outside this scope.
+                        can_reference = True
+                        if candidate is not None and _ws_payload_fingerprint(payload) == candidate[0]:
+                            pair = candidate[1]
         except (ValueError, TypeError, RecursionError):
             pass
-    ledger.forwarded(pair, empty_warmup)
+    ledger.forwarded(pair, empty_warmup, can_reference)
 
 
 def _install_ws_fallback_usage(proxy, gate):

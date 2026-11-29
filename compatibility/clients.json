@@ -3,7 +3,7 @@
   "last_updated": "2026-11-23",
   "release": {
     "channel": "development",
-    "app_version": "0.1.3",
+    "app_version": "0.1.4",
     "engine_version": "0.45.0"
   },
   "purpose": "Observed compatibility combinations only. A local fixture result does not imply live auth, desktop, subagent, or release support.",

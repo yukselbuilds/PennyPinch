@@ -112,6 +112,27 @@ class WebSocketUsageTests(unittest.IsolatedAsyncioTestCase):
                     completed(ledger, "one")
                 self.assertIsNone(ledger.take().local_input)
 
+    def test_local_input_pair_repeats_across_verified_continuations(self):
+        ledger = control.WebSocketUsage()
+        pair = control.LocalInputPair(1000, 789, "headroom_estimator")
+        for previous, identity, expected in (
+            (None, "first", pair),
+            ("first", "second", pair),
+            ("second", "third", pair),
+            ("first", "stale", None),
+            ("different-connection", "unknown", None),
+        ):
+            with self.subTest(previous=previous):
+                body = {"model": "fixture", "input": []}
+                if previous is not None:
+                    body["previous_response_id"] = previous
+                control._observe_ws_forward(ledger, control._encoded({"type": "response.create", **body}),
+                                            (control._digest(body), pair))
+                created(ledger, identity)
+                completed(ledger, identity)
+                outcome = SimpleNamespace(provider_input_tokens=2400, output_tokens=29, tokens_saved=211)
+                self.assertEqual(control._completed_ws_input(ledger.take(), outcome), expected)
+
     def test_sequential_zero_missing_and_unfinished_responses(self):
         ledger = control.WebSocketUsage()
         created(ledger, "one")
