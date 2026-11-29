@@ -3,20 +3,20 @@
   "app_identifier": "dev.headroom.desktop",
   "target": "windows-x86_64",
   "channel": "stable",
-  "version": "0.1.2",
-  "notes": "PennyPinch 0.1.2 for Windows x64\n\nThe Overview, Applications, Sessions, Settings, and Activity screens use a simpler layout. All five menu destinations stay visible in a narrow window. Activity shows the direction of the input token change and the comparable counts.\n\nThis release uses Headroom 0.45.0. Select Update and restart after the download passes verification.\n\n",
+  "version": "0.1.3",
+  "notes": "PennyPinch 0.1.3 limits access to the local Windows tool-output cache to its owner. Use the full installer from GitHub Releases for this upgrade. The installer preserves existing preferences and tool output.\n",
   "engine": {
     "version": "0.45.0",
     "runtime_manifest_sha256": "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29"
   },
   "installer": {
-    "size_bytes": 5080819,
-    "sha256": "6978b0b4907167c98de38eadc3dfdfd5d21915ced5bf9e76c841222bc2655187"
+    "size_bytes": 5074938,
+    "sha256": "df8d03b7d6a23d6f3bd1dc777e9c182c37bd792c08ac520f610ddafab4d33c10"
   },
   "application": {
     "state_format": 1,
-    "size_bytes": 12065280,
-    "sha256": "4a6ae6e238d01c4c6228b36f9c9469d86ae87f6485199904c3d49e6f0c2b93d4",
-    "runtime_resources_sha256": "ccbbf8339719cd0bcad260d1edb9c3e5428bc43af4455ed10272a3230618d2f8"
+    "size_bytes": 12049920,
+    "sha256": "4cbeb8da6b5bd635ed47d1b73d794bc22fd1f10b22401ea327f7d35cde93d0e4",
+    "runtime_resources_sha256": "b47de10863606df8e6a6fe147cab7d28ac6c43b40af5f7761c41a8b7f7960465"
   }
 }
