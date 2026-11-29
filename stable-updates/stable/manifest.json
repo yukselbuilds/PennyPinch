@@ -3,20 +3,20 @@
   "app_identifier": "dev.headroom.desktop",
   "target": "windows-x86_64",
   "channel": "stable",
-  "version": "0.1.4",
-  "notes": "This release records local input savings for consecutive Codex requests on the same connection. Exit PennyPinch from the tray. Download the Windows ZIP from https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.4. Extract the ZIP and run setup to update the engine files.\n",
+  "version": "0.1.5",
+  "notes": "Large Codex requests can get more time to compress. Activity can now measure these savings. Exit PennyPinch from the tray. Download the Windows ZIP from https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.5. Extract the ZIP and run setup.\n",
   "engine": {
     "version": "0.45.0",
     "runtime_manifest_sha256": "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29"
   },
   "installer": {
-    "size_bytes": 5074807,
-    "sha256": "a3f200caba41803ffe5de09082873ede771948f9cc8db0d9c90fe56bd4c0b2aa"
+    "size_bytes": 5075951,
+    "sha256": "2fe2d7ced7eaef60d632d05dacbf58951c18db4e5930d9860db5b4705f9a61cf"
   },
   "application": {
     "state_format": 1,
-    "size_bytes": 12050432,
-    "sha256": "e08936d35febf20a08a606c63ab9e05547a19a2d6192a9d1ad84c85c898cf7f0",
-    "runtime_resources_sha256": "975c1ffcf25b0081966b0abc9bd34630f95964cebe789d467cabe6819dfd54bb"
+    "size_bytes": 12052480,
+    "sha256": "cb00d2a05fb37a6eb2b328ec3b4ad6c2c12b99b6680f8fa4197ed5ef45953ea9",
+    "runtime_resources_sha256": "19dffaf4a6f31d9920426458dc7640f3444b971589622ad92b167b5aac24aa95"
   }
 }
