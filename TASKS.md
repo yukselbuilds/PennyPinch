@@ -903,6 +903,9 @@ These tasks came from the 20 October 2026 [review](docs/research/desktop-compari
 
   - [x] **Measure the next request after a large turn.** The Windows loopback test verified the local input comparison in Activity after a 4.44 MB request. The fix preserves the replay limits and verifies the reference after an unchanged large frame.
   - [x] **Allow more time for large tool outputs.** The Windows loopback test added an 11-second delay to the compression worker. The 4.44 MB request and its smaller continuation both reached Activity with local input comparisons. A timed-out request still uses the original input.
+  - [x] **Recover local history writes on Windows.** Allow atomic file replacement while the Windows workspace guard is active. Verified that the guard blocks directory rename and the running engine saves history on shutdown.
+  - [x] **Show the compression result in Activity.** A completed WebSocket request can report that compression stopped at its time limit or did not change the request. A Windows loopback test verified the timeout in Activity. The database keeps its earlier JSON format for rollback.
+  - [x] **Reduce the cold start delay for large Codex requests.** Skip optional Kompress inference for the large request. Three cold tests per version used the same 4.85 MB fixture. Median time fell from 5.815 to 2.530 seconds. Both versions forwarded the same token count.
 
 <a name="h042--imzalı-uygulama-güncellemesi-ve-kurtarma"></a>
 

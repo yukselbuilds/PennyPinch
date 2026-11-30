@@ -2,6 +2,8 @@
 
 ## Current status
 
+PennyPinch v0.1.7 preserves local history writes on Windows and records confirmed compression results in Activity. Three cold tests per version measured the same 4.85 MB request. Median time changed from 5.815 to 2.530 seconds. Eight matched proxy fixtures produced identical forwarded content with stock Headroom 0.45.0 and PennyPinch. The Windows loopback test passed after a separate warm-up request. No live provider test ran for this version. [Release notes](releases/0.1.7.md) [Release evidence](proofs/pennypinch-v017-release.json)
+
 PennyPinch v0.1.6 gives large Codex WebSocket tool outputs up to 20 seconds to compress. It keeps local comparisons available after the replay guard activates. The Windows 10 loopback test added an 11-second delay and verified the 4.44 MB request and its smaller continuation in Activity. [Release notes](releases/0.1.6.md)
 
 PennyPinch v0.1.5 adds a bounded compression budget for large Codex WebSocket tool outputs. The Windows 10 loopback test verified the local comparison for a 4.44 MB continuation in Activity. The package checks verified the same measurement code on Windows x64, Ubuntu x64, and macOS ARM64. [Release notes](releases/0.1.5.md)

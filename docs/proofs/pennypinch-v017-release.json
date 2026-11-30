@@ -1,0 +1,200 @@
+{
+  "asset_verification": "GitHub sizes and SHA-256 digests matched. Anonymous HEAD verified installer archives. Small downloads were hashed.",
+  "matched_chat_completions": {
+    "desktop_proxy_tokens": 69350,
+    "direct_tokens": 122944,
+    "engine": "0.45.0",
+    "equal_workloads": 8,
+    "headline_fixture_count": 6,
+    "input_fingerprint_sha256": "7d7c60d4ea9106e7f7e357fb9a285b6c86fd7846682b523192579cd116993471",
+    "network_model_calls": 0,
+    "stock_proxy_tokens": 69350
+  },
+  "matched_cold_websocket": {
+    "after_bytes": 53836,
+    "after_estimated_tokens": 16824,
+    "before_bytes": 4846790,
+    "before_estimated_tokens": 1514622,
+    "elapsed_seconds": {
+      "v0.1.6": [
+        6.282,
+        5.815,
+        5.773
+      ],
+      "v0.1.7": [
+        2.53,
+        2.58,
+        2.302
+      ]
+    },
+    "median_seconds": {
+      "v0.1.6": 5.815,
+      "v0.1.7": 2.53
+    },
+    "network_model_calls": 0
+  },
+  "native": {
+    "macos": {
+      "artifact_digest": "sha256:df7d675e62185dc7ebb92b2d64f01313e45a2ad0fff29614323d81bf5f8bd1d6",
+      "platform": "darwin-arm64",
+      "run_id": 46319730683,
+      "runtime_sha256": "24d07dd2bb28965a10c79670dda5e6620997579217e3516771b180e08db6c5cf",
+      "workflow_commit": "507c8f54f877ebc550a6c479e68d072f4483edcb"
+    },
+    "ubuntu": {
+      "artifact_digest": "sha256:0a100f42c3e6240702cc334fc445c6e018938dbdfd499ffec3e20a4f15029d3c",
+      "platform": "linux-x86_64",
+      "run_id": 46319730525,
+      "runtime_sha256": "24d07dd2bb28965a10c79670dda5e6620997579217e3516771b180e08db6c5cf",
+      "workflow_commit": "507c8f54f877ebc550a6c479e68d072f4483edcb"
+    }
+  },
+  "pages": {
+    "commit": "737eec6a3a49c17a17239d7c232b54d30aa74f79",
+    "verified_sha256": {
+      "index.html": "3200a3e3ae6dac2ecd0107d355916bf2922d6d11843259720ace52bc2fb96028",
+      "stable-updates/stable/Headroom_0.1.7_x64-update.exe": "2e29cf65c2ac057e73d24b0462de6a573e294bf97baa74049ba9693231eeba47",
+      "stable-updates/stable/manifest.json": "3ce74b46e3bdfbc749535bc85eef97aa48d6d32ee7d2a82f1e1d43c7eac0e1fa",
+      "stable-updates/stable/manifest.json.sig": "f5d8c0a170d03f709cc46df545c7aa61d9ab311810c04021322c979007b5e25c"
+    }
+  },
+  "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.7",
+  "release_assets": {
+    "PennyPinch_0.1.7_Native_Third_Party_Notices.zip": {
+      "bytes": 1022516,
+      "sha256": "ef97f8cf4c960f4fc29d6e567523696be7b673d3877fb76bd939a7439de89253"
+    },
+    "PennyPinch_0.1.7_Windows_x64.zip": {
+      "bytes": 126793360,
+      "sha256": "e6876f747ba1c21cdb2fc88ff77a66a9774fd5ace44e8ca592d39d482e4357b2"
+    },
+    "PennyPinch_0.1.7_amd64.deb": {
+      "bytes": 265421696,
+      "sha256": "17b1139be581ecd305dd0fcaa790067ac937fc57275969dd1f071da878b6c41c"
+    },
+    "PennyPinch_0.1.7_macOS_arm64_preview.zip": {
+      "bytes": 204482227,
+      "sha256": "15f6aaa904afd796ae8b0b2600119204d7765728b5702ecf2229b34cf728b44b"
+    },
+    "SHA256SUMS-Native-Notices.txt": {
+      "bytes": 114,
+      "sha256": "6ad1170ba251dc0430a72127cb6e082b3d4ced6db14a6a69e5ba2d564b51d630"
+    },
+    "SHA256SUMS-Ubuntu-x64.txt": {
+      "bytes": 93,
+      "sha256": "3db41f78421457c9a9f24fa4340bbca2e27e2a5f808506374aeffb04779d5098"
+    },
+    "SHA256SUMS-macOS-arm64.txt": {
+      "bytes": 107,
+      "sha256": "c7f9a0c3d927c7e55e667e896601a1b03e184aeddcecd7d1ed879f371b548dac"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 99,
+      "sha256": "10018809f9025997fca6bbe8770fda486fb70c846da87096993d8c3271e1533e"
+    }
+  },
+  "source_commit": "3048e0390a360a96bd0722b910c5fffdb4dc11e9",
+  "stock_cold_websocket": [
+    {
+      "elapsed_seconds": 4.905,
+      "engine": "0.45.0",
+      "external_model_calls": 0,
+      "fixture_input_bytes": 4846790,
+      "forwarded_bytes": 3993594,
+      "forwarded_tokens": 1247998,
+      "original_tokens": 1514622,
+      "timeout_in_log": false
+    },
+    {
+      "elapsed_seconds": 4.549,
+      "engine": "0.45.0",
+      "external_model_calls": 0,
+      "fixture_input_bytes": 4846790,
+      "forwarded_bytes": 2989834,
+      "forwarded_tokens": 934323,
+      "original_tokens": 1514622,
+      "timeout_in_log": false
+    },
+    {
+      "elapsed_seconds": 4.549,
+      "engine": "0.45.0",
+      "external_model_calls": 0,
+      "fixture_input_bytes": 4846790,
+      "forwarded_bytes": 2939646,
+      "forwarded_tokens": 918639,
+      "original_tokens": 1514622,
+      "timeout_in_log": false
+    }
+  ],
+  "version": "0.1.7",
+  "windows_10": {
+    "authenticode": "unsigned",
+    "cold_tool_request_comparison": {
+      "with-data-first": {
+        "after": 2346,
+        "before": 102722,
+        "history": true,
+        "seconds": 5.01
+      },
+      "with-data-second": {
+        "after": 102722,
+        "before": 102722,
+        "history": true,
+        "seconds": 5.09
+      },
+      "without-data-first": {
+        "after": 102722,
+        "before": 102722,
+        "history": true,
+        "seconds": 5.08
+      },
+      "without-data-second": {
+        "after": 102722,
+        "before": 102722,
+        "history": true,
+        "seconds": 5.08
+      }
+    },
+    "fixture_warmup": {
+      "after_bytes": 102764,
+      "before_bytes": 102764
+    },
+    "history_after_shutdown": true,
+    "installer_extracted_zip_files": 678,
+    "installer_sha256": "a3e34b3c08eb1ff5a4000192a0efe304b7ba823eb2915d18510ba5d7f6ae4302",
+    "live_provider_upgrade": "not_tested",
+    "loopback_scenario_count": 19,
+    "timeout_reason": {
+      "original_forwarded": true,
+      "reason": "timeout"
+    },
+    "verified_following_input": {
+      "forwarded_bytes": 2389,
+      "input_bytes": 102765,
+      "native_activity_measured": true,
+      "verified_local_pair": {
+        "after": 747,
+        "before": 32114,
+        "counter": "headroom_estimator"
+      }
+    },
+    "verified_large_input": {
+      "fixture_worker_delay_seconds": 11,
+      "forwarded_bytes": 47384,
+      "input_bytes": 4438834,
+      "native_activity_measured": true,
+      "verified_local_pair": {
+        "after": 14808,
+        "before": 1387136,
+        "counter": "headroom_estimator"
+      },
+      "wall_seconds": 14.31
+    },
+    "workspace_guard_sha256": "6f490fa8ef2243ebde9b707fd14986c2938c7ee85b7c1ddcfeb0b98b1926d221"
+  },
+  "windows_update": {
+    "channel": "stable",
+    "full_installer_required": true,
+    "resource_pin": "f02e15ed2e8b1923284a3e5afbc463d01885d7e2f2f5776e9f8aef06cb0112ab"
+  }
+}
