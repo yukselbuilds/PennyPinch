@@ -3,20 +3,20 @@
   "app_identifier": "dev.headroom.desktop",
   "target": "windows-x86_64",
   "channel": "stable",
-  "version": "0.1.6",
-  "notes": "PennyPinch gives large Codex tool outputs more time to compress. Activity can measure verified savings on the requests that follow. Exit PennyPinch from the tray. Download the Windows ZIP from https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.6. Extract the ZIP and run setup.\n",
+  "version": "0.1.7",
+  "notes": "Activity can show when a Codex request passed through unchanged and when compression reached its time limit. Download https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.7. Exit PennyPinch from the tray. Extract the Windows ZIP and run setup.\n",
   "engine": {
     "version": "0.45.0",
     "runtime_manifest_sha256": "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29"
   },
   "installer": {
-    "size_bytes": 5074250,
-    "sha256": "4280aaa2f50756dca78720ddfce4195b46e424cfa315c75acb480daa0ba8b0e6"
+    "size_bytes": 5076683,
+    "sha256": "2e29cf65c2ac057e73d24b0462de6a573e294bf97baa74049ba9693231eeba47"
   },
   "application": {
     "state_format": 1,
-    "size_bytes": 12051968,
-    "sha256": "6a9f0db35f8419cec95ee8da01d257ac7b92424bb7d2958d06154f676f3f5f4d",
-    "runtime_resources_sha256": "08b19907526dc7272d3c58ffa5010fd296db02acbb717670ba92cc4185331744"
+    "size_bytes": 12059648,
+    "sha256": "1efad81d84af4f76741baf586b97d1fc766888593e61f6e7f1d054eb90b735a4",
+    "runtime_resources_sha256": "f02e15ed2e8b1923284a3e5afbc463d01885d7e2f2f5776e9f8aef06cb0112ab"
   }
 }
