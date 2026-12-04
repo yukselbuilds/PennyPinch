@@ -655,7 +655,7 @@ fn remove_history_files(
     pins.validate()
         .map_err(|_| invalid("update_recovery_path"))?;
     for file in &files {
-        let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
+        let disposition = FILE_DISPOSITION_INFO { DeleteFile: 1 };
         if unsafe {
             SetFileInformationByHandle(
                 file.as_raw_handle(),

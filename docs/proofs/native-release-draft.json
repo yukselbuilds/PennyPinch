@@ -1,0 +1,19 @@
+{
+  "source_commit": "f6a339f48f96b8dbd38598dbd2fe6c5153eba2d6",
+  "run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/47365394695",
+  "duration_seconds": 942,
+  "tag_input": "v0.1.7",
+  "draft_creation": "not_run",
+  "packages": {
+    "PennyPinch_0.1.7_amd64.deb": {
+      "sha256": "a589d7c0a44c7c9a27de6223d7c15492383aac9524197369c2f9c3dd67de3a20",
+      "native_package_test": "passed",
+      "attestation": "verified"
+    },
+    "PennyPinch_0.1.7_macOS_arm64_preview.zip": {
+      "sha256": "3ffbfa520d3087b9a0c6ce5e00431b9d29097d682f1683db75e7ee747d2b7db4",
+      "native_package_test": "passed",
+      "attestation": "verified"
+    }
+  }
+}

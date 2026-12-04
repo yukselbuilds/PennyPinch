@@ -2,6 +2,8 @@
 
 ## Current status
 
+The native release workflow built and tested Ubuntu and macOS packages from one commit. GitHub created and verified both package attestations. The rehearsal did not create a release draft. Windows packaging and the signed update feed have separate acceptance. The lead agent applied eight dependency updates. One packaging CLI update remains open. Four CodeQL alerts are fixed. Four have documented dismissals. Five vendored GLib alerts remain open. [Release guide](development/native-release-draft.md) [Rehearsal evidence](proofs/native-release-draft.json) [Security review](proofs/github-security-review-2026-12-04.md)
+
 GitHub now runs the Ubuntu source checks on pull requests to main. The first run passed 228 frontend tests, the frontend build, and the report service tests. Dependabot completed its first npm, Cargo, and GitHub Actions scans. The first CodeQL run completed for all five language groups. The critical CodeQL alert refers to a fixed value inside a Rust unit test. [Pull request](https://github.com/yukselbuilds/PennyPinch/pull/1) [CodeQL run](https://github.com/yukselbuilds/PennyPinch/actions/runs/47340155633)
 
 The Rust lockfile uses `cookie` 0.18.3 to address [Dependabot alert 4](https://github.com/yukselbuilds/PennyPinch/security/dependabot/4). Windows passed formatting, 485 Rust tests, the frontend tests, and both builds. Locked macOS and Linux dependency checks also passed. The published v0.1.7 packages precede this change. The check fingerprint is `c60dbdd28600dedc9d065156c3171c3fd76744cf9285d4fd060dfe73a6d73d78`.
