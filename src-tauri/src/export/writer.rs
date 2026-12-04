@@ -96,7 +96,7 @@ impl Staging {
         let info = buffer.as_mut_ptr().cast::<FILE_RENAME_INFO>();
         // Rename the held file, not a reopenable staging path. FALSE preserves any racing destination.
         let success = unsafe {
-            (*info).Anonymous.ReplaceIfExists = false;
+            (*info).Anonymous.ReplaceIfExists = 0;
             (*info).FileNameLength = (name.len() * 2) as u32;
             std::ptr::copy_nonoverlapping(
                 name.as_ptr(),
@@ -129,7 +129,7 @@ impl Drop for Staging {
             use windows_sys::Win32::Storage::FileSystem::{
                 FileDispositionInfo, SetFileInformationByHandle, FILE_DISPOSITION_INFO,
             };
-            let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
+            let disposition = FILE_DISPOSITION_INFO { DeleteFile: 1 };
             // This handle still denies foreign write/delete; cleanup cannot target a replacement path.
             unsafe {
                 SetFileInformationByHandle(
