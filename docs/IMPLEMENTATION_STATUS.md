@@ -2,6 +2,8 @@
 
 ## Current status
 
+GitHub now runs the Ubuntu source checks on pull requests to main. The first run passed 228 frontend tests, the frontend build, and the report service tests. Dependabot completed its first npm, Cargo, and GitHub Actions scans. The first CodeQL run completed for all five language groups. The critical CodeQL alert refers to a fixed value inside a Rust unit test. [Pull request](https://github.com/yukselbuilds/PennyPinch/pull/1) [CodeQL run](https://github.com/yukselbuilds/PennyPinch/actions/runs/47340155633)
+
 The Rust lockfile uses `cookie` 0.18.3 to address [Dependabot alert 4](https://github.com/yukselbuilds/PennyPinch/security/dependabot/4). Windows passed formatting, 485 Rust tests, the frontend tests, and both builds. Locked macOS and Linux dependency checks also passed. The published v0.1.7 packages precede this change. The check fingerprint is `c60dbdd28600dedc9d065156c3171c3fd76744cf9285d4fd060dfe73a6d73d78`.
 
 PennyPinch v0.1.7 preserves local history writes on Windows and records confirmed compression results in Activity. Three cold tests per version measured the same 4.85 MB request. Median time changed from 5.815 to 2.530 seconds. Eight matched proxy fixtures produced identical forwarded content with stock Headroom 0.45.0 and PennyPinch. The Windows loopback test passed after a separate warm-up request. No live provider test ran for this version. [Release notes](releases/0.1.7.md) [Release evidence](proofs/pennypinch-v017-release.json)
