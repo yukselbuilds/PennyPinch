@@ -16,9 +16,11 @@ pnpm build
 
 The test and build steps use the checked-in app sources, package manifest, and lockfile. Package installation requires the package registry. The steps do not use provider credentials, client configuration, a running engine, downloaded runtime payloads, proof-helper modules, or files beneath `work/` as inputs. The pnpm store path keeps downloaded packages inside the project workspace.
 
-## Manual GitHub Actions run
+## GitHub Actions runs
 
-`.github/workflows/source-checks.yml` has only a manual `workflow_dispatch` trigger. Its `free_only_confirmed` boolean defaults to false, and the job is skipped unless it is explicitly true. Before dispatching, the operator must confirm the current free standard-runner allowance and account hard stop in GitHub. The checkbox is a human confirmation; the workflow does not query live billing, remaining minutes, or payment settings.
+Pull requests to `main` run the frontend tests, frontend build, and report service tests on a standard Ubuntu runner. The optional native and package checks run through manual dispatch.
+
+For manual runs, check the free runner allowance and the spending limit in GitHub. Then set `free_only_confirmed` to true to run the job.
 
 The job uses one standard `ubuntu-24.04` x64 runner, a ten-minute job limit, read-only repository permission, and concurrency cancellation for duplicate runs on the same ref. Checkout and Node setup actions use immutable commit pins. Node is read from `.node-version`; pnpm 11.25.0 is installed under `work/ci-tools` with scripts disabled, and npm/pnpm stores stay under `work/`. No GitHub Actions dependency cache, build artifact, release, deployment, provider credential, or paid/larger runner is configured. The workflow captures command output in step memory and emits fixed success labels plus a numeric test count when Node's summary format is recognized; failure output is discarded and only a fixed command label and exit code are reported.
 

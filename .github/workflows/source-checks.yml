@@ -1,6 +1,8 @@
 name: Source checks
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       free_only_confirmed:
@@ -90,7 +92,7 @@ jobs:
         run: bash scripts/probe-linux-engine.sh
 
   frontend-source:
-    if: ${{ inputs.free_only_confirmed == true }}
+    if: ${{ github.event_name == 'pull_request' || inputs.free_only_confirmed == true }}
     name: Frontend source checks (Ubuntu standard runner)
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ (inputs.linux_desktop || inputs.linux_managed_engine || inputs.linux_cli_discovery || inputs.linux_package) && 25 || 10 }}
