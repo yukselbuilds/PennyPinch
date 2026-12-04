@@ -1,0 +1,177 @@
+name: Native release draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Version tag that matches the selected source.
+        required: true
+        type: string
+      free_only_confirmed:
+        description: Confirm free public repository runners.
+        required: true
+        type: boolean
+        default: false
+      create_draft:
+        description: Create a release draft after verification.
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-release-draft-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      FREE_RUNNERS: ${{ inputs.free_only_confirmed }}
+      CREATE_DRAFT: ${{ inputs.create_draft }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check the source and release tag
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = yukselbuilds/PennyPinch
+          test "$FREE_RUNNERS" = true
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/check-release-version.mjs "$RELEASE_TAG"
+          if [[ "$CREATE_DRAFT" == true ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+          fi
+
+  ubuntu:
+    needs: validate
+    uses: ./.github/workflows/source-checks.yml
+    with:
+      free_only_confirmed: true
+      linux_package: true
+      release_tag: ${{ inputs.release_tag }}
+
+  macos:
+    needs: validate
+    uses: ./.github/workflows/macos-package.yml
+    with:
+      free_only_confirmed: true
+      release_tag: ${{ inputs.release_tag }}
+
+  attest:
+    needs: [ubuntu, macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - name: Download the tested packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: pennypinch-*
+          path: packages
+      - name: Check package receipts and checksums
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          from hashlib import file_digest
+          import json
+          import os
+          from pathlib import Path
+
+          version = os.environ['RELEASE_TAG'][1:]
+          root = Path('packages')
+          targets = {
+              'pennypinch-ubuntu-amd64': (f'PennyPinch_{version}_amd64.deb', 'SHA256SUMS-Ubuntu-x64.txt'),
+              'pennypinch-macos-arm64': (f'PennyPinch_{version}_macOS_arm64_preview.zip', 'SHA256SUMS-macOS-arm64.txt'),
+          }
+          assert {entry.name for entry in root.iterdir()} == targets.keys()
+          for name, (package, sums) in targets.items():
+              folder = root / name
+              assert {entry.name for entry in folder.iterdir()} == {package, sums, 'verification.json'}
+              assert all(entry.is_file() and not entry.is_symlink() for entry in folder.iterdir())
+              receipt = json.loads((folder / 'verification.json').read_bytes())
+              assert receipt['version'] == version and receipt['source_commit'] == os.environ['GITHUB_SHA']
+              with (folder / package).open('rb') as binary:
+                  sha = file_digest(binary, 'sha256').hexdigest()
+              assert receipt['package_bytes'] == (folder / package).stat().st_size > 0
+              assert sha == receipt['package_sha256']
+              assert (folder / sums).read_text(encoding='ascii').split() == [sha, package]
+              if name == 'pennypinch-macos-arm64':
+                  assert receipt['native_lifecycle'] == receipt['extracted_package'] == 'verified'
+                  assert receipt['architecture'] == 'arm64' and receipt['clean_shutdown'] is True
+              print(f'Verified {package} at {sha}.')
+          PY
+      - name: Attest the final downloads
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: |
+            packages/pennypinch-ubuntu-amd64/*.deb
+            packages/pennypinch-macos-arm64/*.zip
+      - name: Verify both GitHub attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for package in packages/*/PennyPinch_*; do
+            gh attestation verify "$package" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-draft.yml" \
+              --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
+
+  draft:
+    if: ${{ inputs.create_draft && github.ref == 'refs/heads/main' }}
+    needs: attest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - name: Download the same tested packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: pennypinch-*
+          path: packages
+      - name: Create the GitHub release draft
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          linux=packages/pennypinch-ubuntu-amd64
+          macos=packages/pennypinch-macos-arm64
+          deb="$linux/PennyPinch_${version}_amd64.deb"
+          zip="$macos/PennyPinch_${version}_macOS_arm64_preview.zip"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          tags="$(git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" \
+            "refs/tags/$RELEASE_TAG" "refs/tags/$RELEASE_TAG^{}")"
+          if [[ -n "$tags" ]]; then
+            test "$(awk 'END {print $1}' <<< "$tags")" = "$GITHUB_SHA"
+          fi
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft >/dev/null 2>&1; then
+            echo '::error::A release already uses this tag.'
+            exit 1
+          fi
+          for package in "$deb" "$zip"; do
+            gh attestation verify "$package" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-draft.yml" \
+              --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
+          flags=()
+          if [[ "$version" == *-preview.* ]]; then flags+=(--prerelease); fi
+          notes="Tested Ubuntu and macOS packages. The maintainer must add the verified Windows package and native third-party notices before publication. Review the signed Windows update feed separately."
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft "${flags[@]}" --title "PennyPinch $RELEASE_TAG" --notes "$notes" \
+            "$deb" "$linux/SHA256SUMS-Ubuntu-x64.txt" "$zip" "$macos/SHA256SUMS-macOS-arm64.txt"

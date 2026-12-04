@@ -1,6 +1,14 @@
 name: macOS package lifecycle
 
 on:
+  workflow_call:
+    inputs:
+      free_only_confirmed:
+        required: true
+        type: boolean
+      release_tag:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       free_only_confirmed:
@@ -29,8 +37,8 @@ concurrency:
 jobs:
   native-package:
     if: ${{ inputs.free_only_confirmed == true }}
-    runs-on: macos-15
-    timeout-minutes: ${{ inputs.verify_desktop_traffic && 15 || 20 }}
+    runs-on: ${{ inputs.release_tag != '' && 'macos-26' || 'macos-15' }}
+    timeout-minutes: ${{ inputs.release_tag != '' && 35 || (inputs.verify_desktop_traffic && 15 || 20) }}
     env:
       CARGO_HOME: ${{ github.workspace }}/work/caches/cargo-home
       CARGO_TARGET_DIR: ${{ github.workspace }}/work/caches/cargo-target
@@ -41,6 +49,8 @@ jobs:
       npm_config_cache: ${{ github.workspace }}/work/caches/npm
       HEADROOM_VERIFY_REPORT_EXPORT: ${{ inputs.verify_report_export }}
       HEADROOM_VERIFY_DESKTOP_TRAFFIC: ${{ inputs.verify_desktop_traffic }}
+      HEADROOM_MACOS_RELEASE_PREVIEW: ${{ inputs.release_tag != '' }}
+      HEADROOM_RELEASE_TAG: ${{ inputs.release_tag }}
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -69,6 +79,7 @@ jobs:
             printf 'HEADROOM_DESKTOP_ROOT=%s\n' "$desktop_root" >> "$GITHUB_ENV"
           fi
       - name: Build and exercise the native application bundle
+        id: package
         shell: bash
         run: |
           set -euo pipefail
@@ -77,6 +88,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --quiet HEAD --
           build_root="$(mktemp -d "$GITHUB_WORKSPACE/work/macos-package.XXXXXX")"
+          printf 'build_root=%s\n' "$build_root" >> "$GITHUB_OUTPUT"
+          if [[ "$HEADROOM_MACOS_RELEASE_PREVIEW" == true ]]; then
+            node scripts/check-release-version.mjs "$HEADROOM_RELEASE_TAG"
+          fi
           setup_log="$build_root/setup.log"
           trap 'rm -f "$setup_log"' EXIT
           npm install --prefix work/ci-tools --no-save --ignore-scripts --no-audit --no-fund pnpm@11.25.0 \
@@ -133,6 +148,9 @@ jobs:
             if [[ "$HEADROOM_VERIFY_DESKTOP_TRAFFIC" == true ]]; then
               "$build_python" -I -B scripts/probe-macos-desktop-traffic.py \
                 "$build_root" "$HEADROOM_DESKTOP_ROOT" || status=$?
+            elif [[ "$HEADROOM_MACOS_RELEASE_PREVIEW" == true ]]; then
+              "$build_python" -I -B scripts/probe-macos-package.py \
+                "$build_root" --release-preview || status=$?
             else
               "$build_python" -I -B scripts/probe-macos-package.py "$build_root" || status=$?
             fi
@@ -143,7 +161,18 @@ jobs:
           git diff --quiet HEAD --
           test "$status" = 0
           printf '%s\n' '## macOS package lifecycle' '' "- Commit: $GITHUB_SHA" \
-            '- Native Tauri app bundle with the pinned engine, private QA state and an ad-hoc signature.' \
+            "- Release preview: $HEADROOM_MACOS_RELEASE_PREVIEW." \
+            '- The Tauri app uses the pinned engine and an ad hoc signature.' \
             '- Release configuration uses LTO disabled and 16 codegen units for this QA run.' \
             '- Scope: local native package, GUI lifecycle and any explicitly selected local fixture checks. Production signing, notarization and live provider traffic remain separate.' \
             >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the tested macOS preview
+        if: ${{ inputs.release_tag != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pennypinch-macos-arm64
+          path: ${{ steps.package.outputs.build_root }}/release-assets/*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
