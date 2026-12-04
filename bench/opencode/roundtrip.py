@@ -53,13 +53,15 @@ class IngressHandler(BaseHTTPRequestHandler):
                                      "original_wire_bytes": len(wire.encode()) if matches else None})
             connection = http.client.HTTPConnection("127.0.0.1", self.server.engine_port, timeout=40)
             headers = {key: value for key, value in self.headers.items()
-                       if key.lower() not in {"host", "connection", "transfer-encoding", "content-length"}}
+                       if key.lower() not in {"host", "connection", "transfer-encoding", "content-length", "accept-encoding"}}
+            headers["Accept-Encoding"] = "identity"
             connection.request("POST", self.path, raw, headers)
             response = connection.getresponse()
             self.send_response(response.status)
-            for key, value in response.getheaders():
-                if key.lower() not in {"connection", "transfer-encoding", "content-length"}:
-                    self.send_header(key, value)
+            if response.headers.get_content_type() == "text/event-stream":
+                self.send_header("Content-Type", "text/event-stream")
+            else:
+                self.send_header("Content-Type", "application/json")
             self.send_header("Transfer-Encoding", "chunked")
             self.send_header("Connection", "close")
             self.end_headers()
