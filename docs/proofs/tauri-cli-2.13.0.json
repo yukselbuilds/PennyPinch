@@ -1,0 +1,164 @@
+{
+  "codeql_path_review": {
+    "analysis_id": 2318093561,
+    "reviewed": {
+      "10": {
+        "locations": [
+          {
+            "concrete_result": "Error",
+            "line": 197,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Error",
+            "line": 224,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Option<GString>",
+            "line": 276,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Error",
+            "line": 277,
+            "path": "auto/functions.rs"
+          }
+        ],
+        "reason": "generic_conversion_flow_pairs_incompatible_types",
+        "reported_sink": {
+          "line": 470,
+          "path": "value.rs"
+        }
+      },
+      "11": {
+        "locations": [
+          {
+            "line": 898,
+            "path": "collections/ptr_slice.rs"
+          }
+        ],
+        "reason": "write_to_live_container_slot_after_element_drop",
+        "reported_sink": {
+          "line": 900,
+          "path": "collections/ptr_slice.rs"
+        }
+      },
+      "6": {
+        "locations": [
+          {
+            "concrete_result": "Option<GString>",
+            "line": 344,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Option<&GStr>",
+            "line": 217,
+            "path": "manual_functions.rs"
+          },
+          {
+            "concrete_result": "Error",
+            "line": 197,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Error",
+            "line": 224,
+            "path": "auto/functions.rs"
+          }
+        ],
+        "reason": "generic_conversion_flow_pairs_incompatible_types",
+        "reported_sink": {
+          "line": 470,
+          "path": "object.rs"
+        }
+      },
+      "7": {
+        "locations": [
+          {
+            "concrete_result": "Error",
+            "line": 197,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Error",
+            "line": 224,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Option<GString>",
+            "line": 276,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Error",
+            "line": 277,
+            "path": "auto/functions.rs"
+          }
+        ],
+        "reason": "generic_conversion_flow_pairs_incompatible_types",
+        "reported_sink": {
+          "line": 493,
+          "path": "object.rs"
+        }
+      },
+      "9": {
+        "locations": [
+          {
+            "concrete_result": "Option<GString>",
+            "line": 344,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Option<&GStr>",
+            "line": 217,
+            "path": "manual_functions.rs"
+          },
+          {
+            "concrete_result": "Error",
+            "line": 197,
+            "path": "auto/functions.rs"
+          },
+          {
+            "concrete_result": "Error",
+            "line": 224,
+            "path": "auto/functions.rs"
+          }
+        ],
+        "reason": "generic_conversion_flow_pairs_incompatible_types",
+        "reported_sink": {
+          "line": 462,
+          "path": "value.rs"
+        }
+      }
+    },
+    "source_commit": "2c064a09c74b40cfdb7ce2542d86c27d08783da8"
+  },
+  "merge_commit": "b087c94a552a528777495a2aa9745ef47e2d14d3",
+  "native_package_rehearsal": {
+    "draft_creation": "not_run",
+    "first_macos_attempt": "app_exit_timeout",
+    "macos": "passed",
+    "package_attestations": "verified",
+    "run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/47372125875",
+    "source_commit": "025e3fc3947608abda6f03df2d5abc287f17fd26",
+    "successful_attempt": 2,
+    "ubuntu": "passed"
+  },
+  "open_codeql_alert_count_at_verification": 0,
+  "pull_request": "https://github.com/yukselbuilds/PennyPinch/pull/8",
+  "verified_source_tree": "1b812da177bbf3e76dfee78a167aec2d7374db99",
+  "windows": {
+    "application_sha256": "d0eb1607df69bf43e265e90085b47b527891cd4c572f52f711331fa12d847def",
+    "duration_seconds": 527.3,
+    "input_fingerprint": "d7776c5527cebfb39340a990ece625daf68c2851cc1e354d1847d0c9997423df",
+    "installer_sha256": "24794b8c8185d79d7fe30b21daac218b36e17bdeea8e425b0f4ae8a9fd9d8846",
+    "native_package": "x64 NSIS",
+    "production_key_used": false,
+    "resources": 19491,
+    "source_commit": "025e3fc3947608abda6f03df2d5abc287f17fd26",
+    "tauri_cli": "2.13.0",
+    "update_verifier": "signature_manifest_package_extraction_and_application_probe",
+    "windows_build": 19045
+  }
+}

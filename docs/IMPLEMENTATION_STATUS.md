@@ -2,6 +2,8 @@
 
 ## Current status
 
+Tauri CLI 2.13.0 passed the Windows NSIS package and signed update checks with a temporary key. The same source tree passed native Ubuntu and macOS package tests and attestation verification. GitHub shows zero open CodeQL alerts after the review of five false positives in GLib. [Package and CodeQL evidence](proofs/tauri-cli-2.13.0.json)
+
 The native release workflow built and tested Ubuntu and macOS packages from one commit. GitHub created and verified both package attestations. The rehearsal did not create a release draft. Windows packaging and the signed update feed have separate acceptance. The lead agent applied eight dependency updates. One packaging CLI update remains open. Four CodeQL alerts are fixed. Four have documented dismissals. Five vendored GLib alerts remain open. [Release guide](development/native-release-draft.md) [Rehearsal evidence](proofs/native-release-draft.json) [Security review](proofs/github-security-review-2026-12-04.md)
 
 GitHub now runs the Ubuntu source checks on pull requests to main. The first run passed 228 frontend tests, the frontend build, and the report service tests. Dependabot completed its first npm, Cargo, and GitHub Actions scans. The first CodeQL run completed for all five language groups. The critical CodeQL alert refers to a fixed value inside a Rust unit test. [Pull request](https://github.com/yukselbuilds/PennyPinch/pull/1) [CodeQL run](https://github.com/yukselbuilds/PennyPinch/actions/runs/47340155633)
