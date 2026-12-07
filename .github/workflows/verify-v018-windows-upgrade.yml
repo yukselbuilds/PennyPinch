@@ -12,6 +12,8 @@ jobs:
     name: Run both release installers on Windows Server x64
     runs-on: windows-2022
     timeout-minutes: 20
+    permissions:
+      contents: write # The GitHub release API requires write access to read draft assets.
     steps:
       - name: Download and verify the exact installer ZIPs
         shell: pwsh
