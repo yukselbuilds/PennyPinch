@@ -37,7 +37,7 @@ TOKENIZER_SOURCES = (
 PINNED_EXPECTED = {
     "engine_name": "headroom-ai",
     "engine_version": "0.45.0",
-    "runtime_manifest_sha256": "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29",
+    "runtime_manifest_sha256": "9e3b55ef8a84856fdaf75c631e78294b13c46374d7d992e5ce1ea0d665a8417e",
     "runner_sha256": "dc067a6c76316be981ebc36d4066a5096e71b3c1ff689fff078410b06b33a2af",
     "python_version": "3.13.13",
     "python_sha256": "282c2635fbd49b4aeefda4a965d84a745508c87e6e5eb95947efd0b5a1c1fb07",

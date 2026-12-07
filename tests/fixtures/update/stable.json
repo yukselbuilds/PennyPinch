@@ -7,7 +7,7 @@
   "notes": "Yerel imza örneği.",
   "engine": {
     "version": "0.45.0",
-    "runtime_manifest_sha256": "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29"
+    "runtime_manifest_sha256": "9e3b55ef8a84856fdaf75c631e78294b13c46374d7d992e5ce1ea0d665a8417e"
   },
   "installer": {
     "size_bytes": 39,

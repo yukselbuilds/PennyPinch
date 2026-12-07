@@ -28,6 +28,7 @@ LangString HeadroomRuntimeReplacementFailed 1033 "Setup cannot replace the old r
 LangString HeadroomRuntimeReplacementFailed 1055 "Kurulum eski motor dosyalarını değiştiremiyor. PennyPinch'i kullanan programları kapatın. Kurulumu yeniden başlatın. Yeni kurulum için boş bir klasör seçin."
 Var HeadroomLegacyOpenTelemetry
 Var HeadroomLegacyEngine
+Var HeadroomLegacyFilelock
 
 !macro HeadroomAbortSetup message
   DetailPrint "${message}"
@@ -43,6 +44,27 @@ Var HeadroomLegacyEngine
   IntOp $2 $2 & 0x410
   ${If} $2 <> 16
     !insertmacro HeadroomAbortSetup "$(HeadroomRuntimeReplacementFailed)"
+  ${EndIf}
+!macroend
+
+!macro HeadroomCheckRuntimeDirectoryIfPresent path
+  System::Call 'kernel32::GetFileAttributesW(w "${path}") i.r2 ?e'
+  Pop $3
+  ${If} $2 <> -1
+    !insertmacro HeadroomRequireRuntimeDirectory "${path}"
+  ${ElseIf} $3 <> 2
+  ${AndIf} $3 <> 3
+    !insertmacro HeadroomAbortSetup "$(HeadroomRuntimeReplacementFailed)"
+  ${EndIf}
+!macroend
+
+!macro HeadroomDeleteLegacyFilelockSource relative
+  ${If} ${FileExists} "$0\${relative}"
+    ClearErrors
+    Delete "$0\${relative}"
+    ${If} ${Errors}
+      !insertmacro HeadroomAbortSetup "$(HeadroomRuntimeReplacementFailed)"
+    ${EndIf}
   ${EndIf}
 !macroend
 
@@ -78,7 +100,7 @@ Var HeadroomLegacyEngine
   ${EndIf}
 !macroend
 
-!macro HeadroomRetireRuntimeMetadata saved retired engineMetadata
+!macro HeadroomRetireRuntimeMetadata saved retired metadataType
   ${If} ${saved} != ""
     !insertmacro HeadroomRequireRuntimeDirectory "${saved}"
     StrCpy $3 "$INSTDIR\${retired}"
@@ -99,16 +121,20 @@ Var HeadroomLegacyEngine
     IntOp $2 $2 & 0x410
     ${If} $2 = 16
       Delete "$3\licenses\LICENSE"
-      !if ${engineMetadata} = 1
+      !if ${metadataType} = 1
         Delete "$3\licenses\NOTICE"
       !endif
       RMDir "$3\licenses"
     ${EndIf}
-    !if ${engineMetadata} = 1
+    !if ${metadataType} > 0
       System::Call 'kernel32::GetFileAttributesW(w "$3\sboms") i.r2'
       IntOp $2 $2 & 0x410
       ${If} $2 = 16
-        Delete "$3\sboms\headroom-py.cyclonedx.json"
+        !if ${metadataType} = 1
+          Delete "$3\sboms\headroom-py.cyclonedx.json"
+        !else
+          Delete "$3\sboms\filelock.cdx.json"
+        !endif
         RMDir "$3\sboms"
       ${EndIf}
     !endif
@@ -120,9 +146,42 @@ Var HeadroomLegacyEngine
 !macro HeadroomPrepareLegacyRuntimeRetirement
   !insertmacro HeadroomPrepareRuntimeRetirement "opentelemetry_api-1.45.1.dist-info" "opentelemetry-1.45.1.retired" $HeadroomLegacyOpenTelemetry
   !insertmacro HeadroomPrepareRuntimeRetirement "headroom_ai-0.44.0.dist-info" "headroom-ai-0.44.0.retired" $HeadroomLegacyEngine
+  !insertmacro HeadroomPrepareRuntimeRetirement "filelock-4.2.10.dist-info" "filelock-4.2.10.retired" $HeadroomLegacyFilelock
+  ${If} $HeadroomLegacyFilelock != ""
+    !insertmacro HeadroomCheckRuntimeDirectoryIfPresent "$0\filelock"
+    !insertmacro HeadroomCheckRuntimeDirectoryIfPresent "$0\filelock\_soft_rw"
+  ${EndIf}
 !macroend
 
 !macro HeadroomRetireLegacyRuntime
+  ${If} $HeadroomLegacyFilelock != ""
+    StrCpy $0 "$INSTDIR\runtime\payload\Lib\site-packages\filelock"
+    !insertmacro HeadroomCheckRuntimeDirectoryIfPresent "$0"
+    !insertmacro HeadroomCheckRuntimeDirectoryIfPresent "$0\_soft_rw"
+    ; These source files are absent from the 4.3.0 wheel.
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_api.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_async.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_async_read_write.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_descriptor.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_error.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_identity.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_lease.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_marker.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_read_write.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_soft.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_soft_protocol.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_soft_rw\__init__.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_soft_rw\_async.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_soft_rw\_protocol.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_soft_rw\_storage.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_soft_rw\_sync.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_strict.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_unix.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_util.py"
+    !insertmacro HeadroomDeleteLegacyFilelockSource "_windows.py"
+    RMDir "$0\_soft_rw"
+  ${EndIf}
+  !insertmacro HeadroomRetireRuntimeMetadata $HeadroomLegacyFilelock "filelock-4.2.10.retired" 2
   !insertmacro HeadroomRetireRuntimeMetadata $HeadroomLegacyOpenTelemetry "opentelemetry-1.45.1.retired" 0
   !insertmacro HeadroomRetireRuntimeMetadata $HeadroomLegacyEngine "headroom-ai-0.44.0.retired" 1
 !macroend

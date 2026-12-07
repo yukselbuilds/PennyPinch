@@ -6,7 +6,7 @@
     "version": "0.45.0",
     "payload_root": "../work/proofs/packaging/artifacts/headroom-engine-0.45.0/runtime",
     "runtime_manifest": "runtime-manifest.json",
-    "runtime_manifest_sha256": "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29",
+    "runtime_manifest_sha256": "9e3b55ef8a84856fdaf75c631e78294b13c46374d7d992e5ce1ea0d665a8417e",
     "runner": "headroom_runtime.py",
     "runner_sha256": "dc067a6c76316be981ebc36d4066a5096e71b3c1ff689fff078410b06b33a2af",
     "python": "python.exe",
