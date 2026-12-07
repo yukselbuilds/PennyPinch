@@ -1,0 +1,65 @@
+name: Verify v0.1.8 Windows installer upgrade
+
+on:
+  push:
+    branches: [codex/v018-windows-upgrade]
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    name: Run both release installers on Windows Server x64
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Download and verify the exact installer ZIPs
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($version in '0.1.7', '0.1.8') {
+            $name = "PennyPinch_${version}_Windows_x64.zip"
+            $release = gh release view "v$version" --repo $env:GITHUB_REPOSITORY --json isDraft,assets | ConvertFrom-Json
+            if ($LASTEXITCODE -or ($version -eq '0.1.8' -and -not $release.isDraft)) { throw 'Release state mismatch' }
+            $matches = @($release.assets | Where-Object name -eq $name)
+            if ($matches.Count -ne 1 -or $matches[0].digest -notmatch '^sha256:[a-f0-9]{64}$') { throw 'Package digest unavailable' }
+            gh release download "v$version" --repo $env:GITHUB_REPOSITORY --pattern $name --dir $env:RUNNER_TEMP
+            if ($LASTEXITCODE) { throw 'Package download failed' }
+            $zip = Join-Path $env:RUNNER_TEMP $name
+            $digest = (Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant()
+            if ("sha256:$digest" -cne $matches[0].digest) { throw 'Package digest mismatch' }
+            Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $env:RUNNER_TEMP "penny-$version")
+            [ordered]@{ version=$version; zip_sha256=$digest } | ConvertTo-Json -Compress
+          }
+      - name: Run the upgrade and verify the new engine files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dest = Join-Path $env:RUNNER_TEMP 'pp-install'
+          $site = Join-Path $dest 'runtime/payload/Lib/site-packages'
+          $state = Join-Path $env:LOCALAPPDATA 'dev.headroom.desktop'
+          $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
+          if ((Test-Path -LiteralPath $dest) -or (Test-Path -LiteralPath $state) -or (Test-Path -LiteralPath $uninstall)) { throw 'Expected a fresh profile' }
+          function Install-Exact([string]$version) {
+            $setup = Join-Path $env:RUNNER_TEMP "penny-$version/PennyPinch_${version}_x64-setup.exe"
+            $process = Start-Process -FilePath $setup -ArgumentList '/S', '/NS', "/D=$dest" -WindowStyle Hidden -PassThru
+            if (-not $process.WaitForExit(180000)) { Stop-Process -Id $process.Id; throw "Setup timed out for $version" }
+            if ($process.ExitCode -ne 0) { throw "Setup exit $($process.ExitCode) for $version" }
+            if ((Get-ItemPropertyValue -LiteralPath $uninstall -Name DisplayVersion) -ne $version) { throw 'Registered version mismatch' }
+          }
+          Install-Exact '0.1.7'
+          $oldMetadata = Join-Path $site 'filelock-4.2.10.dist-info'
+          $oldCode = Join-Path $site 'filelock/_soft_rw/_protocol.py'
+          if (-not (Test-Path -LiteralPath $oldMetadata) -or -not (Test-Path -LiteralPath $oldCode)) { throw 'Previous runtime was not installed' }
+          New-Item -ItemType Directory -Path $state | Out-Null
+          $fixture = Join-Path $state 'upgrade-test-marker.txt'
+          Set-Content -LiteralPath $fixture -Value 'preserve this state' -NoNewline -Encoding utf8NoBOM
+          Install-Exact '0.1.8'
+          if ((Test-Path -LiteralPath $oldMetadata) -or (Test-Path -LiteralPath $oldCode)) { throw 'Old runtime files survived the upgrade' }
+          if ((Get-Content -LiteralPath $fixture -Raw) -cne 'preserve this state') { throw 'Local state was not preserved' }
+          $python = Join-Path $dest 'runtime/payload/python.exe'
+          $installed = & $python -I -B -c "import filelock, importlib.metadata as md; print(md.version('filelock')); print(filelock.__version__)"
+          if ($LASTEXITCODE -or ($installed -join ',') -ne '4.3.0,4.3.0') { throw 'Installed engine package version mismatch' }
+          [ordered]@{ os_build=[Environment]::OSVersion.Version.Build; predecessor='0.1.7'; version='0.1.8'; filelock='4.3.0'; old_files_retired=$true; state_preserved=$true } | ConvertTo-Json -Compress
