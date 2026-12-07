@@ -8,13 +8,13 @@
 <p align="center"><strong>Compress coding context locally and see the input token change in Codex, Claude Code, and OpenCode.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.7/PennyPinch_0.1.7_Windows_x64.zip"><strong>Windows x64</strong></a> ·
-  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.7/PennyPinch_0.1.7_amd64.deb"><strong>Ubuntu 24.04 x64</strong></a> ·
-  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.7/PennyPinch_0.1.7_macOS_arm64_preview.zip"><strong>macOS Apple Silicon preview</strong></a>
+  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.8/PennyPinch_0.1.8_Windows_x64.zip"><strong>Windows x64</strong></a> ·
+  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.8/PennyPinch_0.1.8_amd64.deb"><strong>Ubuntu 24.04 x64</strong></a> ·
+  <a href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.8/PennyPinch_0.1.8_macOS_arm64_preview.zip"><strong>macOS Apple Silicon preview</strong></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.7">v0.1.7 release and checksums</a> ·
+  <a href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.8">v0.1.8 release and checksums</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#measured-input-token-results">Benchmarks</a> ·
   <a href="https://github.com/yukselbuilds/PennyPinch">★ Star PennyPinch</a>
@@ -31,20 +31,20 @@ The local tokenizer counted **43.59% fewer tokens** in six synthetic request bod
 
 ## Quick start
 
-1. **Install PennyPinch.** On Windows, extract the ZIP and run setup. On Ubuntu, run `sudo apt install ./PennyPinch_0.1.7_amd64.deb`. On Apple Silicon, extract the preview ZIP and open `PennyPinch.app`.
+1. **Install PennyPinch.** On Windows, extract the ZIP and run setup. On Ubuntu, run `sudo apt install ./PennyPinch_0.1.8_amd64.deb`. On Apple Silicon, extract the preview ZIP and open `PennyPinch.app`.
 2. **Connect a coding client.** Open **Applications** and select **Connect**. For OpenCode, review the proposed routes in **Preview** before selecting **Apply**.
 3. **Start the engine.** Open **Overview** and select **Start**. Reopen your coding client so it reads the connection settings.
 4. **Check your results.** Send a request from your client. Open **Activity** to check whether it used the local route.
 
 ## Downloads and platform support
 
-| Platform | v0.1.7 package | Installation notes |
+| Platform | v0.1.8 package | Installation notes |
 | --- | --- | --- |
-| Windows x64 | [Installer ZIP](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.7/PennyPinch_0.1.7_Windows_x64.zip) | The measurement fix passed a loopback test on Windows 10 22H2. The installer has no Authenticode signature. Windows SmartScreen may show a warning. |
-| Ubuntu 24.04 x64 | [Debian package](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.7/PennyPinch_0.1.7_amd64.deb) | Installation, engine controls, and purge passed on Ubuntu 24.04. |
-| macOS 26 Apple Silicon | [Preview ZIP](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.7/PennyPinch_0.1.7_macOS_arm64_preview.zip) | The archive uses an ad hoc signature. Apple notarization remains pending. Gatekeeper may block the app. |
+| Windows x64 | [Installer ZIP](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.8/PennyPinch_0.1.8_Windows_x64.zip) | Use the full installer to replace the bundled engine files. The installer has no Authenticode signature. Windows SmartScreen may show a warning. |
+| Ubuntu 24.04 x64 | [Debian package](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.8/PennyPinch_0.1.8_amd64.deb) | Installation, engine controls, and purge passed on Ubuntu 24.04. |
+| macOS 26 Apple Silicon | [Preview ZIP](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.8/PennyPinch_0.1.8_macOS_arm64_preview.zip) | The archive uses an ad hoc signature. Apple notarization remains pending. Gatekeeper may block the app. |
 
-Use the full installer to upgrade Windows. Download Ubuntu and macOS updates from GitHub Releases. [Release notes](docs/releases/0.1.7.md) · [User guide](docs/USER_GUIDE.md) · [Project site](https://yukselbuilds.github.io/PennyPinch/)
+Use the full installer to upgrade Windows. Download Ubuntu and macOS updates from GitHub Releases. [Release notes](docs/releases/0.1.8.md) · [User guide](docs/USER_GUIDE.md) · [Project site](https://yukselbuilds.github.io/PennyPinch/)
 
 ## What PennyPinch does
 

@@ -1,0 +1,78 @@
+{
+  "anonymous_downloads_checked": [
+    "PennyPinch_0.1.8_Native_Third_Party_Notices.zip",
+    "PennyPinch_0.1.8_Windows_x64.zip",
+    "PennyPinch_0.1.8_amd64.deb",
+    "PennyPinch_0.1.8_macOS_arm64_preview.zip",
+    "SHA256SUMS-Native-Notices.txt",
+    "SHA256SUMS-Ubuntu-x64.txt",
+    "SHA256SUMS-macOS-arm64.txt",
+    "SHA256SUMS.txt"
+  ],
+  "assets": {
+    "PennyPinch_0.1.8_Native_Third_Party_Notices.zip": {
+      "bytes": 1012045,
+      "sha256": "d09fcdf734f7f83254a1bc1effa234756f68f4279dcb9daccfd1e6b30df064a9"
+    },
+    "PennyPinch_0.1.8_Windows_x64.zip": {
+      "bytes": 126842621,
+      "sha256": "2e12c8aec59f61f47e9d8dc9ce63916faf75474276d7c03b0c7ff9a048c3aee7"
+    },
+    "PennyPinch_0.1.8_amd64.deb": {
+      "bytes": 265552510,
+      "sha256": "aa79215ba5d89476b720205729f6780628c3210f2291aaea3ca52afe98eda1f9"
+    },
+    "PennyPinch_0.1.8_macOS_arm64_preview.zip": {
+      "bytes": 204496101,
+      "sha256": "72b36831cec3baf96a7bbd08191131fec25828f2b116e3eb1d438d01765facd7"
+    },
+    "SHA256SUMS-Native-Notices.txt": {
+      "bytes": 114,
+      "sha256": "4bd7733993c104b344245fdc65e1faa163a6c267254050010b4ed4337f33f895"
+    },
+    "SHA256SUMS-Ubuntu-x64.txt": {
+      "bytes": 93,
+      "sha256": "c616d2202a10867babf2d1df65315d3c48e4c972ebdfdbff34727e856ca6e48d"
+    },
+    "SHA256SUMS-macOS-arm64.txt": {
+      "bytes": 107,
+      "sha256": "5f2cc4ee8de5c04df741ba15f35c8aeafbdab06e6eb3d1de15be394ad9f229c8"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 99,
+      "sha256": "e4dc850463971f824c133a6ddbbfc84a242c2cbe19ec8c243555436072901a22"
+    }
+  },
+  "date": "2026-12-07",
+  "latest": true,
+  "native_package_test": "https://github.com/yukselbuilds/PennyPinch/actions/runs/47794620432",
+  "pages": {
+    "commit": "22c9ff54c07fd93cc11e1f7883f45e783d1bc41e",
+    "verified_sha256": {
+      "index.html": "a8fbe97d81a92d7285b7a4e64521af5eb283e4ee5be710c9fba0a75ac6e71126",
+      "stable-updates/stable/Headroom_0.1.8_x64-update.exe": "620e98bcefe261006c273cea29d4f8e3f8ebeb78492d76e2adac70189cfd05eb",
+      "stable-updates/stable/manifest.json": "7570eb32b6c345dce7906b1215b7456c28dfde6437e1f48f927ec8d3cd534f12",
+      "stable-updates/stable/manifest.json.sig": "d072ce31883780f4f1b44890b6580cf47214afcfe940daeb77d59d35038f5e15"
+    }
+  },
+  "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.8",
+  "release_notes": "docs/releases/0.1.8.md",
+  "source_commit": "f67efedd4f108b2b93bb1748709c830c72c57480",
+  "version": "0.1.8",
+  "windows": {
+    "authenticode": "unsigned",
+    "engine_version": "0.45.0",
+    "filelock_version": "4.3.0",
+    "full_install_upgrade_host": "Windows Server x64 GitHub-hosted runner",
+    "installer_sha256": "4d03c2fa83bc730513585871cc60fae70606e09dcb6ad6a0ec382d4a51357120",
+    "local_build_host": "Windows 10 22H2 x64",
+    "obsolete_files_removed": true,
+    "predecessor": "0.1.7",
+    "stable_update_manifest": "verified",
+    "staged_receipt_sha256": "c7e041a44b2fa0e990f76c0cd8f04cc940f791dcb31e886c64adadeb28b22830",
+    "test_local_data_preserved": true,
+    "this_version_on_windows_11": "not_tested",
+    "update_requires_full_installer": true
+  },
+  "windows_upgrade_test": "https://github.com/yukselbuilds/PennyPinch/actions/runs/47800349786"
+}
