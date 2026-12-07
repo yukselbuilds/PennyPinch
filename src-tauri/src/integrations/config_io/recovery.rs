@@ -176,7 +176,7 @@ impl PlanManager {
             } else {
                 "conflict"
             },
-            Some(format!("{:x}", digest.finalize())),
+            Some(hex::encode(digest.finalize())),
         ))
     }
 }

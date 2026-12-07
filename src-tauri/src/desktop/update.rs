@@ -118,7 +118,7 @@ pub(super) fn windows_runtime_resources_sha256() -> String {
     for input in inputs {
         digest.update(Sha256::digest(input));
     }
-    format!("{:x}", digest.finalize())
+    hex::encode(digest.finalize())
 }
 
 #[derive(Debug)]
@@ -211,7 +211,7 @@ impl Artifact {
         if size != self.size_bytes {
             return Err(UpdateError::InstallerSizeMismatch);
         }
-        if format!("{:x}", hasher.finalize()) != self.sha256 {
+        if hex::encode(hasher.finalize()) != self.sha256 {
             return Err(UpdateError::InstallerHashMismatch);
         }
         Ok(())

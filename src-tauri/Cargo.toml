@@ -19,7 +19,8 @@ serde = { version = "1", features = ["derive"] }
 # Stored metrics validate the parsed percentage against the original counters.
 serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }
 jsonc-parser = { version = "=0.34.0", features = ["serde_json"] }
-sha2 = "=0.10.9"
+sha2 = "=0.11.2"
+hex = "=0.4.3"
 base64 = "=0.23.1"
 minisign-verify = "=0.3.0"
 semver = "=1.0.28"

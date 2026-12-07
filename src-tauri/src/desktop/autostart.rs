@@ -82,7 +82,7 @@ impl Autostart {
                 Some(bytes) if *bytes == encoded(command) => "registered",
                 Some(_) => "conflict",
             },
-            fingerprint: value.map(|v| format!("{:x}", Sha256::digest(v))),
+            fingerprint: value.map(|v| hex::encode(Sha256::digest(v))),
         })
     }
 
@@ -250,8 +250,8 @@ mod native {
     impl Lock {
         pub(super) fn acquire(key: &str) -> Result<Self, Error> {
             let name = format!(
-                "Local\\HeadroomAutostart-{:x}",
-                <sha2::Sha256 as sha2::Digest>::digest(key.as_bytes())
+                "Local\\HeadroomAutostart-{}",
+                hex::encode(<sha2::Sha256 as sha2::Digest>::digest(key.as_bytes()))
             );
             let handle = unsafe { CreateMutexW(null(), 0, wide(&name).as_ptr()) };
             if handle.is_null() {

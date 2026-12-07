@@ -275,7 +275,7 @@ fn inspect_command(
         if bounded.limit() != 1 {
             return None;
         }
-        (format!("{:x}", digest.finalize()) == expected_hash).then(|| version.to_owned())
+        (hex::encode(digest.finalize()) == expected_hash).then(|| version.to_owned())
     } else {
         None
     };

@@ -220,10 +220,7 @@ fn verifies_live_preview_download() {
         staged.rewind().unwrap();
         staged.read_to_end(&mut application).unwrap();
     }
-    assert_eq!(
-        format!("{:x}", Sha256::digest(&application)),
-        expected_digest
-    );
+    assert_eq!(hex::encode(Sha256::digest(&application)), expected_digest);
     drop(flow);
     assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
 }

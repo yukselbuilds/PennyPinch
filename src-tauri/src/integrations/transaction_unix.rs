@@ -35,7 +35,7 @@ const LOCK_NAME: &CStr = c".pennypinch.lock";
 static NEXT_TRANSACTION: AtomicU64 = AtomicU64::new(1);
 
 fn hash(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex::encode(Sha256::digest(bytes))
 }
 
 fn map_path(error: ConfigIoError) -> TransactionFsError {
@@ -137,7 +137,7 @@ fn metadata_hash(file: &File) -> Result<String, TransactionFsError> {
         digest.update(value);
         Ok(())
     })?;
-    Ok(format!("{:x}", digest.finalize()))
+    Ok(hex::encode(digest.finalize()))
 }
 
 #[cfg(target_os = "macos")]

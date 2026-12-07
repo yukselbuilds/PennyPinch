@@ -263,7 +263,7 @@ fn verifies_application_bytes_only_for_the_same_state_format() {
     let application = json!({
         "state_format": 1,
         "size_bytes": INSTALLER.len(),
-        "sha256": format!("{:x}", Sha256::digest(INSTALLER)),
+        "sha256": hex::encode(Sha256::digest(INSTALLER)),
     });
     manifest["application"] = application.clone();
     assert_eq!(
@@ -311,7 +311,7 @@ fn application_downloads_from_release_sources_require_the_same_runtime_resources
     manifest["application"] = json!({
         "state_format": UPDATE_STATE_FORMAT,
         "size_bytes": INSTALLER.len(),
-        "sha256": format!("{:x}", Sha256::digest(INSTALLER)),
+        "sha256": hex::encode(Sha256::digest(INSTALLER)),
     });
     assert!(!verify(&manifest).unwrap().allows_release_download());
 
@@ -474,7 +474,7 @@ fn verifies_prepared_release_directory() {
         }
         hashes.insert(
             path.file_name().unwrap().to_str().unwrap().into(),
-            json!(format!("{:x}", hash.finalize())),
+            json!(hex::encode(hash.finalize())),
         );
     }
     let mut receipt = OpenOptions::new()

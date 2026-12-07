@@ -126,7 +126,7 @@ fn verify(root: &Path, expected: &str) -> Result<MacRuntime, MacRuntimeError> {
         return Err(MacRuntimeError::InvalidManifest);
     }
     let bytes = read_regular(&manifest_path, &info, 16 * 1024 * 1024)?;
-    if format!("{:x}", Sha256::digest(&bytes)) != expected {
+    if hex::encode(Sha256::digest(&bytes)) != expected {
         return Err(MacRuntimeError::Integrity);
     }
     let manifest: Manifest =
@@ -315,7 +315,7 @@ fn hash_regular(path: &Path, expected: &fs::Metadata) -> Result<String, MacRunti
     {
         return Err(MacRuntimeError::Integrity);
     }
-    Ok(format!("{:x}", digest.finalize()))
+    Ok(hex::encode(digest.finalize()))
 }
 
 fn read_regular(

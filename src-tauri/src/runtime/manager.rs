@@ -1261,7 +1261,7 @@ fn sha256_file(path: &Path) -> Result<String, PublicError> {
         }
         digest.update(&buffer[..count]);
     }
-    Ok(format!("{:x}", digest.finalize()))
+    Ok(hex::encode(digest.finalize()))
 }
 
 fn exact_keys(value: &Value, expected: &[&str]) -> bool {

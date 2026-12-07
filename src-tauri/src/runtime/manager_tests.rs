@@ -20,7 +20,7 @@ fn windows_bundle_manifest_changes_only_payload_location() {
     expected["engine"]["payload_root"] = json!("payload");
     assert_eq!(windows, expected);
     assert_eq!(
-        format!("{:x}", Sha256::digest(windows_bytes)),
+        hex::encode(Sha256::digest(windows_bytes)),
         EXPECTED_WINDOWS_MANIFEST_SHA256
     );
     assert_eq!(
@@ -590,7 +590,7 @@ fn compatibility_engine_pin_rejects_version_transition_and_accepts_restored_pin(
     let restored: RuntimeManifest = serde_json::from_slice(original).unwrap();
     assert_eq!(validate_manifest(&restored), Ok(()));
     assert_eq!(
-        format!("{:x}", Sha256::digest(original)),
+        hex::encode(Sha256::digest(original)),
         EXPECTED_MANIFEST_SHA256
     );
 }

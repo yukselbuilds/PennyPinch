@@ -2341,7 +2341,7 @@ fn verified_bounded_cli_version(
         return None;
     }
 
-    version_from_digest(bytes_read, &format!("{:x}", hasher.finalize()))
+    version_from_digest(bytes_read, &hex::encode(hasher.finalize()))
 }
 
 pub(super) fn verified_codex_cli_version(path: &Path) -> Option<String> {
@@ -2425,7 +2425,7 @@ fn verified_client_cli_file(client: &str, path: &Path) -> Option<(String, File)>
         return None;
     }
 
-    let digest = format!("{:x}", hasher.finalize());
+    let digest = hex::encode(hasher.finalize());
     let version = match client {
         "codex" => codex_cli_version_from_digest(bytes_read, &digest)
             .or_else(|| super::codex_binary::signed_version(&canonical_path, &file, &digest)),

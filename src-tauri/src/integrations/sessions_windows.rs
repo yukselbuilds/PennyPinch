@@ -111,7 +111,7 @@ impl Reader {
         io.remaining().map_err(|_| "timeout")?;
         let namespace = {
             use sha2::{Digest, Sha256};
-            format!("{:x}", Sha256::digest(scope.to_string_lossy().as_bytes()))
+            hex::encode(Sha256::digest(scope.to_string_lossy().as_bytes()))
         };
         let value = read_metadata(io, &namespace)?;
         self.observed = Some((scope, pid));

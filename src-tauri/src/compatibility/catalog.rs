@@ -164,7 +164,7 @@ impl Drop for Guard<'_> {
 }
 
 fn digest(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex::encode(Sha256::digest(bytes))
 }
 fn bounded(value: &str, max: usize) -> bool {
     !value.is_empty() && value.len() <= max && !value.chars().any(char::is_control)
@@ -297,7 +297,7 @@ fn adapters() -> Vec<Adapter> {
         }
         Adapter {
             client_kind,
-            fingerprint: format!("{:x}", d.finalize()),
+            fingerprint: hex::encode(d.finalize()),
         }
     })
     .collect()
@@ -506,7 +506,7 @@ impl CatalogManager {
             } else {
                 None
             },
-            context_fingerprint: context_known.then(|| format!("{:x}", context.finalize())),
+            context_fingerprint: context_known.then(|| hex::encode(context.finalize())),
             installations,
             records: catalog
                 .records

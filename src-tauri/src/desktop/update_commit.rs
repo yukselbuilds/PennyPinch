@@ -37,7 +37,7 @@ impl FileDigest {
         file.seek(SeekFrom::Start(0))?;
         Ok(Self {
             size,
-            sha256: format!("{:x}", hasher.finalize()),
+            sha256: hex::encode(hasher.finalize()),
         })
     }
 

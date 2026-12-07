@@ -297,7 +297,7 @@ fn observe(
     let selected_records = selected.len();
     Ok(Observation {
         public: RetainedReview {
-            review_fingerprint: format!("{:x}", digest.finalize()),
+            review_fingerprint: hex::encode(digest.finalize()),
             active_records,
             selected_records,
             unresolved_records: unresolved,

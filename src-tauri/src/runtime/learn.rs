@@ -301,7 +301,7 @@ mod windows {
         }
         match reply {
             Preview::TrialReady { ref report }
-                if report.original_sha256 == format!("{:x}", Sha256::digest(&*capture.raw))
+                if report.original_sha256 == hex::encode(Sha256::digest(&*capture.raw))
                     && report.round_trip_exact
                     && report.checked <= 64_000
                     && report.compacted <= report.eligible
