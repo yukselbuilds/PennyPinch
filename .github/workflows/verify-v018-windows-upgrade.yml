@@ -25,13 +25,14 @@ jobs:
             $name = if ($version -eq '0.1.7') { 'PennyPinch_0.1.7_Windows_x64.zip' } else { 'PennyPinch_0.1.8_x64-setup.exe' }
             $release = gh release view "v$version" --repo $env:GITHUB_REPOSITORY --json isDraft,assets | ConvertFrom-Json
             if ($LASTEXITCODE -or ($version -eq '0.1.8' -and -not $release.isDraft)) { throw 'Release state mismatch' }
-            $matches = @($release.assets | Where-Object name -eq $name)
-            if ($matches.Count -ne 1 -or $matches[0].digest -notmatch '^sha256:[a-f0-9]{64}$') { throw 'Package digest unavailable' }
+            $assets = @($release.assets | Where-Object name -eq $name)
+            $expected = if ($version -eq '0.1.7') { 'e6876f747ba1c21cdb2fc88ff77a66a9774fd5ace44e8ca592d39d482e4357b2' } else { '4d03c2fa83bc730513585871cc60fae70606e09dcb6ad6a0ec382d4a51357120' }
+            if ($assets.Count -ne 1 -or $assets[0].digest -cne "sha256:$expected") { throw "Package digest unavailable for $version" }
             gh release download "v$version" --repo $env:GITHUB_REPOSITORY --pattern $name --dir $env:RUNNER_TEMP
             if ($LASTEXITCODE) { throw 'Package download failed' }
             $download = Join-Path $env:RUNNER_TEMP $name
             $digest = (Get-FileHash -LiteralPath $download).Hash.ToLowerInvariant()
-            if ("sha256:$digest" -cne $matches[0].digest) { throw 'Package digest mismatch' }
+            if ($digest -cne $expected) { throw "Package digest mismatch for $version" }
             $path = Join-Path $env:RUNNER_TEMP "penny-$version"
             if ($version -eq '0.1.7') {
               Expand-Archive -LiteralPath $download -DestinationPath $path
