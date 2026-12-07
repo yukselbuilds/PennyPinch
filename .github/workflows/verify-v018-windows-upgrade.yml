@@ -15,25 +15,31 @@ jobs:
     permissions:
       contents: write # The GitHub release API requires write access to read draft assets.
     steps:
-      - name: Download and verify the exact installer ZIPs
+      - name: Download and verify the exact installers
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           foreach ($version in '0.1.7', '0.1.8') {
-            $name = "PennyPinch_${version}_Windows_x64.zip"
+            $name = if ($version -eq '0.1.7') { 'PennyPinch_0.1.7_Windows_x64.zip' } else { 'PennyPinch_0.1.8_x64-setup.exe' }
             $release = gh release view "v$version" --repo $env:GITHUB_REPOSITORY --json isDraft,assets | ConvertFrom-Json
             if ($LASTEXITCODE -or ($version -eq '0.1.8' -and -not $release.isDraft)) { throw 'Release state mismatch' }
             $matches = @($release.assets | Where-Object name -eq $name)
             if ($matches.Count -ne 1 -or $matches[0].digest -notmatch '^sha256:[a-f0-9]{64}$') { throw 'Package digest unavailable' }
             gh release download "v$version" --repo $env:GITHUB_REPOSITORY --pattern $name --dir $env:RUNNER_TEMP
             if ($LASTEXITCODE) { throw 'Package download failed' }
-            $zip = Join-Path $env:RUNNER_TEMP $name
-            $digest = (Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant()
+            $download = Join-Path $env:RUNNER_TEMP $name
+            $digest = (Get-FileHash -LiteralPath $download).Hash.ToLowerInvariant()
             if ("sha256:$digest" -cne $matches[0].digest) { throw 'Package digest mismatch' }
-            Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $env:RUNNER_TEMP "penny-$version")
-            [ordered]@{ version=$version; zip_sha256=$digest } | ConvertTo-Json -Compress
+            $path = Join-Path $env:RUNNER_TEMP "penny-$version"
+            if ($version -eq '0.1.7') {
+              Expand-Archive -LiteralPath $download -DestinationPath $path
+            } else {
+              New-Item -ItemType Directory -Path $path | Out-Null
+              Move-Item -LiteralPath $download -Destination $path
+            }
+            [ordered]@{ version=$version; asset_sha256=$digest } | ConvertTo-Json -Compress
           }
       - name: Run the upgrade and verify the new engine files
         shell: pwsh
