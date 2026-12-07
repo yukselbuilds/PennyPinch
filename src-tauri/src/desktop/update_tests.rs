@@ -394,6 +394,20 @@ fn detects_changed_truncated_overlong_and_unreadable_installer_data() {
     );
     assert_eq!(overlong.position(), update.installer_size() + 1);
 
+    struct InterruptedOnce(bool, &'static [u8]);
+    impl Read for InterruptedOnce {
+        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+            if !self.0 {
+                self.0 = true;
+                return Err(io::Error::from(io::ErrorKind::Interrupted));
+            }
+            self.1.read(buffer)
+        }
+    }
+    update
+        .verify_installer(InterruptedOnce(false, INSTALLER))
+        .unwrap();
+
     struct Unreadable;
     impl Read for Unreadable {
         fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {

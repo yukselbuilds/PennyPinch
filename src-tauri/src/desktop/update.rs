@@ -199,19 +199,35 @@ fn valid_sha256(hash: &str) -> bool {
     hash.len() == 64 && hash.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
+pub(super) fn hash_artifact(mut source: impl Read) -> io::Result<(u64, String)> {
+    let mut hasher = Sha256::new();
+    let mut buffer = [0; 8192];
+    let mut size = 0;
+    loop {
+        let count = match source.read(&mut buffer) {
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            result => result?,
+        };
+        if count == 0 {
+            return Ok((size, hex::encode(hasher.finalize())));
+        }
+        hasher.update(&buffer[..count]);
+        size += count as u64;
+    }
+}
+
 impl Artifact {
     fn valid(&self, limit: u64) -> bool {
         (1..=limit).contains(&self.size_bytes) && valid_sha256(&self.sha256)
     }
 
     fn verify(&self, bytes: impl Read) -> Result<(), UpdateError> {
-        let mut hasher = Sha256::new();
-        let mut bounded = bytes.take(self.size_bytes + 1);
-        let size = io::copy(&mut bounded, &mut hasher).map_err(|_| UpdateError::InstallerRead)?;
+        let (size, sha256) = hash_artifact(bytes.take(self.size_bytes + 1))
+            .map_err(|_| UpdateError::InstallerRead)?;
         if size != self.size_bytes {
             return Err(UpdateError::InstallerSizeMismatch);
         }
-        if hex::encode(hasher.finalize()) != self.sha256 {
+        if sha256 != self.sha256 {
             return Err(UpdateError::InstallerHashMismatch);
         }
         Ok(())

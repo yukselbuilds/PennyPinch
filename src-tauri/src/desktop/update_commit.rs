@@ -1,6 +1,6 @@
+use super::update::hash_artifact;
 use crate::integrations::config_io::{pin_existing_directory_chain, PinnedDirectoryChain};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::os::windows::{
@@ -29,16 +29,12 @@ pub(super) struct FileDigest {
 impl FileDigest {
     pub(super) fn from_file(file: &mut File) -> io::Result<Self> {
         file.seek(SeekFrom::Start(0))?;
-        let mut hasher = Sha256::new();
-        let size = io::copy(&mut (&mut *file).take(EXE_LIMIT + 1), &mut hasher)?;
+        let (size, sha256) = hash_artifact((&mut *file).take(EXE_LIMIT + 1))?;
         if !(1..=EXE_LIMIT).contains(&size) {
             return Err(io::Error::other("update_file_size"));
         }
         file.seek(SeekFrom::Start(0))?;
-        Ok(Self {
-            size,
-            sha256: hex::encode(hasher.finalize()),
-        })
+        Ok(Self { size, sha256 })
     }
 
     pub(super) fn check(&self, file: &mut File) -> io::Result<()> {
