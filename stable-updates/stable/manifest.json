@@ -3,20 +3,20 @@
   "app_identifier": "dev.headroom.desktop",
   "target": "windows-x86_64",
   "channel": "stable",
-  "version": "0.1.7",
-  "notes": "Activity can show when a Codex request passed through unchanged and when compression reached its time limit. Download https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.7. Exit PennyPinch from the tray. Extract the Windows ZIP and run setup.\n",
+  "version": "0.1.8",
+  "notes": "PennyPinch 0.1.8 updates the bundled filelock dependency for security. Exit PennyPinch and use the full installer from GitHub Releases to replace the engine files.\n",
   "engine": {
     "version": "0.45.0",
-    "runtime_manifest_sha256": "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29"
+    "runtime_manifest_sha256": "9e3b55ef8a84856fdaf75c631e78294b13c46374d7d992e5ce1ea0d665a8417e"
   },
   "installer": {
-    "size_bytes": 5076683,
-    "sha256": "2e29cf65c2ac057e73d24b0462de6a573e294bf97baa74049ba9693231eeba47"
+    "size_bytes": 5072320,
+    "sha256": "620e98bcefe261006c273cea29d4f8e3f8ebeb78492d76e2adac70189cfd05eb"
   },
   "application": {
     "state_format": 1,
-    "size_bytes": 12059648,
-    "sha256": "1efad81d84af4f76741baf586b97d1fc766888593e61f6e7f1d054eb90b735a4",
-    "runtime_resources_sha256": "f02e15ed2e8b1923284a3e5afbc463d01885d7e2f2f5776e9f8aef06cb0112ab"
+    "size_bytes": 12056064,
+    "sha256": "a6d0fd86f10d31bfb11181c72febf44927924c462f57af34943d00f63b567c07",
+    "runtime_resources_sha256": "dda37f890a862daaa84b309905f1e7cd36aa06c3d7177558269cc8ad4b2bfd3e"
   }
 }
