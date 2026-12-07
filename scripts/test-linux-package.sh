@@ -100,7 +100,7 @@ if ! (umask 022; NO_COLOR=1 CARGO_TERM_COLOR=never pnpm tauri build --ci --no-si
       --config "$config" -- --locked) > "$log" 2>&1; then
   echo '::error::The locked Tauri Debian build failed.'
   awk '{ gsub(/\033\[[0-9;]*[[:alpha:]]/, "") }
-    /error(\[[A-Z][0-9]+\])?: |[Ee]rror .* (build|bundle|config)|ERR_PNPM_|failed to |signal: / {
+    /error(\[[A-Z][0-9]+\])?: |^[[:space:]]*Error |ERR_PNPM_|failed to |signal: / {
       show = ++count <= 8; if (show) print substr($0, 1, 240)
     }
     show && /^ *--> / { print substr($0, 1, 180); show = 0 }' "$log"
