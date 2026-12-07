@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-07",
+  "task": "H039-sec2",
+  "filelock_version": "4.3.0",
+  "dependency_lock_sha256": "d3fd7f163824689b2de13bd1f595e92c34e96ba6228e03f0c620747ad8df76b1",
+  "merged_source": "1bb7f155e156f2f70354ef3cb49336ae600d95ad",
+  "fixed_dependabot_alerts": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+  ],
+  "windows_10_x64": {
+    "source": "c2299ee50c36cf3ee640aef89937135beb78ba9c",
+    "rust_tests_passed": 485,
+    "rust_opt_in_tests_ignored_by_default": 25,
+    "frontend_tests_passed": 228,
+    "engine_tests_passed": 11,
+    "package_tests_passed": 8,
+    "custom_protocol_build": "passed",
+    "staged_runtime_lifecycle": "passed",
+    "staged_payload": {
+      "tree_sha256": "ff5dfd3337e82008e0faf575d7335f462cb18031a41e6a5ed3e513c74444e5e6",
+      "files": 19528,
+      "bytes": 505336617
+    },
+    "staged_receipt_sha256": "c7e041a44b2fa0e990f76c0cd8f04cc940f791dcb31e886c64adadeb28b22830",
+    "nsis_hook": "Tested the registered installation, the obsolete file list, and preservation of other files."
+  },
+  "native_packages": {
+    "source": "628e4f3327b00db03c02a3867666ab894c6d88e2",
+    "run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/47783341161",
+    "targets": [
+      "ubuntu-24.04-x64",
+      "macos-arm64"
+    ],
+    "package_checks": "passed",
+    "attestation_verification": "passed"
+  },
+  "limits": {
+    "published_version": "v0.1.7",
+    "published_packages_precede_fix": true,
+    "new_windows_11_run": false,
+    "live_model_requests": false
+  }
+}
