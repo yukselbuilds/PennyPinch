@@ -46,13 +46,15 @@ with (root / "tauri.macos-build.json").open("x", encoding="utf-8") as stream:
     stream.write("\n")
 PY
 
-if ! pnpm tauri build --ci --bundles app --target aarch64-apple-darwin \
+if ! NO_COLOR=1 CARGO_TERM_COLOR=never pnpm tauri build --ci --bundles app --target aarch64-apple-darwin \
   --config "$build_config" --no-sign --no-binary-patching -- --locked \
   > "$build_log" 2>&1; then
   printf '%s\n' 'headroom-package-error=tauri_build'
-  awk '/^error(\[[A-Z][0-9]+\])?: / { show = ++count <= 6; if (show) print substr($0, 1, 240) }
-    show && /^ *--> / { print substr($0, 1, 180); show = 0 }
-    /[Ee]rror.*[Cc]onfig/ { if (++config_count <= 3) print substr($0, 1, 240) }' "$build_log"
+  awk '{ gsub(/\033\[[0-9;]*[[:alpha:]]/, "") }
+    /error(\[[A-Z][0-9]+\])?: |[Ee]rror .* (build|bundle|config)|ERR_PNPM_|failed to |signal: / {
+      show = ++count <= 8; if (show) print substr($0, 1, 240)
+    }
+    show && /^ *--> / { print substr($0, 1, 180); show = 0 }' "$build_log"
   exit 1
 fi
 

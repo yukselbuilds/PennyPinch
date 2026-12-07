@@ -96,10 +96,14 @@ if payload_inventory "$runtime" --root-owned > "$log" 2>&1; then
 fi
 grep -Fq 'owner_match=False' "$log"
 
-if ! (umask 022; pnpm tauri build --ci --no-sign --bundles deb --target x86_64-unknown-linux-gnu \
+if ! (umask 022; NO_COLOR=1 CARGO_TERM_COLOR=never pnpm tauri build --ci --no-sign --bundles deb --target x86_64-unknown-linux-gnu \
       --config "$config" -- --locked) > "$log" 2>&1; then
   echo '::error::The locked Tauri Debian build failed.'
-  awk '/^error|[Ee]rror .* (bundle|config)|^failed to / { if (++count <= 10) print substr($0, 1, 240) }' "$log"
+  awk '{ gsub(/\033\[[0-9;]*[[:alpha:]]/, "") }
+    /error(\[[A-Z][0-9]+\])?: |[Ee]rror .* (build|bundle|config)|ERR_PNPM_|failed to |signal: / {
+      show = ++count <= 8; if (show) print substr($0, 1, 240)
+    }
+    show && /^ *--> / { print substr($0, 1, 180); show = 0 }' "$log"
   exit 1
 fi
 shopt -s nullglob
