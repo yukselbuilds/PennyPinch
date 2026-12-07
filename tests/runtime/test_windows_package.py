@@ -133,6 +133,10 @@ class WindowsPackageTests(unittest.TestCase):
         old_engine = packages / 'headroom_ai-0.44.0.dist-info'
         patched_engine = packages / 'headroom_ai-0.45.0.dist-info'
         retired_engine = destination / 'headroom-ai-0.44.0.retired'
+        old_filelock = packages / 'filelock-4.2.10.dist-info'
+        patched_filelock = packages / 'filelock-4.3.0.dist-info'
+        retired_filelock = destination / 'filelock-4.2.10.retired'
+        filelock_code = packages / 'filelock'
         registry = 'Software\\PennyPinchInstallerTest_' + uuid.uuid4().hex
         hooks = ROOT / 'src-tauri/windows-hooks.nsh'
         installer = self.root / 'sample.exe'
@@ -183,9 +187,20 @@ SectionEnd
         old.mkdir()
         (old / 'METADATA').write_bytes(b'old metadata')
         (old / 'notes.txt').write_bytes(b'preserve this file')
+        (old_filelock / 'sboms').mkdir(parents=True)
+        (old_filelock / 'METADATA').write_bytes(b'old filelock metadata')
+        (old_filelock / 'sboms/filelock.cdx.json').write_bytes(b'old filelock SBOM')
+        patched_filelock.mkdir()
+        (patched_filelock / 'METADATA').write_bytes(b'patched filelock metadata')
+        (filelock_code / '_soft_rw').mkdir(parents=True)
+        (filelock_code / '_read_write.py').write_bytes(b'old filelock code')
+        (filelock_code / '_soft_rw/_protocol.py').write_bytes(b'old filelock code')
+        (filelock_code / '__init__.py').write_bytes(b'patched filelock code')
+        (filelock_code / '_soft_rw/notes.txt').write_bytes(b'keep other files')
         self.assertEqual(run(), 2)
         self.assertFalse(marker.exists())
         self.assertEqual((old / 'METADATA').read_bytes(), b'old metadata')
+        self.assertTrue((filelock_code / '_soft_rw/_protocol.py').is_file())
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, registry) as key:
             winreg.SetValueEx(key, '', 0, winreg.REG_SZ, str(destination))
         try:
@@ -198,6 +213,13 @@ SectionEnd
             self.assertEqual(sorted(path.name for path in retired_engine.iterdir()), ['notes.txt'])
             self.assertEqual((retired_engine / 'notes.txt').read_bytes(), b'keep engine notes')
             self.assertEqual((patched_engine / 'METADATA').read_bytes(), b'current engine metadata')
+            self.assertFalse(old_filelock.exists())
+            self.assertFalse(retired_filelock.exists())
+            self.assertFalse((filelock_code / '_read_write.py').exists())
+            self.assertFalse((filelock_code / '_soft_rw/_protocol.py').exists())
+            self.assertEqual((filelock_code / '_soft_rw/notes.txt').read_bytes(), b'keep other files')
+            self.assertEqual((filelock_code / '__init__.py').read_bytes(), b'patched filelock code')
+            self.assertEqual((patched_filelock / 'METADATA').read_bytes(), b'patched filelock metadata')
             self.assertEqual(run(), 0)
             marker.unlink()
             old_engine.mkdir()
