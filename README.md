@@ -11,9 +11,9 @@
 
 [![Latest PennyPinch release](https://img.shields.io/github/v/release/yukselbuilds/PennyPinch?label=release&color=087F69&style=flat-square)](https://github.com/yukselbuilds/PennyPinch/releases/latest)
 [![Apache License 2.0](https://img.shields.io/github/license/yukselbuilds/PennyPinch?color=6C4AB6&style=flat-square)](LICENSE)
-[![Source checks workflow status](https://img.shields.io/github/actions/workflow/status/yukselbuilds/PennyPinch/source-checks.yml?branch=main&label=source%20checks&color=245A89&style=flat-square)](https://github.com/yukselbuilds/PennyPinch/actions/workflows/source-checks.yml)
+[![Source checks for pushes to main](https://img.shields.io/github/actions/workflow/status/yukselbuilds/PennyPinch/source-checks.yml?branch=main&event=push&label=main%20checks&color=245A89&style=flat-square)](https://github.com/yukselbuilds/PennyPinch/actions/workflows/source-checks.yml?query=branch%3Amain+event%3Apush)
 
-PennyPinch is an open-source desktop app for **Codex, Claude Code, and OpenCode**. It uses Headroom to compress context on your device. It compares input token counts before and after compression. Your coding tool controls the model, reasoning level, and sign-in.
+PennyPinch is an open-source desktop app for **Codex, Claude Code, and OpenCode**. Connect a supported tool, see local input token counts by client and model, and undo the connection from the app. Headroom powers compression. Your coding tool controls the model, reasoning level, and sign-in.
 
 [**Windows 10 and 11 x64**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_Windows_x64.zip) · [**Ubuntu 24.04 x64**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_amd64.deb) · [**macOS Apple Silicon preview**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_macOS_arm64_preview.zip)
 
@@ -46,23 +46,24 @@ Windows v0.1.9 needs the full installer to replace the bundled engine files. Dow
 
 ## What PennyPinch does
 
+- **Use Headroom from the desktop.** Headroom offers the `wrap` and `dashboard` commands. PennyPinch bundles the engine and adds guided setup and a desktop dashboard. [Headroom CLI](https://github.com/headroomlabs-ai/headroom/blob/v0.46.0/README.md)
 - **Connect a coding tool.** PennyPinch scans for local installations. It changes the route when you approve the connection. You can remove the route from the application card.
 - **See token counts.** Overview shows comparable before and after counts. Activity lists recorded requests by client and model. If PennyPinch cannot compare the counts, it shows that status.
 - **Pause compression.** Pause applies to new requests. Active responses continue. The original tool output stays available for retrieval within its retention window.
 
 ## Measured input-token results
 
-The results below cover specific requests and engine versions. The tokenizer counts input locally in the proxy tests. Provider usage and billing use separate measurements.
+Savings depend on the input. The proxy tests count input locally. These results leave billing impact and general answer quality unmeasured.
 
 | Test | Input tokens before → after | Change |
 | --- | ---: | ---: |
-| Nine repetitive log requests in the Headroom 0.46.0 replay | 374,022 → 6,744 | **98.20% lower**. Headroom 0.45.0 gave the same result. [Replay](docs/proofs/headroom-046-responses-replay.json) |
-| Six synthetic Chat Completions requests through each proxy, Headroom 0.45.0 | 122,944 → 69,350 | **43.59% lower** in the full request JSON. [Proxy benchmark](docs/proofs/upstream-benchmarks-045.json) |
 | One live Codex CLI request, Headroom 0.44.0 | 18,081 → 17,870 | **1.17% lower** in the local estimate. [Codex measurement](docs/proofs/pennypinch-windows10-activity-measurement.json) |
+| Nine repetitive log requests in a synthetic replay, Headroom 0.46.0 | 374,022 → 6,744 | **98.20% lower**. Headroom 0.45.0 gave the same result. [Replay](docs/proofs/headroom-046-responses-replay.json) |
+| Six synthetic Chat Completions requests through each proxy, Headroom 0.45.0 | 122,944 → 69,350 | **43.59% lower** in the full request JSON. [Proxy benchmark](docs/proofs/upstream-benchmarks-045.json) |
 | Six selected Headroom SDK examples, Headroom 0.45.0 | 126,289 → 55,209 | **56.28% lower** in the SDK estimate for message tokens. [SDK rerun](docs/proofs/upstream-benchmarks-045.json) |
 | One task on a local model server, Headroom 0.44.0 | 6,647 → 6,647 | **0% change** in the server counts. [Paired test](docs/validation/optimization-benefit.md#19-kas%C4%B1m--ger%C3%A7ek-yerel-modelde-e%C5%9Flenmi%C5%9F-chat-completions-k%C4%B1yas%C4%B1) |
 
-In the 0.46.0 replay, source reads, numeric reads, and short JSON kept their input counts. The 0.45.0 proxy benchmark also includes a Python source case. Both proxies kept the source intact. A streaming usage field added eight tokens to the request. [Full proxy counts and method](docs/proofs/upstream-benchmarks-045.json)
+In the 0.46.0 replay, source reads, numeric reads, and short JSON had **0% change**. In the 0.45.0 proxy benchmark, both proxies kept the Python source intact. A streaming usage field added eight tokens to the request. [Full proxy counts and method](docs/proofs/upstream-benchmarks-045.json)
 
 ## Client coverage
 
@@ -89,9 +90,11 @@ A separate Windows Server x64 test used the full installer to upgrade v0.1.8. Th
 
 ## Local data and security
 
+When you connect a tool, its configured requests pass through PennyPinch's local proxy before they reach the selected provider. See the [data boundaries](docs/SECURITY_BOUNDARIES.md).
+
 PennyPinch stores usage measurements on your device. Usage records contain selected metadata, such as the client, model, and token counts. Diagnostic exports omit credentials and raw request content. The Headroom usage beacon starts disabled.
 
-Headroom can store original tool output in a local retrieval cache. The default retrieval window is two hours. Some SQLite data can remain on disk until cleanup. Requests still use the provider selected in your coding tool. [Data boundaries](docs/SECURITY_BOUNDARIES.md) · [Security policy](SECURITY.md)
+Headroom can store original tool output in a local retrieval cache. The default retrieval window is two hours. Some SQLite data can remain on disk until cleanup. [Security policy](SECURITY.md)
 
 ## Contribute
 
@@ -99,6 +102,8 @@ We welcome bug reports, feature ideas, documentation updates, and pull requests.
 
 - **Report a bug or share an idea.** Check the [issue tracker](https://github.com/yukselbuilds/PennyPinch/issues) for similar reports. For a bug, include your operating system, PennyPinch version, and steps to reproduce it. Remove personal data, credentials, and private logs.
 - **Improve the code or docs.** Follow the [development workflow](docs/development/WORKFLOW.md). Open a [pull request](https://github.com/yukselbuilds/PennyPinch/pulls). Describe the change and list the checks you ran.
+
+Start with [the app interface](src/features), [the Rust runtime](src-tauri/src/runtime), or [the Headroom integration](runtime). The [source checks](docs/validation/source-checks.md) run from a fresh clone.
 
 For a security issue, use the private channel in the [security policy](SECURITY.md).
 

@@ -18,7 +18,7 @@ The test and build steps use the checked-in app sources, package manifest, and l
 
 ## GitHub Actions runs
 
-Pull requests to `main` run the frontend tests, frontend build, and report service tests on a standard Ubuntu runner. The optional native and package checks run through manual dispatch.
+Pull requests to `main` and pushes to public `main` run the frontend tests, frontend build, and report service tests on a standard Ubuntu runner. The optional native and package checks run through manual dispatch.
 
 For manual runs, check the free runner allowance and the spending limit in GitHub. Then set `free_only_confirmed` to true to run the job.
 
