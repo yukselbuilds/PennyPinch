@@ -248,7 +248,7 @@ function Test-Desktop {
     } finally {
         $setup.Dispose()
     }
-    if ($setup.ExitCode -ne 0) { throw 'nsis_failed' }
+    if ($result.setup_exit -ne 0) { throw 'nsis_failed' }
     $installed = Get-ItemProperty -LiteralPath $registration -Name InstallLocation,DisplayVersion
     $installLocation = $installed.InstallLocation.Trim('"')
     $result.installed_version = $installed.DisplayVersion
