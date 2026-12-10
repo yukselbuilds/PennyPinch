@@ -20,6 +20,21 @@ public static class TrayProbe {
     public static extern int GetSystemMetrics(int metric);
     [DllImport("user32.dll")]
     public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(Point point);
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetAncestor(IntPtr window, uint flags);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Point {
+        public int X, Y;
+    }
+
+    public static bool IsHitInWindow(IntPtr window, int x, int y) {
+        if (window == IntPtr.Zero) return false;
+        IntPtr hit = WindowFromPoint(new Point { X = x, Y = y });
+        return hit == window || GetAncestor(hit, 2) == window;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     public struct Bounds {
@@ -138,10 +153,10 @@ function Get-TrayBounds([IntPtr]$handle) {
     if ([TrayProbe]::IsWindowVisible($handle) -and [TrayProbe]::GetWindowRect($handle, [ref]$rectangle)) { return $rectangle }
 }
 
-function Get-OverflowBounds {
+function Get-OverflowWindow {
     foreach ($class in 'TopLevelWindowForOverflowXamlIsland', 'NotifyIconOverflowWindow') {
-        $bounds = Get-TrayBounds ([TrayProbe]::FindWindow($class, [NullString]::Value))
-        if ($bounds) { return $bounds }
+        $window = [TrayProbe]::FindWindow($class, [NullString]::Value)
+        if (Get-TrayBounds $window) { return $window }
     }
 }
 
@@ -168,19 +183,24 @@ function Invoke-TrayItem([int]$processId, [string]$label) {
     if (!$notification) { $notification = Get-TrayBounds $taskbar }
     $icon = [TrayProbe]::GetIconBounds($owner)
     if (!$icon.HasArea -or !$notification -or !$notification.Contains($icon.X, $icon.Y) -or
+        ![TrayProbe]::IsHitInWindow($taskbar, $icon.X, $icon.Y) -or
         ($chevron -and $chevron.Contains($icon.X, $icon.Y))) {
-        # Reset the overflow panel with Escape before opening it for each action.
+        if (Get-OverflowWindow) {
+            $reset = @{event='overflow_reset'; phase=$result.phase} | ConvertTo-Json -Compress
+            [IO.File]::AppendAllText($progressFile, $reset + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+            if (!(Wait-For 8 { !(Get-OverflowWindow) })) { throw 'tray_overflow_did_not_close' }
+        }
         $inputRow = @{event='overflow_key'; phase=$result.phase} | ConvertTo-Json -Compress
         [IO.File]::AppendAllText($progressFile, $inputRow + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
         $result.checks.used_notification_keyboard = $true
         $position = @{previous = ''}
         $icon = Wait-For 12 {
-            $popupBounds = Get-OverflowBounds
-            if (!$popupBounds) {
+            $window = Get-OverflowWindow
+            if (!$window) {
                 $position.previous = ''
                 return
             }
-            $window = [TrayProbe]::FindWindow('TopLevelWindowForOverflowXamlIsland', [NullString]::Value)
+            $popupBounds = Get-TrayBounds $window
             $control = Find-NativeControl $window '^PennyPinch( \u2014 .+)?$' 'button'
             $point = [TrayProbe]::GetIconBounds($owner)
             if ($control) {
@@ -189,7 +209,8 @@ function Invoke-TrayItem([int]$processId, [string]$label) {
                     $point = @{X=[int]($rect.Left + $rect.Width / 2); Y=[int]($rect.Top + $rect.Height / 2); HasArea=$true}
                 }
             }
-            if (!$point.HasArea -or !$popupBounds.Contains($point.X, $point.Y)) {
+            if (!$popupBounds -or !$point.HasArea -or !$popupBounds.Contains($point.X, $point.Y) -or
+                ![TrayProbe]::IsHitInWindow($window, $point.X, $point.Y)) {
                 $position.previous = ''
                 return
             }
@@ -248,6 +269,9 @@ function Test-NativeTray([Diagnostics.Process]$app, [int]$enginePort, $ownedProc
     if (!(Wait-For 12 { !$app.HasExited -and [TrayProbe]::IsWindowVisible($window) })) { throw 'window_did_not_reopen' }
     $result.checks.reopened_from_native_tray = $true
 
+    if (!$app.CloseMainWindow() -or !(Wait-For 12 { !$app.HasExited -and ![TrayProbe]::IsWindowVisible($window) })) {
+        throw 'reopened_window_did_not_hide'
+    }
     $result.phase = 'tray_pause'
     Invoke-TrayItem $app.Id '^(Pause|Duraklat)$'
     $paused = Wait-For 22 {
