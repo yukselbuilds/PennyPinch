@@ -5,6 +5,8 @@
   </picture>
 </p>
 
+<div align="center">
+
 # PennyPinch — Local context compression for AI coding tools
 
 [![Latest PennyPinch release](https://img.shields.io/github/v/release/yukselbuilds/PennyPinch?label=release&color=087F69&style=flat-square)](https://github.com/yukselbuilds/PennyPinch/releases/latest)
@@ -16,6 +18,8 @@ PennyPinch is an open-source desktop app for **Codex, Claude Code, and OpenCode*
 [**Windows 10 and 11 x64**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_Windows_x64.zip) · [**Ubuntu 24.04 x64**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_amd64.deb) · [**macOS Apple Silicon preview**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_macOS_arm64_preview.zip)
 
 [v0.1.9 release and checksums](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9) · [Quick start](#quick-start) · [Benchmarks](#measured-input-token-results) · [Contribute](#contribute) · [Project site](https://yukselbuilds.github.io/PennyPinch/)
+
+</div>
 
 <p align="center"><img src="docs/branding/pennypinch-overview.png" alt="PennyPinch Overview with before and after token counts, engine controls, and application connections." width="950"></p>
 <p align="center"><small>PennyPinch Overview with sample data.</small></p>
