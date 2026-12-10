@@ -56,5 +56,26 @@
   "receipt_sha256": "1c7a2184399bd68457e4ef4f24148cdae151f13af0cd50c1a6122eeae6b477c6",
   "scope": "Published Windows installer on a clean Windows 11 24H2 x64 KVM guest with WebView2. GitHub Actions used a free standard Ubuntu runner for the public repository.",
   "status": "partial",
+  "tray_follow_up": {
+    "external_provider_calls": 0,
+    "modes": [
+      "enabled",
+      "paused"
+    ],
+    "receipt_sha256": "007ab9bd12a3e925a3b8b121ff0078b396556a867d57b09b62df6905989e13bb",
+    "resume_and_exit": "not_verified",
+    "resume_error": "tray_item_not_found",
+    "revisions": [
+      0,
+      1
+    ],
+    "tray_pause_same_engine_generation": "pass",
+    "tray_reopen": "pass",
+    "webview2": [
+      "158.0.4370.61"
+    ],
+    "workflow_commit": "52238b0420098ef05495deb003e197ac3fe9256d",
+    "workflow_run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48598319237"
+  },
   "url": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48510885420"
 }
