@@ -7,11 +7,15 @@
 
 # PennyPinch — Local context compression for AI coding tools
 
+[![Latest PennyPinch release](https://img.shields.io/github/v/release/yukselbuilds/PennyPinch?label=release&color=087F69&style=flat-square)](https://github.com/yukselbuilds/PennyPinch/releases/latest)
+[![Apache License 2.0](https://img.shields.io/github/license/yukselbuilds/PennyPinch?color=6C4AB6&style=flat-square)](LICENSE)
+[![Source checks workflow status](https://img.shields.io/github/actions/workflow/status/yukselbuilds/PennyPinch/source-checks.yml?branch=main&label=source%20checks&color=245A89&style=flat-square)](https://github.com/yukselbuilds/PennyPinch/actions/workflows/source-checks.yml)
+
 PennyPinch is an open-source desktop app for **Codex, Claude Code, and OpenCode**. It uses Headroom to compress context on your device. It compares input token counts before and after compression. Your coding tool controls the model, reasoning level, and sign-in.
 
 [**Windows 10 and 11 x64**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_Windows_x64.zip) · [**Ubuntu 24.04 x64**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_amd64.deb) · [**macOS Apple Silicon preview**](https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_macOS_arm64_preview.zip)
 
-[v0.1.9 release and checksums](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9) · [Quick start](#quick-start) · [Benchmarks](#measured-input-token-results) · [Project site](https://yukselbuilds.github.io/PennyPinch/)
+[v0.1.9 release and checksums](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9) · [Quick start](#quick-start) · [Benchmarks](#measured-input-token-results) · [Contribute](#contribute) · [Project site](https://yukselbuilds.github.io/PennyPinch/)
 
 <p align="center"><img src="docs/branding/pennypinch-overview.png" alt="PennyPinch Overview with before and after token counts, engine controls, and application connections." width="950"></p>
 <p align="center"><small>PennyPinch Overview with sample data.</small></p>
@@ -84,6 +88,15 @@ A separate Windows Server x64 test used the full installer to upgrade v0.1.8. Th
 PennyPinch stores usage measurements on your device. Usage records contain selected metadata, such as the client, model, and token counts. Diagnostic exports omit credentials and raw request content. The Headroom usage beacon starts disabled.
 
 Headroom can store original tool output in a local retrieval cache. The default retrieval window is two hours. Some SQLite data can remain on disk until cleanup. Requests still use the provider selected in your coding tool. [Data boundaries](docs/SECURITY_BOUNDARIES.md) · [Security policy](SECURITY.md)
+
+## Contribute
+
+We welcome bug reports, feature ideas, documentation updates, and pull requests.
+
+- **Report a bug or share an idea.** Check the [issue tracker](https://github.com/yukselbuilds/PennyPinch/issues) for similar reports. For a bug, include your operating system, PennyPinch version, and steps to reproduce it. Remove personal data, credentials, and private logs.
+- **Improve the code or docs.** Follow the [development workflow](docs/development/WORKFLOW.md). Open a [pull request](https://github.com/yukselbuilds/PennyPinch/pulls). Describe the change and list the checks you ran.
+
+For a security issue, use the private channel in the [security policy](SECURITY.md).
 
 ## License and credits
 
