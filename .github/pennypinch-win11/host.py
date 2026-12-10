@@ -159,8 +159,11 @@ def skip_oobe_update(stream):
     with screenshot.open("rb") as image:
         if image.readline() != b"P6\n" or image.readline().split() != [b"1280", b"800"]:
             return False
-    scan = subprocess.run(["tesseract", str(screenshot), "stdout", "--psm", "11"],
-                          capture_output=True, timeout=10)
+    try:
+        scan = subprocess.run(["tesseract", str(screenshot), "stdout", "--psm", "11"],
+                              capture_output=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        return False
     words = set(re.findall(rb"[a-z]+", scan.stdout.lower()))
     if scan.returncode != 0 or not {b"oobezdp", b"skip", b"wrong"} <= words:
         return False
