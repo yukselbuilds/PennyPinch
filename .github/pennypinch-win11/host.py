@@ -85,6 +85,7 @@ def send_pointer(stream, row, counter):
     if count[button] >= (1 if button == "right" else 2):
         raise RuntimeError("unexpected_number_of_tray_clicks")
     x, y = validate_pointer(row, screen_size(stream))
+    notice("tray pointer", {"phase": phase, "button": button, "x": row["x"], "y": row["y"]})
     if sum(sum(counts.values()) for counts in counter.values()) == 0:
         tablets = [item for item in qmp(stream, "query-mice") if item["absolute"]]
         if len(tablets) != 1:

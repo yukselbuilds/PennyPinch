@@ -179,17 +179,30 @@ function Invoke-TrayItem([int]$processId, [string]$label) {
                 $result.checks.used_notification_keyboard = $true
             }
         }
+        $position = @{previous = ''}
         $icon = Wait-For 12 {
             $popupBounds = Get-OverflowBounds
-            $bounds = [TrayProbe]::GetIconBounds($owner)
-            if ($popupBounds -and $bounds.HasArea -and $popupBounds.Contains($bounds.X, $bounds.Y)) { return $bounds }
-            $window = [TrayProbe]::FindWindow('TopLevelWindowForOverflowXamlIsland', [NullString]::Value)
-            $control = Find-NativeControl $window '^PennyPinch$' 'button'
-            if ($popupBounds -and $control) {
-                $rect = $control.Current.BoundingRectangle
-                $point = @{X=[int]($rect.Left + $rect.Width / 2); Y=[int]($rect.Top + $rect.Height / 2); HasArea=$true}
-                if (!$rect.IsEmpty -and $popupBounds.Contains($point.X, $point.Y)) { $point }
+            if (!$popupBounds) {
+                $position.previous = ''
+                return
             }
+            $window = [TrayProbe]::FindWindow('TopLevelWindowForOverflowXamlIsland', [NullString]::Value)
+            $control = Find-NativeControl $window '^PennyPinch( \u2014 .+)?$' 'button'
+            $point = [TrayProbe]::GetIconBounds($owner)
+            if ($control) {
+                $rect = $control.Current.BoundingRectangle
+                if (!$rect.IsEmpty) {
+                    $point = @{X=[int]($rect.Left + $rect.Width / 2); Y=[int]($rect.Top + $rect.Height / 2); HasArea=$true}
+                }
+            }
+            if (!$point.HasArea -or !$popupBounds.Contains($point.X, $point.Y)) {
+                $position.previous = ''
+                return
+            }
+            # Windows animates the overflow popup at its previous screen position.
+            $sample = "$($popupBounds.Left),$($popupBounds.Top),$($popupBounds.Right),$($popupBounds.Bottom),$($point.X),$($point.Y)"
+            if ($sample -ceq $position.previous) { return $point }
+            $position.previous = $sample
         }
         if (!$icon) { throw 'tray_icon_bounds_not_found' }
         $result.checks.used_notification_overflow = $true
