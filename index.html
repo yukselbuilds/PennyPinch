@@ -142,6 +142,8 @@
 
       <p class="measurement-caveat"><strong>Each result covers a specific test.</strong> The tests use different requests and counters. The live Codex value is a local estimate for one request. Provider billing and quota savings remain unmeasured.</p>
 
+      <p class="measurement-caveat"><strong>Headroom 0.46.0 replay.</strong> Both engine versions reduced repetitive log input from 374,022 to 6,744 counted tokens across nine synthetic requests. Source reads, numeric reads, and short JSON retained their input counts. <a href="https://github.com/yukselbuilds/PennyPinch/blob/main/docs/proofs/headroom-046-responses-replay.json">See the replay and limits.</a></p>
+
       <details class="breakdown">
         <summary>See each synthetic proxy case</summary>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Synthetic proxy input counts">
