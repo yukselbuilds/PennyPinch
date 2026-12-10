@@ -163,6 +163,12 @@ The installed app connected Codex CLI 0.166.0 on clean Windows 10 22H2 x64. One 
 
 The earlier run verified sign-in and Undo. Its provider response remained unverified. The owner used a separate ChatGPT Free profile for the new run. The test removed its temporary authentication data. Windows 11 x64 and live API-key coverage remain open. [Evidence](../proofs/pennypinch-windows10-preview8-clean-install.json)
 
+## 10 December — PennyPinch v0.1.9 on clean Windows 11
+
+The published PennyPinch v0.1.9 package passed on a fresh Windows 11 24H2 x64 guest. The app ran under a standard user account and loaded Headroom 0.46.0. OpenCode completed one local stream. Undo restored its configuration byte for byte. The tray reopened the app, paused and resumed the engine, and requested confirmation before exit. Exit stopped the engine processes and released both ports.
+
+The test used a standard Ubuntu 24.04 x64 GitHub Actions runner with KVM. The test guest already had WebView2. It stayed offline during the application test. The test scope covers local traffic. Live provider and in-app update verification remain open for this version. [GitHub Actions run](https://github.com/yukselbuilds/PennyPinch/actions/runs/48609314904) · [Evidence](../proofs/pennypinch-v019-windows11.json)
+
 <a name="açık-kabul"></a>
 
 ## Open acceptance criteria

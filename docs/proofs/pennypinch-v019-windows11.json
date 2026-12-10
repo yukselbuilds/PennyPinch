@@ -1,0 +1,163 @@
+{
+  "client": {
+    "applied_sha256": "68e6d9fa851ada025fdddd6291af80f776865bc47c8e59d452922c73b4d64ebd",
+    "cli": {
+      "exit": 0,
+      "marker_exact": true,
+      "stderr_bytes": 0,
+      "steps": 1,
+      "unexpected_event": false
+    },
+    "opencode_sha256": "2359208e2f81539fd16eb755a4d8a747e87c6fd5cd59a49bb552f8a610d33eb9",
+    "original_sha256": "11c6fced8d6a17399e331655ea31e16e961a5a11f12927425275dfcb8d2d4fbc",
+    "restored_sha256": "11c6fced8d6a17399e331655ea31e16e961a5a11f12927425275dfcb8d2d4fbc",
+    "transport": "loopback_chat_completions",
+    "upstream": {
+      "correct_request": true,
+      "posts": 1,
+      "stream_ended": true
+    },
+    "version": "2.3.0"
+  },
+  "date": "2026-12-10",
+  "desktop_checks": {
+    "applied_owned_loopback_route": true,
+    "backend_port_released": true,
+    "client_one_stream_through_engine": true,
+    "close_hid_native_window": true,
+    "current_user_nsis": true,
+    "engine_ready": true,
+    "engine_ready_while_hidden": true,
+    "installed_file_digests_match": true,
+    "installed_python_processes_ended": true,
+    "native_window": true,
+    "no_previous_installation": true,
+    "normal_interactive_token": true,
+    "normal_tray_exit": true,
+    "opencode_auto_discovered": true,
+    "owned_loopback_listener": true,
+    "preview_read_only": true,
+    "reopened_from_native_tray": true,
+    "stable_listener_closed_on_exit": true,
+    "start_action_clicked": true,
+    "started_stopped": true,
+    "tray_icon_owned_by_app": true,
+    "tray_pause_resume_same_generation": true,
+    "tray_quit_required_confirmation": true,
+    "undo_exact_and_released_owner": true,
+    "used_notification_keyboard": true,
+    "used_notification_overflow": true
+  },
+  "engine_readiness": {
+    "ready": true,
+    "rust_core": "loaded",
+    "upstream_probe_enabled": false
+  },
+  "engine_ready_after_seconds": 63.83,
+  "fifth_run": {
+    "failure": "tray_icon_bounds_not_found",
+    "installation_and_local_client_passed": true,
+    "test_change": "Reset and open the overflow panel before each hidden tray action.",
+    "url": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48593613069"
+  },
+  "fourth_run": {
+    "failure": "installer_driver_read_exit_code_after_disposal",
+    "installer_exit": 0,
+    "url": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48527762037"
+  },
+  "guest_checks": {
+    "microsoft_setup_signature_valid": true,
+    "network_disconnected": true,
+    "no_dev_tools_in_path": true
+  },
+  "guest_test_seconds": 285.96,
+  "iso_sha256": "67cec5865eaa037a72ddc633a717a10a2bed50778862267223ddb9c60ef5da68",
+  "job_completed_at": "2026-12-10T18:13:15Z",
+  "job_id": 149376966214,
+  "limits": {
+    "development_agent_token_savings": "unmeasured",
+    "live_provider_calls": 0,
+    "signed_in_app_update": "not_tested",
+    "windows_11_without_webview2": "not_tested"
+  },
+  "package": {
+    "archive_sha256": "3f6170303c5a93b90c501dcf5f3fc5f9e9f546996cd9f3ddf94c0088d05e7e30",
+    "engine_version": "0.46.0",
+    "executable_sha256": "846fbf74168fb2356e6d5cda5e9a7d780bbf28aca577e7107f7c4412a56f6bba",
+    "helper_sha256": "a263a575826e81536a6cb5256eb27afb87a837d7ae3a42209786b647deae19b3",
+    "installer_sha256": "cdc561d6ed563be60540e36a52bc0a7a9e5b453bd4aade16ed70a3b53c5c184f",
+    "manifest_sha256": "e2f55501c4e2156b52c2fbf908237310cd659d2824b26c3fd23b20ebbcc9b849",
+    "resource_receipt_sha256": "44660a903085121a048ca8aea67ca2cdb781ca66a05fe8d3df2538e28d237099",
+    "source_commit": "6469cc96f3539f8f737b5eca003494c57a8038ec",
+    "version": "0.1.9"
+  },
+  "previous_run": {
+    "failure": "tray_item_not_found",
+    "installation_and_local_client_passed": true,
+    "installed_package_unchanged": true,
+    "test_change": "Prefer the accessibility position and wait for stable tray overflow bounds.",
+    "url": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48510885420"
+  },
+  "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9",
+  "runner": {
+    "free_standard_runner": true,
+    "image": "ubuntu24, image: 20261129.29.1, architecture: X64",
+    "label": "ubuntu-24.04",
+    "public_repository": true,
+    "runner_group": "GitHub Actions"
+  },
+  "second_run": {
+    "failure": "guest_boot_ocr_timeout",
+    "test_change": "Continue guest startup after an optional screen recognition timeout.",
+    "url": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48514590018"
+  },
+  "seventh_run": {
+    "failure": "tray_overflow_did_not_close",
+    "test_change": "Use an open panel if Windows hit testing identifies the verified icon position.",
+    "tray_open_and_pause_passed": true,
+    "url": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48605488503"
+  },
+  "sixth_run": {
+    "failure": "resume_pointer_missed_shell",
+    "test_change": "Verify the native hit target and distinguish overflow reset from opening.",
+    "tray_open_and_pause_passed": true,
+    "url": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48598319237"
+  },
+  "status": "pass",
+  "test_input_hashes_unchanged": true,
+  "test_inputs_sha256": {
+    ".github/pennypinch-win11/Autounattend.xml": "cf0ddf5380879c5debf925ff34c52fd4e31b13387d8250269ca18db43398c2b2",
+    ".github/pennypinch-win11/candidate.json": "960f7bee2510db56934dce6bb177d0258fd94e17d7f32e65376876865a2441e2",
+    ".github/pennypinch-win11/client.py": "cb963760bb83d21640f1c283599ed2c7b661d47e05a49dd961f45db48599f1db",
+    ".github/pennypinch-win11/desktop.ps1": "ac243a4447114373b793d9eca26ba80b4e30dcf3a7cb7fed90f0a399027916d9",
+    ".github/pennypinch-win11/engine-processes.py": "165f467cdec884ba8decad8995ebcd8f38614ac44f6d6063dfeba6c97580ccd8",
+    ".github/pennypinch-win11/guest.ps1": "2d1f533afdec86dbadc0d1d4adb9ab25e39975c84bbf09c32743b14bd589d5ef",
+    ".github/pennypinch-win11/host.py": "85a6e72f24a79db709920e76d0af387f877bd1aae553d4d95bf028d0df703acd",
+    ".github/pennypinch-win11/openai_fixture.py": "6057e56ec426abd5b95e51518c346b9e095029eeef2048986ac54e696eb5fcbe",
+    ".github/pennypinch-win11/tray.ps1": "e1f0de4c2045c6845734c250d7f16617fb7fb9a12f7275b165d5b5c4eb68417e",
+    ".github/workflows/windows11-v019.yml": "194975dc81d98e829322afd95922a2c708ef92234b13bb28f9c6a26a7eee33d9"
+  },
+  "third_run": {
+    "failure": "guest_timeout_after_baseline",
+    "test_change": "Start the checksum-verified installer from the virtual disk.",
+    "url": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48516755890"
+  },
+  "webview2_versions_before": [
+    "122.0.2365.106"
+  ],
+  "webview2_versions_during_test": [
+    "122.0.2365.106"
+  ],
+  "windows": {
+    "architecture": 9,
+    "build": 26100,
+    "display_version": "24H2",
+    "edition": "EnterpriseSEval",
+    "secure_boot": true,
+    "tpm2": true,
+    "ubr": 1742
+  },
+  "workflow_attempt": 1,
+  "workflow_commit": "d5a4ec358230ab36648ab63ab17b45d748ee16d8",
+  "workflow_run": "https://github.com/yukselbuilds/PennyPinch/actions/runs/48609314904"
+}
