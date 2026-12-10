@@ -127,11 +127,11 @@ fn startup_diagnostic_for_test() -> StartupDiagnostic {
         .unwrap_or_default()
 }
 
-pub(crate) const EXPECTED_ENGINE_VERSION: &str = "0.45.0";
+pub(crate) const EXPECTED_ENGINE_VERSION: &str = "0.46.0";
 const EXPECTED_MANIFEST_SHA256: &str =
-    "51225769431da1fcabbc646ceb78dc887ec9dfe98abb45ea71f6646d802344b6";
+    "6c54bc238ea50d8a5c15e1e5f4aaa0aaf4917595a03ec54183c2745eb1319173";
 const EXPECTED_WINDOWS_MANIFEST_SHA256: &str =
-    "0397c5fb36d96ab65f5a1a2d920be218fb80e2e7c981e88b083614b5233b1023";
+    "e2f55501c4e2156b52c2fbf908237310cd659d2824b26c3fd23b20ebbcc9b849";
 pub(crate) const ACTIVE_MANIFEST: &str = if cfg!(debug_assertions) {
     include_str!("../../../runtime/manifest.json")
 } else {
@@ -143,26 +143,26 @@ const ACTIVE_MANIFEST_SHA256: &str = if cfg!(debug_assertions) {
     EXPECTED_WINDOWS_MANIFEST_SHA256
 };
 const EXPECTED_CONTROLLER_SHA256: &str =
-    "59642fd7af2f341fdb360c027a2b69f4dd35c1446901f6064f55ce7b8311acb8";
+    "7aa4980b30404e86f42355f7cbba698853c5cd94ee14b4dec453b97c4a13e5eb";
 const EXPECTED_HELPER_SHA256: &str =
-    "6f490fa8ef2243ebde9b707fd14986c2938c7ee85b7c1ddcfeb0b98b1926d221";
+    "a263a575826e81536a6cb5256eb27afb87a837d7ae3a42209786b647deae19b3";
 #[cfg(windows)]
 const EXPECTED_RETRIEVAL_BRIDGE_SHA256: &str =
     "163a28b73967782668f557ae509c45b55c63087eb4523ba7a294aaf9839a3b5a";
 const EXPECTED_SHIM_SHA256: &str =
-    "09eb94e7edd4877da1c92223baa2b4871ba71dbc8355fdf162f2b3d44b1db340";
+    "4040834ad405516571db61fda33be2e3091c2fc7004749faf81b9add15283685";
 const EXPECTED_OPTIMIZATION_SHA256: &str =
-    "24d07dd2bb28965a10c79670dda5e6620997579217e3516771b180e08db6c5cf";
+    "872921ee4b1b48fba31feb428f25e2727233c42f60edb6480aa33ce4c3c4e12a";
 const EXPECTED_OPTIMIZATION_SOURCES_SHA256: &str =
-    "4e9f4eeb6dc59545924ccb8c539b332868fa12cef1636d75dd57bc8335bea7bf";
+    "7cb87be0f3593226625780fb5669de5c036aba6108b8bd2352c81b97e0b01a6b";
 pub(crate) const EXPECTED_RUNTIME_MANIFEST_SHA256: &str =
-    "9e3b55ef8a84856fdaf75c631e78294b13c46374d7d992e5ce1ea0d665a8417e";
+    "24271ddcb284bdcc6b9e24032a61c4a8c1f928c73237a252da2bfa215db4518f";
 const EXPECTED_RUNNER_SHA256: &str =
-    "dc067a6c76316be981ebc36d4066a5096e71b3c1ff689fff078410b06b33a2af";
+    "8ec846b3024b3666706d99d00f6468490f664661f3d4bfe7e7c7593787177869";
 const EXPECTED_PYTHON_SHA256: &str =
     "282c2635fbd49b4aeefda4a965d84a745508c87e6e5eb95947efd0b5a1c1fb07";
 const EXPECTED_PREFIX_SHA256: &str =
-    "35015786e675bc435d92a6fed223b4282b03673eeb41b68cca50772dc69847dc";
+    "26e29d9b7dc818ede393a4cb221a49497b251479cfc7314ebc7fcd4090360f18";
 const EXPECTED_PYTHON_VERSION: &str = "3.13.13";
 const EXPECTED_SITE_PACKAGES: &str = "Lib/site-packages";
 const EXPECTED_RUNNER: &str = "headroom_runtime.py";

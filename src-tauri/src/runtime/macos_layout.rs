@@ -136,7 +136,7 @@ fn verify(root: &Path, expected: &str) -> Result<MacRuntime, MacRuntimeError> {
         || manifest.engine_version != super::manager::EXPECTED_ENGINE_VERSION
         || manifest.python_version != "3.13.13"
         || manifest.dependency_lock_sha256
-            != "d3fd7f163824689b2de13bd1f595e92c34e96ba6228e03f0c620747ad8df76b1"
+            != "177af2de0555099c8409860d7337336dd0f978ed61f33c7f769c4eb0102b5911"
         || manifest.python != "python/bin/python3.13"
         || manifest.site_packages != "site-packages"
         || manifest.entries.is_empty()

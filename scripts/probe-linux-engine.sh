@@ -34,7 +34,7 @@ python="$stage/payload/python/bin/python3.13"
 uv="$stage/tools/uv"
 test "$("$python" -I -B --version)" = 'Python 3.13.13'
 test "$("$uv" --version | cut -d' ' -f1,2)" = 'uv 0.13.5'
-printf '%s  %s\n' 'd3fd7f163824689b2de13bd1f595e92c34e96ba6228e03f0c620747ad8df76b1' \
+printf '%s  %s\n' '177af2de0555099c8409860d7337336dd0f978ed61f33c7f769c4eb0102b5911' \
   runtime/engine-deps/uv.lock | sha256sum --check --status
 
 export UV_NO_CONFIG=1 UV_NO_PROGRESS=1 UV_NO_MANAGED_PYTHON=1 UV_PYTHON_DOWNLOADS=never

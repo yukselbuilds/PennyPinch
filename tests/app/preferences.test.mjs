@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   createPreferencesClient,
   decodePreferencesError,
@@ -11,6 +12,7 @@ import {
 
 const requestId = "7132bced-3ce0-4c1b-8f48-d93d7b96f7ce";
 const fingerprint = "ab".repeat(32);
+const { engine } = JSON.parse(readFileSync(new URL("../../runtime/manifest.windows.json", import.meta.url), "utf8"));
 
 function snapshot(overrides = {}) {
   return {
@@ -21,8 +23,8 @@ function snapshot(overrides = {}) {
     state_fingerprint: fingerprint,
     preferences: { language: "en", theme: "dark" },
     runtime_manifest: {
-      engine_version: "0.45.0",
-      manifest_sha256: "ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29",
+      engine_version: engine.version,
+      manifest_sha256: engine.runtime_manifest_sha256,
       mode: "cache",
       savings_profile: "coding",
       ccr_ttl_seconds: 7200,

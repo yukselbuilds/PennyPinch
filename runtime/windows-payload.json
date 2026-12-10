@@ -2,17 +2,17 @@
   "schema_version": 1,
   "engine": {
     "name": "headroom-ai",
-    "version": "0.45.0",
+    "version": "0.46.0",
     "python": "3.13.13",
-    "dependency_lock_sha256": "d3fd7f163824689b2de13bd1f595e92c34e96ba6228e03f0c620747ad8df76b1"
+    "dependency_lock_sha256": "177af2de0555099c8409860d7337336dd0f978ed61f33c7f769c4eb0102b5911"
   },
   "inventory": {
-    "tree_sha256": "ff5dfd3337e82008e0faf575d7335f462cb18031a41e6a5ed3e513c74444e5e6",
-    "files": 19528,
-    "bytes": 505336617
+    "tree_sha256": "6542008cb709e179c9e2c263a82d2e7399b930896b8678294749fcc320f99b61",
+    "files": 19535,
+    "bytes": 505880947
   },
   "components": {
-    "Lib/site-packages/": 443447128,
+    "Lib/site-packages/": 443991458,
     "tiktoken-cache/": 8465407
   }
 }

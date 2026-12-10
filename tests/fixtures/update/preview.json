@@ -6,8 +6,8 @@
   "version": "0.1.1-rc.1",
   "notes": "Yerel imza örneği.",
   "engine": {
-    "version": "0.45.0",
-    "runtime_manifest_sha256": "9e3b55ef8a84856fdaf75c631e78294b13c46374d7d992e5ce1ea0d665a8417e"
+    "version": "0.46.0",
+    "runtime_manifest_sha256": "24271ddcb284bdcc6b9e24032a61c4a8c1f928c73237a252da2bfa215db4518f"
   },
   "installer": {
     "size_bytes": 39,

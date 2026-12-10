@@ -256,7 +256,7 @@ def create_release_assets(root, bundle, runtime, inventory, version):
     manifest = runtime / "manifest.json"
     with manifest.open("rb") as stream:
         engine_manifest = json.load(stream)
-    require(engine_manifest["engine_version"] == "0.45.0", "preview_engine_version_invalid")
+    require(engine_manifest["engine_version"] == "0.46.0", "preview_engine_version_invalid")
     receipt = {
         "schema_version": 1,
         "status": "verified",

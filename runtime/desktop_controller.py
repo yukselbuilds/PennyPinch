@@ -36,16 +36,16 @@ TOKENIZER_SOURCES = (
 )
 PINNED_EXPECTED = {
     "engine_name": "headroom-ai",
-    "engine_version": "0.45.0",
-    "runtime_manifest_sha256": "9e3b55ef8a84856fdaf75c631e78294b13c46374d7d992e5ce1ea0d665a8417e",
-    "runner_sha256": "dc067a6c76316be981ebc36d4066a5096e71b3c1ff689fff078410b06b33a2af",
+    "engine_version": "0.46.0",
+    "runtime_manifest_sha256": "24271ddcb284bdcc6b9e24032a61c4a8c1f928c73237a252da2bfa215db4518f",
+    "runner_sha256": "8ec846b3024b3666706d99d00f6468490f664661f3d4bfe7e7c7593787177869",
     "python_version": "3.13.13",
     "python_sha256": "282c2635fbd49b4aeefda4a965d84a745508c87e6e5eb95947efd0b5a1c1fb07",
     "site_packages": "Lib/site-packages",
-    "prefix_tracker_sha256": "35015786e675bc435d92a6fed223b4282b03673eeb41b68cca50772dc69847dc",
-    "shim_sha256": "09eb94e7edd4877da1c92223baa2b4871ba71dbc8355fdf162f2b3d44b1db340",
-    "optimization_sha256": "24d07dd2bb28965a10c79670dda5e6620997579217e3516771b180e08db6c5cf",
-    "optimization_sources_sha256": "4e9f4eeb6dc59545924ccb8c539b332868fa12cef1636d75dd57bc8335bea7bf",
+    "prefix_tracker_sha256": "26e29d9b7dc818ede393a4cb221a49497b251479cfc7314ebc7fcd4090360f18",
+    "shim_sha256": "4040834ad405516571db61fda33be2e3091c2fc7004749faf81b9add15283685",
+    "optimization_sha256": "872921ee4b1b48fba31feb428f25e2727233c42f60edb6480aa33ce4c3c4e12a",
+    "optimization_sources_sha256": "7cb87be0f3593226625780fb5669de5c036aba6108b8bd2352c81b97e0b01a6b",
 }
 ERROR_CODES = frozenset(
     {

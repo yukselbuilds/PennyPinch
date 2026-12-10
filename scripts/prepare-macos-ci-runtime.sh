@@ -28,7 +28,7 @@ python="$stage/payload/python/bin/python3.13"
 test "$(lipo -archs "$python")" = arm64
 test "$("$python" -I -B --version)" = 'Python 3.13.13'
 test "$(shasum -a 256 runtime/engine-deps/uv.lock | cut -d' ' -f1)" = \
-  'd3fd7f163824689b2de13bd1f595e92c34e96ba6228e03f0c620747ad8df76b1'
+  '177af2de0555099c8409860d7337336dd0f978ed61f33c7f769c4eb0102b5911'
 export UV_CACHE_DIR="$stage/uv-cache" UV_NO_MANAGED_PYTHON=1 UV_PYTHON_DOWNLOADS=never
 "$uv" export --project runtime/engine-deps --python "$python" --locked --no-dev --no-emit-project \
   --format requirements-txt --output-file "$stage/requirements.txt" \

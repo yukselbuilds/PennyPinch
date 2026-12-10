@@ -28,6 +28,7 @@ LangString HeadroomRuntimeReplacementFailed 1033 "Setup cannot replace the old r
 LangString HeadroomRuntimeReplacementFailed 1055 "Kurulum eski motor dosyalarını değiştiremiyor. PennyPinch'i kullanan programları kapatın. Kurulumu yeniden başlatın. Yeni kurulum için boş bir klasör seçin."
 Var HeadroomLegacyOpenTelemetry
 Var HeadroomLegacyEngine
+Var HeadroomPreviousEngine
 Var HeadroomLegacyFilelock
 
 !macro HeadroomAbortSetup message
@@ -146,6 +147,7 @@ Var HeadroomLegacyFilelock
 !macro HeadroomPrepareLegacyRuntimeRetirement
   !insertmacro HeadroomPrepareRuntimeRetirement "opentelemetry_api-1.45.1.dist-info" "opentelemetry-1.45.1.retired" $HeadroomLegacyOpenTelemetry
   !insertmacro HeadroomPrepareRuntimeRetirement "headroom_ai-0.44.0.dist-info" "headroom-ai-0.44.0.retired" $HeadroomLegacyEngine
+  !insertmacro HeadroomPrepareRuntimeRetirement "headroom_ai-0.45.0.dist-info" "headroom-ai-0.45.0.retired" $HeadroomPreviousEngine
   !insertmacro HeadroomPrepareRuntimeRetirement "filelock-4.2.10.dist-info" "filelock-4.2.10.retired" $HeadroomLegacyFilelock
   ${If} $HeadroomLegacyFilelock != ""
     !insertmacro HeadroomCheckRuntimeDirectoryIfPresent "$0\filelock"
@@ -184,6 +186,7 @@ Var HeadroomLegacyFilelock
   !insertmacro HeadroomRetireRuntimeMetadata $HeadroomLegacyFilelock "filelock-4.2.10.retired" 2
   !insertmacro HeadroomRetireRuntimeMetadata $HeadroomLegacyOpenTelemetry "opentelemetry-1.45.1.retired" 0
   !insertmacro HeadroomRetireRuntimeMetadata $HeadroomLegacyEngine "headroom-ai-0.44.0.retired" 1
+  !insertmacro HeadroomRetireRuntimeMetadata $HeadroomPreviousEngine "headroom-ai-0.45.0.retired" 1
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL

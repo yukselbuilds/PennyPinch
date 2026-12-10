@@ -131,7 +131,8 @@ class WindowsPackageTests(unittest.TestCase):
         patched = packages / 'opentelemetry_api-1.45.2.dist-info'
         retired = destination / 'opentelemetry-1.45.1.retired'
         old_engine = packages / 'headroom_ai-0.44.0.dist-info'
-        patched_engine = packages / 'headroom_ai-0.45.0.dist-info'
+        previous_engine = packages / 'headroom_ai-0.45.0.dist-info'
+        patched_engine = packages / 'headroom_ai-0.46.0.dist-info'
         retired_engine = destination / 'headroom-ai-0.44.0.retired'
         old_filelock = packages / 'filelock-4.2.10.dist-info'
         patched_filelock = packages / 'filelock-4.3.0.dist-info'
@@ -180,9 +181,12 @@ SectionEnd
         (old_engine / 'licenses/NOTICE').write_bytes(b'old engine notice')
         (old_engine / 'sboms/headroom-py.cyclonedx.json').write_bytes(b'old engine SBOM')
         (old_engine / 'notes.txt').write_bytes(b'keep engine notes')
+        previous_engine.mkdir()
+        (previous_engine / 'METADATA').write_bytes(b'previous engine metadata')
         self.assertEqual(run(), 2)
         self.assertFalse(marker.exists())
         self.assertEqual((old_engine / 'METADATA').read_bytes(), b'old engine metadata')
+        self.assertEqual((previous_engine / 'METADATA').read_bytes(), b'previous engine metadata')
 
         old.mkdir()
         (old / 'METADATA').write_bytes(b'old metadata')
@@ -210,6 +214,8 @@ SectionEnd
             self.assertEqual((retired / 'notes.txt').read_bytes(), b'preserve this file')
             self.assertEqual((patched / 'METADATA').read_bytes(), b'patched metadata')
             self.assertFalse(old_engine.exists())
+            self.assertFalse(previous_engine.exists())
+            self.assertFalse((destination / 'headroom-ai-0.45.0.retired').exists())
             self.assertEqual(sorted(path.name for path in retired_engine.iterdir()), ['notes.txt'])
             self.assertEqual((retired_engine / 'notes.txt').read_bytes(), b'keep engine notes')
             self.assertEqual((patched_engine / 'METADATA').read_bytes(), b'current engine metadata')

@@ -51,7 +51,7 @@ export const installations=['codex','claude_code','opencode'].map((client_kind,i
  client_kind,surface:'cli',version:['0.163.0-alpha.10.2','2.1.158','1.19.3'][index],
  source:'user_local_npm',location_label:'User-local npm',status:'detected',connection_status:'not_verified',
 }));
-const reference={engine_version:'0.45.0',manifest_sha256:'ef1ed3803ebfd7c819eefd2b5662f3cc72d5d688cfcd2b8eb4b5d2221ac80c29',mode:'cache',savings_profile:'coding',ccr_ttl_seconds:7200};
+const reference={engine_version:'0.46.0',manifest_sha256:'24271ddcb284bdcc6b9e24032a61c4a8c1f928c73237a252da2bfa215db4518f',mode:'cache',savings_profile:'coding',ccr_ttl_seconds:7200};
 const defaultOperating={close_to_tray:true,retention_days:30,protected_tools:[]};
 let operating=defaultOperating,failPreferenceSave=false;
 export function failNextPreferenceSave(){failPreferenceSave=true;}
