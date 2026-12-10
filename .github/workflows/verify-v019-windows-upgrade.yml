@@ -1,0 +1,68 @@
+name: Verify v0.1.9 Windows installer upgrade
+
+on:
+  push:
+    branches: [codex/v019-windows-upgrade]
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    name: Run both release installers on Windows Server x64
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: write # The GitHub release API requires write access to read draft assets.
+    steps:
+      - name: Download and verify the exact installers
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($version in '0.1.8', '0.1.9') {
+            $name = "PennyPinch_${version}_Windows_x64.zip"
+            $release = gh release view "v$version" --repo $env:GITHUB_REPOSITORY --json isDraft,assets | ConvertFrom-Json
+            if ($LASTEXITCODE -or ($version -eq '0.1.9' -and -not $release.isDraft)) { throw 'Release state mismatch' }
+            $assets = @($release.assets | Where-Object name -eq $name)
+            $expected = if ($version -eq '0.1.8') { '2e12c8aec59f61f47e9d8dc9ce63916faf75474276d7c03b0c7ff9a048c3aee7' } else { '3f6170303c5a93b90c501dcf5f3fc5f9e9f546996cd9f3ddf94c0088d05e7e30' }
+            if ($assets.Count -ne 1 -or $assets[0].digest -cne "sha256:$expected") { throw "Package digest unavailable for $version" }
+            gh release download "v$version" --repo $env:GITHUB_REPOSITORY --pattern $name --dir $env:RUNNER_TEMP
+            if ($LASTEXITCODE) { throw 'Package download failed' }
+            $download = Join-Path $env:RUNNER_TEMP $name
+            $digest = (Get-FileHash -LiteralPath $download).Hash.ToLowerInvariant()
+            if ($digest -cne $expected) { throw "Package digest mismatch for $version" }
+            $path = Join-Path $env:RUNNER_TEMP "penny-$version"
+            Expand-Archive -LiteralPath $download -DestinationPath $path
+            [ordered]@{ version=$version; asset_sha256=$digest } | ConvertTo-Json -Compress
+          }
+      - name: Run the upgrade and verify the new engine files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dest = Join-Path $env:RUNNER_TEMP 'pp-install'
+          $site = Join-Path $dest 'runtime/payload/Lib/site-packages'
+          $state = Join-Path $env:LOCALAPPDATA 'dev.headroom.desktop'
+          $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
+          if ((Test-Path -LiteralPath $dest) -or (Test-Path -LiteralPath $state) -or (Test-Path -LiteralPath $uninstall)) { throw 'Expected a fresh profile' }
+          function Install-Exact([string]$version) {
+            $setup = Join-Path $env:RUNNER_TEMP "penny-$version/PennyPinch_${version}_x64-setup.exe"
+            $process = Start-Process -FilePath $setup -ArgumentList '/S', '/NS', "/D=$dest" -WindowStyle Hidden -PassThru
+            if (-not $process.WaitForExit(180000)) { Stop-Process -Id $process.Id; throw "Setup timed out for $version" }
+            if ($process.ExitCode -ne 0) { throw "Setup exit $($process.ExitCode) for $version" }
+            if ((Get-ItemPropertyValue -LiteralPath $uninstall -Name DisplayVersion) -ne $version) { throw 'Registered version mismatch' }
+          }
+          Install-Exact '0.1.8'
+          $oldMetadata = Join-Path $site 'headroom_ai-0.45.0.dist-info'
+          if (-not (Test-Path -LiteralPath $oldMetadata)) { throw 'Previous runtime was not installed' }
+          New-Item -ItemType Directory -Path $state | Out-Null
+          $fixture = Join-Path $state 'upgrade-test-marker.txt'
+          Set-Content -LiteralPath $fixture -Value 'preserve this state' -NoNewline -Encoding utf8NoBOM
+          Install-Exact '0.1.9'
+          if ((Test-Path -LiteralPath $oldMetadata)) { throw 'Old runtime files survived the upgrade' }
+          if ((Get-Content -LiteralPath $fixture -Raw) -cne 'preserve this state') { throw 'Local state was not preserved' }
+          $python = Join-Path $dest 'runtime/payload/python.exe'
+          $installed = & $python -I -B -c "import headroom._version, importlib.metadata as md; print(md.version('headroom-ai')); print(headroom._version.__version__)"
+          if ($LASTEXITCODE -or ($installed -join ',') -ne '0.46.0,0.46.0') { throw 'Installed engine package version mismatch' }
+          [ordered]@{ os_build=[Environment]::OSVersion.Version.Build; predecessor='0.1.8'; version='0.1.9'; headroom='0.46.0'; old_files_retired=$true; state_preserved=$true } | ConvertTo-Json -Compress
