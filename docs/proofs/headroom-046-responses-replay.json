@@ -1,0 +1,96 @@
+{
+  "adapter_source_commit": "940074c",
+  "cases": {
+    "numeric_read": {
+      "forwarded_tokens": 134568,
+      "integrity_pass": true,
+      "original_tokens": 134568,
+      "per_request_saved_percent_max": 0.0,
+      "per_request_saved_percent_min": 0.0,
+      "requests": 9,
+      "retrievals_verified": 0,
+      "saved_percent": 0.0,
+      "saved_tokens": 0
+    },
+    "repetitive_logs": {
+      "forwarded_tokens": 6744,
+      "integrity_pass": true,
+      "original_tokens": 374022,
+      "per_request_saved_percent_max": 98.22882817828058,
+      "per_request_saved_percent_min": 98.1510432325176,
+      "requests": 9,
+      "retrievals_verified": 45,
+      "saved_percent": 98.19689750870269,
+      "saved_tokens": 367278
+    },
+    "short_json": {
+      "forwarded_tokens": 5292,
+      "integrity_pass": true,
+      "original_tokens": 5292,
+      "per_request_saved_percent_max": 0.0,
+      "per_request_saved_percent_min": 0.0,
+      "requests": 9,
+      "retrievals_verified": 0,
+      "saved_percent": 0.0,
+      "saved_tokens": 0
+    },
+    "source_read": {
+      "forwarded_tokens": 87678,
+      "integrity_pass": true,
+      "original_tokens": 87678,
+      "per_request_saved_percent_max": 0.0,
+      "per_request_saved_percent_min": 0.0,
+      "requests": 9,
+      "retrievals_verified": 0,
+      "saved_percent": 0.0,
+      "saved_tokens": 0
+    }
+  },
+  "counter": "o200k_base over the full canonical request JSON, including added tool schemas",
+  "date": "2026-12-10",
+  "limits": [
+    "A local Responses HTTP/SSE fixture supplied all responses. The test made zero provider calls.",
+    "The test counts input tokens and checks retrieval and input integrity. Provider billing and model output quality remain unmeasured.",
+    "The local timing sample excludes the desktop ingress. The Windows file cache was uncontrolled.",
+    "A separate test covers the Codex WebSocket route."
+  ],
+  "method": "Replay four synthetic fixtures through the same adapter with each Headroom wheel. Use three processes per version and three requests per fixture per process.",
+  "plan_sha256": "169ecd976e348e66bb0a95fa87065d142a7bd277408c25cbde8610250adf76d1",
+  "scope": "Windows 10 22H2 x64; Headroom 0.45.0 and 0.46.0 official Windows wheels; existing local H041 Responses HTTP/SSE loopback plan; 3 fresh engine processes/version; 4 fixtures x 3 turns; no provider calls",
+  "versions": {
+    "0.45.0": {
+      "added_fixture_latency_p95_ms": 68.86,
+      "checks": {
+        "ccr_observed_and_verified": true,
+        "engine_private_limit": true,
+        "log_token_benefit": true,
+        "paired_workloads": true,
+        "warm_added_p95_ms": true,
+        "warm_cpu_p95_ms": true
+      },
+      "dependency_lock_sha256": "d3fd7f163824689b2de13bd1f595e92c34e96ba6228e03f0c620747ad8df76b1",
+      "error_responses_verified": 6,
+      "paired_requests": 36,
+      "run_receipt_sha256": "a5629109266037f863a47c8e3b2eaf3231aee44603ff5d79a44cc16a835d2998",
+      "verified_retrievals": 45,
+      "wheel_sha256": "9ddcf12e6a70c73525783a7db31b7261a612215e47dcedec2e94d72260aa2648"
+    },
+    "0.46.0": {
+      "added_fixture_latency_p95_ms": 78.33,
+      "checks": {
+        "ccr_observed_and_verified": true,
+        "engine_private_limit": true,
+        "log_token_benefit": true,
+        "paired_workloads": true,
+        "warm_added_p95_ms": true,
+        "warm_cpu_p95_ms": true
+      },
+      "dependency_lock_sha256": "177af2de0555099c8409860d7337336dd0f978ed61f33c7f769c4eb0102b5911",
+      "error_responses_verified": 6,
+      "paired_requests": 36,
+      "run_receipt_sha256": "001f539a18e54af466da70ed926ea6e35e95eb6964baf22cb9d22d75ae439da3",
+      "verified_retrievals": 45,
+      "wheel_sha256": "5cad61ca40308f413a8e576cd167ca1e47092cd78018efd9bad1e1276e186721"
+    }
+  }
+}
