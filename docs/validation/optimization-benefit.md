@@ -182,6 +182,10 @@ The following values are full JSON bodies counted with the same `o200k_base` enc
 
 The four fixtures matched the full-request `o200k_base` counts in the 0.44.0 run. Repeated logs used 65.28% fewer tokens. Short JSON used 5.19% more tokens. The test used local fixture traffic. [Evidence](../proofs/optimization-windows10-stability-045.json)
 
+## Timed load with Headroom 0.46.0
+
+On 10 December 2026, Windows 10 ran the same plan with the engine in PennyPinch v0.1.9. The test completed 300 request pairs across four loopback protocols. All measured requests passed the integrity criteria. The engine restored 249 original tool outputs. Repetitive log input used 65.28% fewer tokens in the local count. The added p95 latency was 46.98 ms. Private memory grew by 21.83 MiB after warmup. The engine stopped and released its port. Provider billing and model quality have separate acceptance. [Evidence](../proofs/optimization-windows10-stability-046.json)
+
 ## Usage counters on the Windows preview.8 engine
 
 On 26 November 2026, the preview.8 engine passed 32 checks on Windows 10 22H2 x64. The test matched counters across Responses HTTP/SSE, WebSocket, and Chat Completions JSON and SSE. It tested buffered Chat CCR in a separate profile. The native reader stored matched usage in SQLite and returned it in Activity details. The run used a local provider fixture. The earlier ChatGPT and AI Horde live tests used 0.44.0. [Evidence](../proofs/h041-usage-protocols-045.json)

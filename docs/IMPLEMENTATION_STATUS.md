@@ -2,6 +2,8 @@
 
 ## Current status
 
+The lead agent completed the Headroom 0.46.0 timed load test for H041. The same five-minute plan passed 300 request pairs and 249 exact content recoveries on Windows 10. The added p95 latency was 46.98 ms. Private memory grew by 21.83 MiB after warmup. The next live provider test requires authorized access. Billing acceptance also remains open. [Evidence](proofs/optimization-windows10-stability-046.json)
+
 The lead agent updated the README, user guide instructions, and GitHub Pages for v0.1.9. The new copy names the scope of each benchmark. The Pages update guide lists the current packages. Both pages passed automated accessibility and layout tests at five widths in both themes. The signed update files match the earlier deployment. [Project site](https://yukselbuilds.github.io/PennyPinch/) · [Evidence](proofs/pennypinch-public-docs-v019.json)
 
 PennyPinch v0.1.9 ships Headroom 0.46.0. The lead agent updated the engine and packages. Luna compared the token counts on Windows 10. The same four synthetic fixtures saved the same number of tokens in both engine versions. The Windows Server x64 test upgraded v0.1.8 in place and kept local data. Ubuntu and Apple Silicon passed their native tests. The first macOS run exceeded the shutdown test limit. The second run passed on the same source. GitHub Pages serves the signed Windows update notice. Live provider tests have no result for this version. [Release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9) · [Evidence](proofs/pennypinch-v019-release.json) · [Replay](proofs/headroom-046-responses-replay.json)

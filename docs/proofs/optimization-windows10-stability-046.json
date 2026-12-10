@@ -1,0 +1,138 @@
+{
+  "checks": {
+    "cpu": true,
+    "duration": true,
+    "latency": true,
+    "load": true,
+    "memory": true
+  },
+  "combined_cpu_percent_of_one_core": 3.901,
+  "completed_pairs": 300,
+  "date": "2026-12-10",
+  "elapsed_seconds": 300.001,
+  "engine_profile": {
+    "beacon_enabled": false,
+    "learning_enabled": false,
+    "memory_enabled": false,
+    "mode": "cache",
+    "model_router_enabled": false,
+    "output_shaper_enabled": false,
+    "protected_tools": [],
+    "savings_profile": "coding",
+    "telemetry_enabled": true,
+    "ttl_seconds": 7200
+  },
+  "engine_version": "0.46.0",
+  "environment": {
+    "logical_cpus": 16,
+    "python": "3.13.13 (main, May  4 2026, 21:18:21) [MSC v.1944 64 bit (AMD64)]",
+    "windows_build": [
+      10,
+      0,
+      19045
+    ]
+  },
+  "exact_ccr_recoveries": 249,
+  "external_provider_calls": 0,
+  "fixture_network": {
+    "hf_hub_offline": true,
+    "huggingface_hub_payload_bytes": 0,
+    "packet_capture": false,
+    "transformers_offline": true,
+    "upstream": "owned_loopback_fixture"
+  },
+  "input_count": 708,
+  "input_set_sha256_before_and_after": "3a78081d15a0dd8c84418366d521d65b8e600123902a70c94760b10261eb0f55",
+  "limits": {
+    "cash_savings": "not_measured",
+    "development_agent_token_savings": "unmeasured",
+    "long_duration": "not_tested",
+    "model_quality": "not_measured",
+    "windows_11_load": "not_tested"
+  },
+  "local_request_tokens_by_fixture": {
+    "numeric_read": {
+      "forwarded_tokens": 1116720,
+      "original_tokens": 1114776,
+      "requests": 75,
+      "saved_percent": -0.1744,
+      "saved_tokens": -1944
+    },
+    "repetitive_logs": {
+      "forwarded_tokens": 1079854,
+      "original_tokens": 3110226,
+      "requests": 75,
+      "saved_percent": 65.2805,
+      "saved_tokens": 2030372
+    },
+    "short_json": {
+      "forwarded_tokens": 39420,
+      "original_tokens": 37476,
+      "requests": 75,
+      "saved_percent": -5.1873,
+      "saved_tokens": -1944
+    },
+    "source_read": {
+      "forwarded_tokens": 725970,
+      "original_tokens": 724026,
+      "requests": 75,
+      "saved_percent": -0.2685,
+      "saved_tokens": -1944
+    }
+  },
+  "measured_requests": 600,
+  "owner": "lead agent",
+  "pairs_per_surface": {
+    "anthropic_http_sse": 72,
+    "chat_http_sse": 72,
+    "responses_http_sse": 84,
+    "responses_websocket": 72
+  },
+  "peak_engine_private_bytes": 962899968,
+  "plan_matches_045": true,
+  "plan_sha256": "e54202f73ce3ad93e77e6b6f31de176b6bebc8643a962de3f45589a507152335",
+  "private_memory_growth_bytes": 22888448,
+  "receipt_sha256": "3820e9a35f510892c36b87486766566ea39bfa0536cd5a35eeef269b6a962386",
+  "release": "https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9",
+  "release_inputs_sha256": {
+    "bench/optimization/plan.json": "169ecd976e348e66bb0a95fa87065d142a7bd277408c25cbde8610250adf76d1",
+    "bench/optimization/stability-plan.json": "7c527446326c57246bd0228a088273c53c26a8cbdabfc8a7585f3d2440d8c76c",
+    "bench/optimization/stability.py": "79514957bf1e04bda1744b2534a21626398ab2261fe3a02523597415b91436b6",
+    "bench/optimization/surfaces-plan.json": "9ca3fcc4088b91b9af2b5bfe59ea5854bf6dc389aad3d796efb21c52c3a85655",
+    "runtime/cache_control_shim.py": "4040834ad405516571db61fda33be2e3091c2fc7004749faf81b9add15283685",
+    "runtime/desktop_controller.py": "7aa4980b30404e86f42355f7cbba698853c5cd94ee14b4dec453b97c4a13e5eb",
+    "runtime/desktop_helper.py": "a263a575826e81536a6cb5256eb27afb87a837d7ae3a42209786b647deae19b3",
+    "runtime/manifest.json": "6c54bc238ea50d8a5c15e1e5f4aaa0aaf4917595a03ec54183c2745eb1319173",
+    "runtime/optimization-sources.json": "7cb87be0f3593226625780fb5669de5c036aba6108b8bd2352c81b97e0b01a6b",
+    "runtime/optimization_control.py": "872921ee4b1b48fba31feb428f25e2727233c42f60edb6480aa33ce4c3c4e12a"
+  },
+  "release_source": "6469cc96f3539f8f737b5eca003494c57a8038ec",
+  "schema_version": 1,
+  "scope": "Windows 10 22H2 x64. Compare each loopback request with and without Headroom. Run the paced load for five minutes.",
+  "status": "passed",
+  "stopped": {
+    "engine_exit_code": 0,
+    "force_fallback": false,
+    "owned_port_closed": true,
+    "shutdown": "graceful"
+  },
+  "task": "H041-a3",
+  "thresholds": {
+    "combined_load_cpu_one_core_percent": 25,
+    "engine_observed_private_bytes": 1610612736,
+    "engine_private_growth_after_warmup_bytes": 134217728,
+    "minimum_completed_pairs": 250,
+    "minimum_pairs_per_surface": 50,
+    "repetitive_logs_min_saved_fraction": 0.1,
+    "request_timeout_seconds": 30,
+    "startup_timeout_seconds": 100,
+    "warm_added_p95_ms": 1000,
+    "warm_cpu_p95_ms": 2000
+  },
+  "token_basis": "canonical_full_request_json_including_added_tool_schemas",
+  "token_counts_match_045": true,
+  "token_encoding": "o200k_base",
+  "warm_added_p95_ms": 46.985,
+  "warm_request_cpu_p95_ms": 31.25,
+  "warmup_requests": 96
+}
