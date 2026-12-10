@@ -1,0 +1,11 @@
+{
+  "source_commit": "6469cc96f3539f8f737b5eca003494c57a8038ec",
+  "version": "0.1.9",
+  "engine_version": "0.46.0",
+  "installer_sha256": "cdc561d6ed563be60540e36a52bc0a7a9e5b453bd4aade16ed70a3b53c5c184f",
+  "executable_sha256": "846fbf74168fb2356e6d5cda5e9a7d780bbf28aca577e7107f7c4412a56f6bba",
+  "helper_sha256": "a263a575826e81536a6cb5256eb27afb87a837d7ae3a42209786b647deae19b3",
+  "manifest_sha256": "e2f55501c4e2156b52c2fbf908237310cd659d2824b26c3fd23b20ebbcc9b849",
+  "resource_receipt_sha256": "44660a903085121a048ca8aea67ca2cdb781ca66a05fe8d3df2538e28d237099",
+  "archive_sha256": "3f6170303c5a93b90c501dcf5f3fc5f9e9f546996cd9f3ddf94c0088d05e7e30"
+}
