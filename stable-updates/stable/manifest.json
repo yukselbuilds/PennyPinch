@@ -3,20 +3,20 @@
   "app_identifier": "dev.headroom.desktop",
   "target": "windows-x86_64",
   "channel": "stable",
-  "version": "0.1.8",
-  "notes": "PennyPinch 0.1.8 updates the bundled filelock dependency for security. Exit PennyPinch and use the full installer from GitHub Releases to replace the engine files.\n",
+  "version": "0.1.9",
+  "notes": "PennyPinch 0.1.9 includes Headroom 0.46.0. Exit PennyPinch and use the full installer from GitHub Releases to replace the engine files.\n",
   "engine": {
-    "version": "0.45.0",
-    "runtime_manifest_sha256": "9e3b55ef8a84856fdaf75c631e78294b13c46374d7d992e5ce1ea0d665a8417e"
+    "version": "0.46.0",
+    "runtime_manifest_sha256": "24271ddcb284bdcc6b9e24032a61c4a8c1f928c73237a252da2bfa215db4518f"
   },
   "installer": {
-    "size_bytes": 5072320,
-    "sha256": "620e98bcefe261006c273cea29d4f8e3f8ebeb78492d76e2adac70189cfd05eb"
+    "size_bytes": 5072111,
+    "sha256": "2f220ec715d26428388975d6a5d51a85e7ba4500f75109c1461cefad0be0f3a7"
   },
   "application": {
     "state_format": 1,
-    "size_bytes": 12056064,
-    "sha256": "a6d0fd86f10d31bfb11181c72febf44927924c462f57af34943d00f63b567c07",
-    "runtime_resources_sha256": "dda37f890a862daaa84b309905f1e7cd36aa06c3d7177558269cc8ad4b2bfd3e"
+    "size_bytes": 12055552,
+    "sha256": "846fbf74168fb2356e6d5cda5e9a7d780bbf28aca577e7107f7c4412a56f6bba",
+    "runtime_resources_sha256": "dc47a3f9a07af2ec3dfacbc25a7806452403a9af69f4e635aba1dd4ec7551a60"
   }
 }

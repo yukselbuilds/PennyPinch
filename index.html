@@ -53,7 +53,7 @@
           <a class="button button-primary" href="#release">Choose your download <span aria-hidden="true">↗</span></a>
           <a class="button button-secondary" href="#benchmarks">See measured results <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="hero-foot">v0.1.8 · Windows, Ubuntu, and Apple Silicon preview · <a href="#platforms">Platform validation</a></p>
+        <p class="hero-foot">v0.1.9 · Windows, Ubuntu, and Apple Silicon preview · <a href="#platforms">Platform validation</a></p>
       </div>
 
       <figure class="hero-evidence" aria-labelledby="hero-evidence-title" aria-describedby="hero-evidence-note">
@@ -62,7 +62,7 @@
             <p class="eyebrow">One local proxy test</p>
             <h2 id="hero-evidence-title">Six synthetic requests</h2>
           </div>
-          <span class="engine-chip">0.45.0</span>
+          <span class="engine-chip">0.46.0</span>
         </figcaption>
         <p class="hero-result">43.59<span>%</span></p>
         <p class="result-label">fewer input tokens in this test</p>
@@ -223,15 +223,15 @@
       <div class="platform-list">
         <article class="platform-row platform-current">
           <div class="platform-name"><span class="platform-marker" aria-hidden="true"></span><h3>Windows 10 22H2 x64</h3><span class="platform-state">Stable release</span></div>
-          <p>PennyPinch v0.1.8 updates the bundled filelock dependency and removes obsolete engine files during a Windows upgrade. The Windows x64 package uses an unsigned NSIS installer.</p>
+          <p>PennyPinch v0.1.9 bundles Headroom 0.46.0. The update improves WebSocket measurements and recovery of compressed output. The Windows x64 package uses an unsigned NSIS installer.</p>
         </article>
         <article class="platform-row">
           <div class="platform-name"><span class="platform-marker" aria-hidden="true"></span><h3>macOS 26 · Apple Silicon</h3><span class="platform-state">Preview available</span></div>
-          <p>The macOS 26 ARM64 test package started Headroom 0.45.0. A controlled Codex Desktop turn returned a response and stored local usage. The app and engine exited normally. <a href="https://github.com/yukselbuilds/PennyPinch/blob/main/docs/proofs/headroom-045-managed-packages.json">See the macOS checks.</a></p>
+          <p>The v0.1.9 Apple Silicon preview opened and passed native engine tests. The archive uses an ad hoc signature. <a href="https://github.com/yukselbuilds/PennyPinch/blob/main/docs/proofs/pennypinch-v019-release.json">See the release tests.</a></p>
         </article>
         <article class="platform-row">
           <div class="platform-name"><span class="platform-marker" aria-hidden="true"></span><h3>Ubuntu 24.04 x64</h3><span class="platform-state">Package available</span></div>
-          <p>The Debian package installed on Ubuntu 24.04 x64. The app opened in Xvfb and started, stopped, and restarted Headroom 0.45.0. Normal exit closed the engine. The test used a local fixture. <a href="https://github.com/yukselbuilds/PennyPinch/blob/main/docs/validation/linux.md">See the Ubuntu checks.</a></p>
+          <p>The v0.1.9 Debian package installed on Ubuntu 24.04 x64. The app started, stopped, and restarted the new engine with a local fixture. <a href="https://github.com/yukselbuilds/PennyPinch/blob/main/docs/proofs/pennypinch-v019-release.json">See the release tests.</a></p>
         </article>
         <article class="platform-row">
           <div class="platform-name"><span class="platform-marker" aria-hidden="true"></span><h3>Windows 11 24H2 x64</h3><span class="platform-state">v0.1.1 verified</span></div>
@@ -243,12 +243,12 @@
     <section id="release" class="release-panel" aria-labelledby="release-title">
       <div>
         <h2 id="release-title">Get PennyPinch</h2>
-        <p>The <code>v0.1.8</code> installer includes Headroom 0.45.0. Use this full installer to upgrade an existing version.</p>
+        <p>The <code>v0.1.9</code> installer includes Headroom 0.46.0. Use this full installer to upgrade an existing version.</p>
       </div>
       <div class="release-actions">
-        <a class="button button-primary" href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.8">Download for Windows x64 <span aria-hidden="true">↗</span></a>
-        <a class="button button-outline" href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.8/PennyPinch_0.1.8_amd64.deb">Ubuntu 24.04 x64</a>
-        <a class="button button-outline" href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.8/PennyPinch_0.1.8_macOS_arm64_preview.zip">Apple Silicon preview</a>
+        <a class="button button-primary" href="https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9">Download for Windows x64 <span aria-hidden="true">↗</span></a>
+        <a class="button button-outline" href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_amd64.deb">Ubuntu 24.04 x64</a>
+        <a class="button button-outline" href="https://github.com/yukselbuilds/PennyPinch/releases/download/v0.1.9/PennyPinch_0.1.9_macOS_arm64_preview.zip">Apple Silicon preview</a>
         <a class="text-link" href="/PennyPinch/updates/">Update status <span aria-hidden="true">→</span></a>
       </div>
     </section>
