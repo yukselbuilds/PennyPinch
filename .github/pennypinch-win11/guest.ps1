@@ -109,7 +109,7 @@ try {
             while ($sent -lt $rows.Count) {
                 try { $item = $rows[$sent] | ConvertFrom-Json -ErrorAction Stop }
                 catch { break }
-                if ($item.event -cnotmatch '^(desktop_entry|installed|window|start|ready|client|pointer|overflow_key|tray|exited)$') { throw 'invalid_desktop_progress' }
+                if ($item.event -cnotmatch '^(desktop_entry|desktop_shell_ready|setup_copied|setup_started|installed|window|start|ready|client|pointer|overflow_key|tray|exited)$') { throw 'invalid_desktop_progress' }
                 Send-Receipt $item.event $item
                 $sent += 1
             }

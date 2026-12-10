@@ -223,6 +223,7 @@ function Test-Desktop {
     if (!$shell -or $session -eq 0) { throw 'interactive_session_unavailable' }
     if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'desktop_probe_elevated' }
     $result.checks.normal_interactive_token = $true
+    Publish-Progress desktop_shell_ready
 
     $result.phase = 'nsis_installation'
     $registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Headroom'
@@ -230,12 +231,23 @@ function Test-Desktop {
         (Test-Path -LiteralPath $registration)) { throw 'existing_product_state' }
     $result.checks.no_previous_installation = $true
     $candidate = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'candidate.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    $installer = Join-Path $PSScriptRoot 'setup.exe'
+    $installer = Join-Path $env:LOCALAPPDATA 'pp-clean-setup.exe'
+    if (Test-Path -LiteralPath $installer) { throw 'existing_installer_copy' }
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'setup.exe') -Destination $installer
     $result.installer_sha256 = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($result.installer_sha256 -cne $candidate.installer_sha256) { throw 'wrong_setup_digest' }
-    $setup = Start-Process -FilePath $installer -ArgumentList "/S /NS /D=$destination" -WindowStyle Hidden -PassThru
-    if (!$setup.WaitForExit(290000)) { throw 'nsis_timeout' }
-    $result.setup_exit = $setup.ExitCode
+    Publish-Progress setup_copied
+    $start = [Diagnostics.ProcessStartInfo]::new($installer, "/S /NS /D=$destination")
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $setup = [Diagnostics.Process]::Start($start)
+    try {
+        Publish-Progress setup_started
+        if (!$setup.WaitForExit(290000)) { throw 'nsis_timeout' }
+        $result.setup_exit = $setup.ExitCode
+    } finally {
+        $setup.Dispose()
+    }
     if ($setup.ExitCode -ne 0) { throw 'nsis_failed' }
     $installed = Get-ItemProperty -LiteralPath $registration -Name InstallLocation,DisplayVersion
     $installLocation = $installed.InstallLocation.Trim('"')
