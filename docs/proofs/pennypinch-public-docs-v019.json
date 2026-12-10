@@ -1,0 +1,54 @@
+{
+  "browser": {
+    "edge_version": "158.0.4370.61",
+    "page_overflow": 0,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "views": 20,
+    "wcag_rule_violations": 0,
+    "widths": [
+      320,
+      390,
+      768,
+      1024,
+      1440
+    ]
+  },
+  "date": "2026-12-10",
+  "external_links": 24,
+  "implementer": "lead agent",
+  "limits": [
+    "Search indexing and ranking remain unmeasured.",
+    "The linter checks the structural rules in the project skill.",
+    "The browser checks cover the selected widths and automated rules.",
+    "Development-agent token savings remain unmeasured."
+  ],
+  "method": "Check both Pages documents, rendered GitHub Markdown, and each published file. Compare update manifests and signatures with the previous Pages commit.",
+  "pages_commit": "b9b0160259da289f2f5b6ded46ffa30399551ddc",
+  "pages_urls": [
+    "https://yukselbuilds.github.io/PennyPinch/",
+    "https://yukselbuilds.github.io/PennyPinch/updates/"
+  ],
+  "published_file_sha256": {
+    "assets/pennypinch-overview.png": "3c5a9383f00433666f8051b148b92c55ee23a4bc09fb9592bff6ab6b8f5f8b26",
+    "assets/pennypinch-share.png": "986c6f0afd32c2fa40efd7e8f317b739bc7b29a55ffa27fe84c4633184110140",
+    "index.html": "bd95c6ca711578e94d3832c22cd9cf3f412e59db8d39ede9490dc0f542a80c07",
+    "sitemap.xml": "a20e2a8f0cef9e5f9da0dac57375ef22efee1f22e4b2a011a8dc53f1bd1d597e",
+    "styles.css": "f98abd39f50fb9186100b255482847075cfcbb3dcb838fff732c3596f732154f",
+    "updates/index.html": "f0ee1da8dbd0f3520adb5141222044a3bb6cf4ada0179c8f99c266c845e2245b"
+  },
+  "readme_links": 35,
+  "readme_sha256": "df20462d0287a2d4d27a39f1c1b9af1af7a15db274f6d8189f0abf941e09406c",
+  "scope": "Public README, selected user guide instructions, and GitHub Pages for PennyPinch v0.1.9.",
+  "signed_update_file_sha256": {
+    "stable-updates/stable/manifest.json": "b191fddb637d9d1a223951d8753fc9f0f917cbaad70912bda909575e819e22b5",
+    "stable-updates/stable/manifest.json.sig": "6df34fa69d9e3e5fd22dbb7796f4dba58deb2e8fb44bd38469b44f43f29ac12f",
+    "updates/preview/manifest.json": "413ddd1db7d4c7733b7aeed980f8fd915312985eb2f00e571c4f92d366c7f598",
+    "updates/preview/manifest.json.sig": "8f9ab96f0e27d6f590d3a8f374158ab3a9f4d9a07f330f5d9327c4e70fa4900d"
+  },
+  "status": "pass",
+  "ste_linter_findings": 0,
+  "user_guide_sha256": "163a75773bc0bba08cdbc42677712d3577e2e6a4b9591768fec07cd5ec4ef801"
+}

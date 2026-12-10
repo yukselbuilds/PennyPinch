@@ -1,13 +1,13 @@
 # PennyPinch user guide
 
-This guide covers connecting clients and using PennyPinch. The release notes give installation and upgrade steps for Windows, Ubuntu, and the Apple Silicon preview. [Release notes](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3) · [Platform validation](validation/desktop-platforms.md)
+Use this guide to connect coding tools and read your measurements. [Installation and update instructions](https://yukselbuilds.github.io/PennyPinch/updates/) · [Platform tests](validation/desktop-platforms.md)
 
 ## Connect a coding agent
 
 1. Open PennyPinch and go to **Applications**. Wait for the initial scan. Use **Add from file** if PennyPinch cannot find your installation. Save the installation choice or connect to keep the selection.
 2. Connect your client.
    - **Codex and Claude Code.** Select **Connect**. Confirm the installation. Select **Connect** in the dialog. PennyPinch starts the engine if necessary.
-   - **OpenCode.** Select **Connect**. Confirm the installation. Select **Preview**. Review the proposed routes. Select **Apply**.
+   - **OpenCode.** Select **Connect**. Select the installation if PennyPinch lists more than one. Select **Review connection**. Review the proposed routes. Select **Connect** to apply them.
 
    The connection dialog describes any conflict that blocks the route.
 3. Start a new CLI process or fully quit and reopen the desktop client. Existing chats can continue to use their previous route. Check **Activity** after sending a request. A saved connection and observed traffic are separate states.
@@ -62,17 +62,17 @@ Open **Settings → Language** to choose English or Turkish. PennyPinch uses the
 
 Reducing the retention period can permanently delete older measurement records. Increasing it applies to the retained and future data.
 
-Use the v0.1.3 full installer for a fresh installation or an upgrade. Exit PennyPinch before you start setup. Select **Do not uninstall** when setup offers that option. [Windows release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.3)
+Use the full Windows installer for v0.1.9. Exit PennyPinch before you run setup. Select **Do not uninstall** if setup gives you that option. [Windows installation instructions](https://yukselbuilds.github.io/PennyPinch/updates/#install-windows)
 
 On Windows, open **Settings → Updates** to check the stable channel. Select **Stable**. Select **Check for updates**. If PennyPinch shows the full installer instruction, download the installer from GitHub Releases. For a compatible in-app update, select **Download and verify**. Select **Update and restart** to apply the verified update. [Windows update validation](validation/windows-update.md)
 
-Download updates for Ubuntu and macOS from GitHub Releases. The native release notes give the current platform checks and verification steps. [Native downloads](releases/0.1.3-native.md)
+Download updates for Ubuntu and macOS from GitHub Releases. [Native packages and checksums](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9)
 
 ## Verified coverage
 
 Use **Applications → Tested versions and connections** to compare past tests by application version and sign-in method when troubleshooting. Check the application card for your current connection status.
 
-- The v0.1.3 full installer upgraded v0.1.2 on Windows 10 22H2 x64. Windows 11 24H2 x64 validation covers v0.1.1. The platform matrix lists the macOS and Linux test packages. [Platform validation](validation/desktop-platforms.md)
+- The v0.1.9 Windows 11 test covered clean installation, local OpenCode traffic, Undo, and system tray controls. A separate Windows Server x64 test upgraded v0.1.8 and kept local data. [Windows 11 tests](proofs/pennypinch-v019-windows11.json) · [Release tests](proofs/pennypinch-v019-release.json)
 - Selected Windows 10 Codex CLI and Desktop routes were verified with ChatGPT sign-in. Live Codex API-key verification is still open.
 - Claude Code and OpenCode connection tests used synthetic credentials and local providers. The [compatibility records](../compatibility/clients.json) bind evidence to specific client versions and surfaces.
 - Token comparisons are specific to the recorded requests and optimization settings. See the [optimization validation](validation/optimization-benefit.md) for the workloads and results.

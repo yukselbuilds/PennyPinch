@@ -2,6 +2,8 @@
 
 ## Current status
 
+The lead agent updated the README, user guide instructions, and GitHub Pages for v0.1.9. The new copy names the scope of each benchmark. The Pages update guide lists the current packages. Both pages passed automated accessibility and layout tests at five widths in both themes. The signed update files match the earlier deployment. [Project site](https://yukselbuilds.github.io/PennyPinch/) · [Evidence](proofs/pennypinch-public-docs-v019.json)
+
 PennyPinch v0.1.9 ships Headroom 0.46.0. The lead agent updated the engine and packages. Luna compared the token counts on Windows 10. The same four synthetic fixtures saved the same number of tokens in both engine versions. The Windows Server x64 test upgraded v0.1.8 in place and kept local data. Ubuntu and Apple Silicon passed their native tests. The first macOS run exceeded the shutdown test limit. The second run passed on the same source. GitHub Pages serves the signed Windows update notice. Live provider tests have no result for this version. [Release](https://github.com/yukselbuilds/PennyPinch/releases/tag/v0.1.9) · [Evidence](proofs/pennypinch-v019-release.json) · [Replay](proofs/headroom-046-responses-replay.json)
 
 The published PennyPinch v0.1.9 package passed on a fresh Windows 11 24H2 x64 guest. The app ran under a standard user account and loaded Headroom 0.46.0. OpenCode completed one local stream. Undo restored its configuration byte for byte. The tray reopened the app, paused and resumed the engine, and requested confirmation before exit. Exit stopped the engine processes and released both ports. [GitHub Actions run](https://github.com/yukselbuilds/PennyPinch/actions/runs/48609314904) · [Evidence](proofs/pennypinch-v019-windows11.json)
