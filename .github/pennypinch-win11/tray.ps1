@@ -185,16 +185,8 @@ function Invoke-TrayItem([int]$processId, [string]$label) {
     if (!$icon.HasArea -or !$notification -or !$notification.Contains($icon.X, $icon.Y) -or
         ![TrayProbe]::IsHitInWindow($taskbar, $icon.X, $icon.Y) -or
         ($chevron -and $chevron.Contains($icon.X, $icon.Y))) {
-        if (Get-OverflowWindow) {
-            $reset = @{event='overflow_reset'; phase=$result.phase} | ConvertTo-Json -Compress
-            [IO.File]::AppendAllText($progressFile, $reset + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
-            if (!(Wait-For 8 { !(Get-OverflowWindow) })) { throw 'tray_overflow_did_not_close' }
-        }
-        $inputRow = @{event='overflow_key'; phase=$result.phase} | ConvertTo-Json -Compress
-        [IO.File]::AppendAllText($progressFile, $inputRow + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
-        $result.checks.used_notification_keyboard = $true
         $position = @{previous = ''}
-        $icon = Wait-For 12 {
+        $findIcon = {
             $window = Get-OverflowWindow
             if (!$window) {
                 $position.previous = ''
@@ -218,6 +210,13 @@ function Invoke-TrayItem([int]$processId, [string]$label) {
             $sample = "$($popupBounds.Left),$($popupBounds.Top),$($popupBounds.Right),$($popupBounds.Bottom),$($point.X),$($point.Y)"
             if ($sample -ceq $position.previous) { return $point }
             $position.previous = $sample
+        }
+        $icon = Wait-For 2 $findIcon
+        if (!$icon) {
+            $inputRow = @{event='overflow_key'; phase=$result.phase} | ConvertTo-Json -Compress
+            [IO.File]::AppendAllText($progressFile, $inputRow + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+            $result.checks.used_notification_keyboard = $true
+            $icon = Wait-For 12 $findIcon
         }
         if (!$icon) { throw 'tray_icon_bounds_not_found' }
         $result.checks.used_notification_overflow = $true

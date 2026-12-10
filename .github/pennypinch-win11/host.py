@@ -203,7 +203,6 @@ def main(process):
             done = 0
             clicks = {}
             overflow_keys = set()
-            overflow_resets = set()
             while True:
                 elapsed = time.monotonic() - start
                 if not preflight and elapsed >= next_diagnostic:
@@ -230,17 +229,12 @@ def main(process):
                             assert preflight is not None
                             send_pointer(stream, result, clicks)
                             continue
-                        if event in {b"overflow_reset", b"overflow_key"}:
+                        if event == b"overflow_key":
                             phase = result.get("phase")
                             assert preflight is not None and phase in {"tray_open", "tray_pause", "tray_resume", "tray_quit"}
-                            if event == b"overflow_reset":
-                                assert phase not in overflow_resets and phase not in overflow_keys
-                                overflow_resets.add(phase)
-                                qmp(stream, "human-monitor-command", **{"command-line": "sendkey esc"})
-                                continue
                             assert phase not in overflow_keys
                             overflow_keys.add(phase)
-                            for shortcut in ("meta_l-b", "ret"):
+                            for shortcut in ("esc", "meta_l-b", "ret"):
                                 qmp(stream, "human-monitor-command", **{"command-line": "sendkey " + shortcut})
                                 time.sleep(0.4)
                             continue
