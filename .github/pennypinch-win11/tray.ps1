@@ -169,16 +169,10 @@ function Invoke-TrayItem([int]$processId, [string]$label) {
     $icon = [TrayProbe]::GetIconBounds($owner)
     if (!$icon.HasArea -or !$notification -or !$notification.Contains($icon.X, $icon.Y) -or
         ($chevron -and $chevron.Contains($icon.X, $icon.Y))) {
-        $overflow = Get-OverflowBounds
-        if (!$overflow) {
-            if ($chevron) {
-                Click-TrayPoint $chevron.X $chevron.Y $false
-            } else {
-                $inputRow = @{event='overflow_key'; phase=$result.phase} | ConvertTo-Json -Compress
-                [IO.File]::AppendAllText($progressFile, $inputRow + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
-                $result.checks.used_notification_keyboard = $true
-            }
-        }
+        # Reset the overflow panel with Escape before opening it for each action.
+        $inputRow = @{event='overflow_key'; phase=$result.phase} | ConvertTo-Json -Compress
+        [IO.File]::AppendAllText($progressFile, $inputRow + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+        $result.checks.used_notification_keyboard = $true
         $position = @{previous = ''}
         $icon = Wait-For 12 {
             $popupBounds = Get-OverflowBounds
@@ -191,7 +185,7 @@ function Invoke-TrayItem([int]$processId, [string]$label) {
             $point = [TrayProbe]::GetIconBounds($owner)
             if ($control) {
                 $rect = $control.Current.BoundingRectangle
-                if (!$rect.IsEmpty) {
+                if (!$rect.IsEmpty -and $rect.Width -ge 1 -and $rect.Height -ge 1) {
                     $point = @{X=[int]($rect.Left + $rect.Width / 2); Y=[int]($rect.Top + $rect.Height / 2); HasArea=$true}
                 }
             }
