@@ -18,7 +18,7 @@ tauri = { version = "=2.12.7", features = ["tray-icon"] }
 serde = { version = "1", features = ["derive"] }
 # Stored metrics validate the parsed percentage against the original counters.
 serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
-jsonc-parser = { version = "=0.34.0", features = ["serde_json"] }
+jsonc-parser = { version = "=0.34.2", features = ["serde_json"] }
 sha2 = "=0.11.3"
 hex = "=0.4.3"
 base64 = "=0.23.1"
